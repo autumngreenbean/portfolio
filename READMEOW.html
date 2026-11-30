@@ -6,289 +6,61 @@
   <title>READMEOW - Kitten's Catalog Archive</title>
   <style>
     * { box-sizing: border-box; }
+    :root { --blue: rgb(99, 200, 255); }
+    body { margin: 0; background: #000; color: #d6d6d6; font: 14px/1.65 'W95FA', monospace; }
+    a { color: var(--blue); text-decoration: underline; }
+    a:hover { color: #fff; }
 
-    :root {
-      --blue: rgb(99, 200, 255);
-      --rail: 150px;   /* left label column, shared by every band */
-      --gap: 40px;
+    .term { max-width: 940px; margin: 0 auto; padding: 32px 22px 100px; }
+    .cmd { margin: 30px 0 8px; color: #fff; }
+    .cmd:first-child { margin-top: 0; }
+    .p { color: var(--blue); }
+    .path { color: #7a7a7a; }
+    .out { margin: 0; }
+    .out > * + * { margin-top: 6px; }
+    .out h1 { margin: 0; font-size: 34px; line-height: 1.2; color: #fff; }
+    .muted { color: #8a8a8a; }
+    .up { color: var(--blue); font-style: italic; }
+    .grp { margin-top: 12px; color: #8a8a8a; }
+    .row { display: flex; gap: 12px; }
+    .row .b { color: #8a8a8a; flex: none; }
+    pre { margin: 0; font: inherit; white-space: pre-wrap; }
+    .tree .lf { color: #8a8a8a; }
+    .favs { columns: 3 220px; column-gap: 24px; }
+    .favs div { break-inside: avoid; }
+    .env div { display: grid; grid-template-columns: max-content 1fr; gap: 0 4px; }
+    .env .k { color: var(--blue); }
+    .shot { display: block; max-width: min(100%, 420px); height: auto; image-rendering: pixelated; border: 1px solid #333; padding: 8px; margin-top: 8px; }
+    .cap { color: #8a8a8a; font-style: italic; font-size: 12px; max-width: 70ch; }
+    .cursor { display: inline-block; width: 0.6em; height: 1.1em; background: #d6d6d6; vertical-align: text-bottom; animation: blink 1.1s steps(1) infinite; }
+    @keyframes blink { 50% { opacity: 0; } }
+
+    .live { display: flex; margin-bottom: 0; }
+    .live .ps { flex: none; white-space: pre; }
+    .live input {
+      all: unset;
+      flex: 1;
+      min-width: 0;
+      font: inherit;
+      color: #fff;
+      caret-color: #d6d6d6;
+      caret-shape: block;
+    }
+    .err { color: #ff8f8f; overflow-wrap: anywhere; }
+    #session .out { margin-bottom: 0; }
+    /* scrollbar: square, flat, blue on hover. Chrome 121+ ignores ::-webkit-scrollbar
+       when scrollbar-color is set, so the standard props are Firefox-only. */
+    ::-webkit-scrollbar { width: 12px; height: 12px; }
+    ::-webkit-scrollbar-track { background: #000; border-left: 1px solid #222; }
+    ::-webkit-scrollbar-thumb { background: #2a2a2a; border: 1px solid #000; border-left-color: #444; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--blue); }
+    ::-webkit-scrollbar-thumb:active { background: #fff; }
+    ::-webkit-scrollbar-corner { background: #000; }
+    @supports not selector(::-webkit-scrollbar) {
+      html { scrollbar-width: thin; scrollbar-color: #444 #000; }
     }
 
-    body {
-      margin: 0;
-      padding: 40px 80px 60px;
-      background: #000;
-      color: #e8e8e8;
-      font-family: 'W95FA', monospace;
-      font-size: 15px;
-      line-height: 1.8;
-      max-width: 1400px;
-      margin: 0 auto;
-      counter-reset: section;
-    }
-
-    h1 {
-      font-size: 52px;
-      font-weight: bold;
-      margin: -10px 0 4px -5px;
-      color: #f2f2f2;
-      letter-spacing: -0.02em;
-      line-height: 1.1;
-    }
-
-    .subtitle {
-      color: #a8a8a8;
-      font-size: 13px;
-      margin: 0;
-      font-weight: normal;
-      letter-spacing: 0.01em;
-    }
-
-    h2 {
-      font-size: 22px;
-      font-weight: bold;
-      margin: 0 0 16px -5px;
-      color: #f2f2f2;
-      letter-spacing: -0.01em;
-    }
-
-    h3 {
-      font-size: 13px;
-      font-weight: bold;
-      margin: 0 0 10px 0;
-      color: var(--blue);
-      /* text-transform: uppercase; */
-      letter-spacing: 0.05em;
-    }
-
-    p {
-      margin: 0 0 14px 0;
-      color: #e8e8e8;
-    }
-
-    a {
-      color: var(--blue);
-      text-decoration: underline;
-      transition: color 0.2s;
-    }
-
-    a:hover { color: #f2f2f2; }
-
-    strong { color: #f2f2f2; font-weight: bold; }
-
-    /* ---------- Running head (thin strip across the top) ---------- */
-    .runhead {
-      display: flex;
-      justify-content: space-between;
-      gap: 20px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid #f2f2f2;
-      font-size: 11px;
-      letter-spacing: 0.12em;
-      color: #8a8a8a;
-    }
-
-    .runhead strong { letter-spacing: 0.12em; }
-
-    /* ---------- Editorial band: narrow label rail + wide body ---------- */
-    .band {
-      display: grid;
-      grid-template-columns: var(--rail) 1fr;
-      column-gap: var(--gap);
-      border-top: 1px solid #222;
-      padding-top: 28px;
-      margin-bottom: 56px;
-      counter-increment: section;
-    }
-
-    .band.first {
-      border-top: 0;
-      padding-top: 56px;
-      margin-bottom: 72px;
-    }
-
-    /* rail: big section number + vertical label, magazine side-bar style */
-    .rail {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      color: #8a8a8a;
-      font-size: 11px;
-      letter-spacing: 0.12em;
-    }
-
-    .rail::before {
-      content: counter(section, decimal-leading-zero);
-      font-size: 52px;
-      line-height: 1;
-      letter-spacing: -0.02em;
-      color: #f2f2f2;
-    }
-
-    .rail .vert {
-      writing-mode: vertical-rl;
-      margin-left: 6px;
-    }
-
-    .band.first .rail::before { content: none; }
-
-    .body { min-width: 0; }
-
-    /* ---------- Masthead ---------- */
-    .masthead { display: grid; row-gap: 56px; }
-
-    .lede {
-      font-size: 14px;
-      line-height: 1.7;
-      max-width: 62ch;
-      color: #f2f2f2;
-    }
-
-    /* about: heading in the narrow column, lede pushed right like a print standfirst */
-    .about {
-      display: grid;
-      grid-template-columns: 1fr 2fr;
-      column-gap: var(--gap);
-      align-items: start;
-      border-top: 1px solid #222;
-      padding-top: 20px;
-    }
-
-    .about h2 { margin-bottom: 0; }
-
-    /* ---------- Contents table ---------- */
-    .cols {
-      display: grid;
-      gap: var(--gap);
-      align-items: start;
-    }
-
-    .cols.contents { grid-template-columns: 5fr 7fr; }
-    .cols.three { grid-template-columns: 1fr 1fr 1fr; }
-    .cols.wide-right { grid-template-columns: 1fr 2fr; }
-
-    .stack { display: flex; flex-direction: column; gap: 14px; }
-
-    .checklist {
-      font-size: 14px;
-      list-style: none;
-      margin: 0;
-      padding: 0;
-      counter-reset: item;
-      border-top: 1px solid #f2f2f2;
-    }
-
-    .checklist li {
-      display: flex;
-      gap: 16px;
-      margin: 0;
-      padding: 6px 0;
-      border-bottom: 1px solid #222;
-      color: #f2f2f2;
-      font-weight: bold;
-      counter-increment: item;
-    }
-
-    .checklist li::before {
-      content: counter(item, decimal-leading-zero);
-      min-width: 2ch;
-      color: #8a8a8a;
-      font-weight: normal;
-      font-size: 11px;
-      line-height: 2.2;
-      letter-spacing: 0.08em;
-    }
-
-    figure { margin: 0; }
-
-    figure img {
-      display: block;
-      max-width: 100%;
-      height: auto;
-      margin: 0 auto;
-      image-rendering: pixelated;
-      image-rendering: -moz-crisp-edges;
-      image-rendering: -webkit-optimize-contrast;
-    }
-
-    /* caption sits in a narrow column beside the image */
-    figure.sidecap {
-      display: grid;
-      grid-template-columns: 1fr 120px;
-      column-gap: 18px;
-      align-items: end;
-    }
-
-    figcaption {
-      margin-top: 0;
-      font-size: 11px;
-      line-height: 1.6;
-      color: #8a8a8a;
-      font-style: italic;
-      border-left: 1px solid #222;
-      padding-left: 12px;
-    }
-
-    .aside { color: #a8a8a8; font-size: 13px; }
-
-    .indent { display: block; padding-left: 15px; }
-
-    .dots { display: flex; flex-direction: column; }
-    .dots a { white-space: nowrap; }
-
-    /* column heads get a hairline above, like a print column rule */
-    .cols.three > .stack {
-      border-top: 1px solid #222;
-      padding-top: 14px;
-    }
-
-    /* ---------- Favorites run as a slash-separated line ---------- */
-    .slashes { margin: 0; padding: 0; list-style: none; }
-    .slashes li { display: inline; color: #e8e8e8; }
-    .slashes li:not(:last-child)::after { content: ' / '; color: #8a8a8a; }
-
-    /* ---------- Attributes as ruled rows ---------- */
-    .footer { color: #a8a8a8; font-size: 13px; }
-
-    .footer dl { margin: 0; border-top: 1px solid #f2f2f2; }
-
-    .footer .row {
-      display: grid;
-      grid-template-columns: 200px 1fr;
-      gap: var(--gap);
-      padding: 8px 0;
-      border-bottom: 1px solid #222;
-    }
-
-    .footer dt { color: #f2f2f2; font-weight: bold; }
-    .footer dd { margin: 0; }
-
-    @media (max-width: 1024px) {
-      body { padding: 30px 50px 50px; }
-      :root { --rail: 110px; --gap: 28px; }
-      .rail::before { font-size: 40px; }
-      .cols.contents, .cols.wide-right { grid-template-columns: 1fr; gap: 24px; }
-      .cols.three { grid-template-columns: 1fr 1fr; }
-      .about { grid-template-columns: 1fr; row-gap: 12px; }
-    }
-
-    @media (max-width: 768px) {
-      body { padding: 24px 24px 40px; font-size: 14px; }
-      h1 { font-size: 36px; }
-      h2 { font-size: 18px; }
-      .lede { font-size: 14px; }
-
-      /* rail collapses into a single label line above each section */
-      .band { grid-template-columns: 1fr; margin-bottom: 36px; padding-top: 16px; }
-      .band.first { padding-top: 32px; margin-bottom: 44px; }
-      .rail { flex-direction: row; align-items: baseline; gap: 12px; margin-bottom: 14px; }
-      .rail::before { font-size: 24px; }
-      .rail .vert { writing-mode: horizontal-tb; margin-left: 0; }
-
-      .cols, .cols.three { grid-template-columns: 1fr; gap: 20px; }
-      figure.sidecap { grid-template-columns: 1fr; row-gap: 10px; }
-      figcaption { border-left: 0; padding-left: 0; }
-      .footer .row { grid-template-columns: 1fr; gap: 2px; }
-    }
+    @media (max-width: 600px) { .out h1 { font-size: 24px; } }
   </style>
 </head>
 <body>
@@ -300,73 +72,120 @@
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const md = s => esc(s).replace(/\[([^\]]+)\]\(([^()\s]+(?:\([^)]*\)[^()\s]*)*)\)/g, (m, text, url) =>
     /^(https?:\/\/|\.?\/|[\w-]+\/)/.test(url) ? `<a href="${url}" target="_blank">${text}</a>` : m);
-
-  const band = (label, inner, cls = '') => `
-<div class="band ${cls}">
-  <div class="rail"><span class="vert">${esc(label)}</span></div>
-  <div class="body">${inner}</div>
-</div>`;
+  const each = (arr, f) => (arr || []).map(f).join('');
+  const PS1 = '<span class="p">signalkitten@readmeow</span><span class="path">:~</span>$ ';
+  const cmd = text => `<div class="cmd">${PS1}${text}</div>`;
 
   function render(d) {
     const t = d.todo || {}, c = d.collection || {}, img = c.image;
-    const links = (arr, cls) => (arr || []).map(x => `<span class="${cls}">${md(x)}</span>`).join('');
+    const todo = (label, arr) => `<div class="grp"># ${esc(label)}</div>` + each(arr, x => `<div class="row"><span class="b">[ ]</span><span>${md(x)}</span></div>`);
+    const items = c.items || [];
+    const tree = items.map((x, i) => `<span class="lf">${i === items.length - 1 ? '└── ' : '├── '}</span>${esc(x)}`).join('\n');
+    const envKey = s => String(s).replace(/:\s*$/, '').trim().toUpperCase().replace(/[^A-Z0-9]+/g, '_');
 
-    return `
-<div class="runhead">
-  <span><strong>READMEOW</strong></span>
-  <span>Kitten's Catalog Archive</span>
+    return `<div class="term">
+${cmd('cat README.md')}
+<div class="out">
+  <h1>${esc(d.title)}</h1>
+  <div class="muted">${md(d.intro)}</div>
+  <div class="up">${md(d.updated)}</div>
 </div>
 
-${band('READMEOW', `
-  <div class="masthead">
-    <div>
-      <h1>${esc(d.title)}</h1>
-      <p class="subtitle">${md(d.intro)}<br>
-        <i style="color:rgb(99, 200, 255)">${md(d.updated)}</i></p>
-    </div>
-    <div class="about">
-      <h2>## about</h2>
-      <p class="lede">${md(d.about)}</p>
-    </div>
-  </div>`, 'first')}
+${cmd('cat about.txt')}
+<div class="out">${md(d.about)}</div>
 
-${band('!TODO', `
-  <h2>## !TODO</h2>
-  <div class="cols three">
-    <div class="stack"><h3>...i will look at</h3><div class="dots">${(t.look || []).map(md).join('')}</div></div>
-    <div class="stack"><h3>...i will add</h3><div>${links(t.add, 'indent')}</div></div>
-    <div class="stack"><h3>...i will make</h3><div>${links(t.make, 'indent')}</div></div>
-  </div>
-  ${t.aside ? `<p class="aside" style="margin-top: 20px;">${md(t.aside)}</p>` : ''}`)}
+${cmd('cat !TODO')}
+<div class="out">
+  ${todo('...i will look at', t.look)}
+  ${todo('...i will add', t.add)}
+  ${todo('...i will make', t.make)}
+  ${t.aside ? `<div class="muted">${md(t.aside)}</div>` : ''}
+</div>
 
-${band('collection', `
-  <div class="cols contents">
-    <div>
-      <h3>${esc(c.heading)}</h3>
-      <ul class="checklist">${(c.items || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
-    </div>
-    ${img ? `<figure class="sidecap">
-      <img src="${esc(img.src)}" alt="${esc(img.alt)}">
-      <figcaption>${esc(img.caption)}</figcaption>
-    </figure>` : ''}
-  </div>`)}
+${cmd('tree collection/')}
+<div class="out">
+  <div class="muted"># ${esc(c.heading)}</div>
+  <pre class="tree">collection/\n${tree}</pre>
+</div>
+${img ? `
+${cmd(`display "${esc(img.alt)}"`)}
+<div class="out">
+  <img class="shot" src="${esc(img.src)}" alt="${esc(img.alt)}">
+  <div class="cap"># ${esc(img.caption)}</div>
+</div>` : ''}
 
-${band('playing', `
-  <div class="cols wide-right">
-    <div><h2>## currently playing</h2><p>${esc(d.playing)}</p></div>
-    <div><h2>## favorites</h2><ul class="slashes">${(d.favorites || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
-  </div>`)}
+${cmd('echo $NOW_PLAYING')}
+<div class="out">${esc(d.playing)}</div>
 
-${band('colophon', `
-  <h2># Attributes</h2>
-  <dl>${(d.attributes || []).map(a => `
-    <div class="row"><dt>${esc(a.label)}</dt><dd>${md(a.value)}</dd></div>`).join('')}
-  </dl>`, 'footer')}`;
+${cmd('ls favorites/')}
+<div class="out favs">${each(d.favorites, x => `<div>${esc(x)}</div>`)}</div>
+
+${cmd('env | grep ATTR')}
+<div class="out env">${each(d.attributes, a => `<div><span class="k">${esc(envKey(a.label))}=</span><span>${md(a.value)}</span></div>`)}</div>
+
+<div id="session"></div>
+<form class="cmd live" id="live" autocomplete="off">
+  <span class="ps">${PS1}</span><input id="in" type="text" aria-label="terminal input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+</form>
+</div>`;
   }
 
-  fetch('READMEOW.json', { cache: 'no-cache' })
+  // Terminal replies live in READMEOW-terminal.json (not the sheet-synced READMEOW.json).
+  // If it fails to load, the stated first message still works.
+  const FALLBACK_FIRST = 'kitten is too lazy to make this function... that is such a creative command, puppy ૮ • ﻌ - ა !';
+  let terminal = { first: FALLBACK_FIRST, errors: [], eggs: {} };
+
+  const loadTerminal = () => fetch('READMEOW-terminal.json', { cache: 'no-cache' })
     .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(d => { document.getElementById('app').innerHTML = render(d); })
+    .then(t => { terminal = { first: t.first || FALLBACK_FIRST, errors: t.errors || [], eggs: t.eggs || {} }; })
+    .catch(() => {});
+
+  const normalize = s => s.toLowerCase().trim().replace(/\s+/g, ' ');
+  const cycles = new Map();
+  const next = list => {
+    if (!Array.isArray(list)) return list;
+    const i = cycles.get(list) || 0;
+    cycles.set(list, i + 1);
+    return list[i % list.length];
+  };
+
+  function bindTerminal() {
+    const input = document.getElementById('in');
+    const session = document.getElementById('session');
+    const eggs = Object.fromEntries(Object.entries(terminal.eggs).map(([k, v]) => [normalize(k), v]));
+    let failures = 0;
+
+    document.getElementById('live').addEventListener('submit', e => {
+      e.preventDefault();
+      const typed = input.value.trim();
+      input.value = '';
+      let reply = '';
+      if (typed) {
+        const egg = eggs[normalize(typed)];
+        if (egg !== undefined) {
+          reply = `<div class="out">${md(next(egg))}</div>`;
+        } else {
+          const msg = failures++ === 0 || !terminal.errors.length ? terminal.first : next(terminal.errors);
+          reply = `<div class="out err">${esc(typed)}: ${esc(msg)}</div>`;
+        }
+      }
+      session.insertAdjacentHTML('beforeend', cmd(esc(typed)) + reply);
+      input.scrollIntoView({ block: 'nearest' });
+    });
+
+    // clicking anywhere (except links / text selections) focuses the prompt
+    document.addEventListener('click', e => {
+      if (e.target.closest('a') || !getSelection().isCollapsed) return;
+      input.focus({ preventScroll: true });
+    });
+    input.focus({ preventScroll: true });
+  }
+
+  Promise.all([
+    fetch('READMEOW.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }),
+    loadTerminal(),
+  ])
+    .then(([d]) => { document.getElementById('app').innerHTML = render(d); bindTerminal(); })
     .catch(e => { document.getElementById('app').textContent = 'could not load READMEOW.json (' + e.message + ')'; });
 </script>
 

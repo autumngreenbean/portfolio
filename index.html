@@ -27,6 +27,18 @@
 
     * { box-sizing: border-box; }
 
+    /* scrollbar: square, flat, blue on hover. Chrome 121+ ignores ::-webkit-scrollbar
+       when scrollbar-color is set, so the standard props are Firefox-only. */
+    ::-webkit-scrollbar { width: 12px; height: 12px; }
+    ::-webkit-scrollbar-track { background: #000; border-left: 1px solid #222; }
+    ::-webkit-scrollbar-thumb { background: #2a2a2a; border: 1px solid #000; border-left-color: #444; }
+    ::-webkit-scrollbar-thumb:hover { background: rgb(99, 200, 255); }
+    ::-webkit-scrollbar-thumb:active { background: #fff; }
+    ::-webkit-scrollbar-corner { background: #000; }
+    @supports not selector(::-webkit-scrollbar) {
+      * { scrollbar-width: thin; scrollbar-color: #444 #000; }
+    }
+
     html, body {
       height: 100%;
       margin: 0;
@@ -459,10 +471,23 @@
 },
 
 {
+    // https://archive.org/details/kuru-kuru-kururin-complete-manual-guide-book/
+    id: "kuru-kuru-kururin-complete-manual-guide-book",
+    category: "Video Games",
+    tagline: "currently playing...",
+    title: "Kuru Kuru Kururin",
+    issue: "2001",
+    description: "this rotating stick game is addicting and perfect",
+    // analysisNote: "baroque.html",
+    featured: true,
+    isNew: true
+  },
+
+{
     // https://archive.org/details/baroquemanualscanjpsegasaturn/mode/2up
     id: "baroquemanualscanjpsegasaturn",
     category: "Video Games",
-    tagline: "Currently Playing...",
+    tagline: "currently playing...",
     title: "Baroque (Sega Saturn)",
     issue: "1998",
     description: "",
@@ -495,8 +520,8 @@
     issue: "2000",
     description: "A unique cooperative puzzle-platformer for the PS2 and Nintendo DS.",
     // analysisNote: "castlevania-lament-of-innocence-manual.html",
-    featured: true,
-    isNew: true
+    // featured: true,
+    // isNew: true
   },
 
   {

@@ -1,0 +1,35 @@
+{
+  "first": "kitten is too lazy to make this function... that is such a creative command, puppy ૮ • ﻌ - ა !",
+  "errors": [
+    "kitten knocked this command off the table. it is gone now.",
+    "command not found. kitten was napping.",
+    "kitten looked at this command, blinked slowly, and walked away.",
+    "kitten is currently chasing a red dot. try again later.",
+    "segmentation fault (kitten sat on the keyboard)",
+    "permission denied: this will be reported to kitten",
+    "kitten has noted your wish.",
+    "error 404: yarn not found",
+    "kitten does not do mondays, or this command."
+  ],
+  "eggs": {
+    "meow": ["meow.", "meow meow meow.", "mrrp?", "meeeeow. (kitten wants a snack)", "meow... AGAIN...", "meow, are you a kitten too? meow."],
+    "purr": "purrrrrrrrr... ૮ • ﻌ - ა",
+    "help": "meow, try 'ls', 'pwd', 'whoami', 'cat', 'exit', 'hi', 'woof', 'bark', 'kitten', 'nap', 'zzz', 'yawn', 'stretch', 'play'",
+    "ls": "fish.txt  yarn.png  sunbeam/  !TODO",
+    "pwd": "/home/signalkitten/readmeow",
+    "whoami": "signalkitten",
+    "fish": "i has fish.",
+    "i has fish": "yes. ><>",
+    "cat": "cat: no. i am the cat.",
+    "exit": "there is no escape, only nap.",
+    "hi": ["hi!", "*purrs softly*", "hi again, hehe", "stop being so boring!"],
+    "woof": ["ooh! oooh! a puppy!!!", "bone vs. no bone", "bow wow.. wow?", "are you doggy?", "you are a puppy!", "something else please, woof"],
+    "bark": ["oeuf! that's rude... stop it!"],
+    "kitten": ["yes?", "purr...", "what is it?", "nap time soon..."],
+    "nap": ["zzz...", "kitten is napping.", "do not disturb the sleeping kitten.", "soft purrs while napping..."],
+    "zzz": ["zzz...", "soft purrs...", "kitten is dreaming of fish." ],
+    "yawn": ["*yawns*", "kitten is sleepy.", "time for a nap soon..."],
+    "stretch": ["*stretches*", "kitten is stretching.", "ahhh, that feels good."],
+    "play": ["kitten is playing with a toy.", "pounces on the red dot.", "batting at a string..."]
+  }
+}
