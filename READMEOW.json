@@ -1,7 +1,7 @@
 {
-  "title": "# i has fish?",
-  "intro": "active media archive by autumn.",
-  "updated": "last updated 11-28-26: added Kuru Kuru Kurin in currently playing. Need to add entry and automate adding entries from google sheets.",
+  "title": "# archive",
+  "intro": "autumn's media collection",
+  "updated": "last updated 11-30-26: added Kuru Kuru Kurin entry",
   "about": "this site is inspired by [archive.org](https://archive.org) and other media sites like [spriter's resource](https://www.spriters-resource.com/) and [modeler's resource](https://www.modelersresource.com/). This site is a place for the things I find.",
   "todo": {
     "look": [
@@ -18,7 +18,6 @@
       "sprite collection with animator"
     ],
     "make": [
-      "my own strategy guide for _____?",
       "a cd player",
       "[a matrix-based instrument](https://github.com/autumngreenbean/matrix)"
     ],
@@ -28,9 +27,8 @@
     "heading": "this collection currently has",
     "items": [
       "strategy guides",
-      "video game culture magazines",
-      "video game manuals & guides",
-      "a publication on early internet media culture"
+      "a publication on early internet media culture",
+      "publications on gaming culure"
     ],
     "image": {
       "src": "./assets/LCD Handhelds - Tamagotchi On - Characters - Teenagers.png",
