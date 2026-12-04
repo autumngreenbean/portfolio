@@ -1,51 +1,64 @@
   <style>
+.pcg { color:var(--text,#e8e8e8); font-size:14px; line-height:1.6; }
 .pcg .btn { display:inline-block; padding:0; border:0; color:var(--text,#e8e8e8); background:transparent; font:inherit; font-size:12px; line-height:1.4; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
 .pcg .btn:hover { color:var(--bright,#fff); }
 .pcg .btn.quiet { color:var(--muted,#8a8a8a); }
 .pcg .btn.quiet:hover { color:var(--bright,#fff); }
+.pcg .btn.box { padding:5px 10px; border:1px solid var(--line-2,#555); text-decoration:none; }
+.pcg .btn.box:hover { border-color:var(--bright,#fff); }
+.pcg .bar { display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; margin:0 0 18px; }
+.pcg .label { margin:0 0 10px; font-size:12px; color:var(--muted,#8a8a8a); }
+.pcg .aside { color:var(--muted,#8a8a8a); font-size:12px; }
+.pcg .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 22em), 1fr)); gap:22px 34px; align-items:start; margin-bottom:22px; }
+.pcg .steps { list-style:none; margin:0; padding:0; }
+.pcg .steps li { display:flex; gap:12px; margin:0 0 14px; }
+.pcg .steps .n { flex:none; color:var(--blue,rgb(99,200,255)); font-weight:bold; }
+.pcg .steps .aside { display:block; margin-top:2px; }
+.pcg .credit { margin:0 0 10px; color:var(--text-2,#b5b5b5); }
+.pcg blockquote { margin:0 0 12px; padding:0 0 0 14px; border-left:3px solid var(--line-2,#555); color:var(--text-2,#b8b8b8); }
+.pcg .compare { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 14em), 1fr)); gap:10px; margin-bottom:8px; }
+.pcg .compare > div { padding:8px 10px; border:1px solid var(--line-2,#555); color:var(--text-2,#b8b8b8); }
+.pcg .compare strong { display:block; margin-bottom:2px; color:var(--blue,rgb(99,200,255)); }
+.pcg .more { list-style:none; margin:0; padding:0; }
+.pcg .more li { margin:0 0 6px; }
 .pcg.links { display:flex; flex-wrap:wrap; gap:4px 20px; }
-.pcg .entry { margin:0 0 18px; padding:2px 0 2px 10px; border-left:1px solid var(--line-2,#555); }
-.pcg .entry-head { display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; color:var(--blue,rgb(99,200,255)); }
-.pcg .pg { font-weight:bold; color:var(--blue,rgb(99,200,255)); }
-.pcg .tag { font-size:11px; color:var(--warn,#ff8a8a); }
-.pcg .topic { flex:1 1 12em; }
-.pcg summary { cursor:pointer; user-select:none; list-style:none; display:inline-block; color:var(--text-2,#b5b5b5); font-size:12px; font-weight:bold; border-bottom:1px dotted var(--line-2,#555); }
-.pcg summary::-webkit-details-marker { display:none; }
-.pcg summary::before { content:'\25B8  '; }
-.pcg details[open] > summary::before { content:'\25BE  '; }
-.pcg summary:hover { color:var(--bright,#fff); border-bottom-color:var(--bright,#fff); }
-.pcg .closing { margin-top:28px; padding-top:14px; border-top:1px dotted var(--line-2,#555); max-width:70ch; line-height:1.6; font-size:14px; }
-.pcg .closing-head { display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; margin-bottom:10px; }
-.pcg .closing-date { font-size:12px; color:var(--muted,#8a8a8a); }
-.pcg .closing p { margin:0 0 10px; color:var(--text,#e8e8e8); }
 </style>
 
-<div class="pcg links">
-<a class="btn" href="https://archive.org/details/baroquemanualscanjpsegasaturn/mode/2up" target="_blank" rel="noopener">View on archive.org</a>
+<div class="pcg">
+  <div class="bar">
+    <a class="btn box" href="https://archive.org/details/baroquemanualscanjpsegasaturn/mode/2up" target="_blank" rel="noopener">View on archive.org</a>
+    <span class="aside">*growls*</span>
+    <a href="#" onclick="openNotesWindow(); return false;" class="btn quiet no-popout" title="Open in new window">open these notes in an external window for easier reading</a>
+  </div>
 
-  <a href="#" onclick="openNotesWindow(); return false;" class="btn quiet" title="Open in new window">open these notes in an external window for easier reading</a>
-</div>
+  <p><strong>Kitten's note:</strong> Do you want to play along with me?</p>
 
+  <div class="grid">
+    <section>
+      <p class="label"># play along</p>
+      <ol class="steps">
+        <li><span class="n">01</span><div>Download <a href="https://www.retroarch.com/" target="_blank" rel="noopener">RetroArch</a> and configure the Sega Saturn (Beetle) core.</div></li>
+        <li><span class="n">02</span><div>Obtain <a href="https://ia903204.us.archive.org/view_archive.php?archive=/29/items/mame-0.221-roms-merged/saturn.zip" target="_blank" rel="noopener">Sega101.bin</a> and configure it in RetroArch.<span class="aside">this has many other consoles you can play on too, i want to look at the Bandai Wonderswan next.</span></div></li>
+        <li><span class="n">03</span><div>Obtain <a href="https://archive.org/download/sega-saturn-t-en-collection" target="_blank" rel="noopener">Baroque (Japan) [T-En by Plissken v1.0.0].chd</a><span class="aside">an awesome fan-translated english version of the game that took me all day to secretly find while at work.</span></div></li>
+      </ol>
+    </section>
 
-<div class="pcg" style="position: relative;">
-<br>
-  <p><strong>Kitten's note:</strong> </p>
-  Do you want to play along with me?
-  <ul>
-    <li> 01. Download <a href="https://www.retroarch.com/" target="_blank" rel="noopener">RetroArch</a> and configure Sega Saturn (Beetle) core. </li>
-    <li> 02. Obtain -> &nbsp;<a href="https://ia903204.us.archive.org/view_archive.php?archive=/29/items/mame-0.221-roms-merged/saturn.zip" target="_blank" rel="noopener">Sega101.bin</a> and configure in RetroArch <- this has many other consoles you can play on too, i want to look at the Bandai Wonderswan next.</li>
-    <li> 03. Obtain -> &nbsp;<a href="https://archive.org/download/sega-saturn-t-en-collection" target="_blank" rel="noopener">Baroque (Japan) [T-En by Plissken v1.0.0].chd</a> <- an awesome fan-translated english version of the game that took me all day to secretly find while at work.</li>
+    <section>
+      <p class="label"># about the game</p>
+      <p class="credit">by <i>Sting Entertainment</i> . . .</p>
+      <blockquote>"<strong>Baroque</strong> is a roguelike role-playing video game; taking on the role of the amnesiac player character, the player navigates the Neuro Tower, dungeon crawling through randomly-generated floors, with the aim of reaching the bottom floor.<br><br>
+        The original game and the remake share basic gameplay, but also have several differences."</blockquote>
+      <div class="compare">
+        <div><strong>original</strong>"takes place using a first-person perspective using tank controls, navigating 3D environments while interacting with 2D sprites of characters and enemies."</div>
+        <div><strong>remake</strong>"mainly plays from a third-person perspective using entirely 3D graphics, using full analogue movement with more action-based gameplay and combat, in addition to remade graphics and adjustments to the progression."</div>
+      </div>
+      <span class="aside">from Wikipedia</span>
+    </section>
+  </div>
+
+  <p class="label"># more</p>
+  <ul class="more">
+    <li><a class="btn" href="https://nervetower.neocities.org/main" target="_blank" rel="noopener">View Baroque walkthrough on Nerve Tower</a> <span class="aside">awesomeness</span></li>
+    <li><a class="btn" href="https://en.wikipedia.org/wiki/Baroque_(video_game)" target="_blank" rel="noopener">View more info on Wikipedia</a> <span class="aside">meowwww *growls*</span></li>
   </ul>
-
-  <br> 
-
-  <p>by <i>Sting Entertainment</i>. . .  <br> "<strong>Baroque</strong> is a roguelike role-playing video game; taking on the role of the amnesiac player character, the player navigates the Neuro Tower, dungeon crawling through randomly-generated floors, with the aim of reaching the bottom floor. <br><br>
-    The original game and the remake share basic gameplay, but also have several differences. The original version takes place using a first-person perspective using tank controls, navigating 3D environments while interacting with 2D sprites of characters and enemies. <br><br>
-    The remake mainly plays from a third-person perspective using entirely 3D graphics, using full analogue movement with more action-based gameplay and combat, in addition to remade graphics and adjustments to the progression." </p>
-
-    <br>
-    <a class="btn" href="https://nervetower.neocities.org/main" target="_blank" rel="noopener">View Baroque walkthrough on Nerve Tower</a> awesomeness <br>
-    <a class="btn" href="https://en.wikipedia.org/wiki/Baroque_(video_game)" target="_blank" rel="noopener">View more info on Wikipedia</a>   meowwww *growls* <br>
-    <a class="btn" href="https://archive.org/details/baroquemanualscanjpsegasaturn/mode/2up" target="_blank" rel="noopener">View on archive.org</a> *growls*
-
-
+</div>

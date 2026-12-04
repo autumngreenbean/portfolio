@@ -250,6 +250,26 @@
     .hud.flash { opacity: 1; color: var(--bright); }
 
     /* ---------- Pop-out ---------- */
+    .close-hint { display: none; }
+    html.popout .close-hint {
+      display: block;
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      z-index: 60;
+      transform: translate(-50%, 6px);
+      padding: 6px 14px;
+      font-size: 12px;
+      line-height: 1.4;
+      color: var(--muted);
+      background: var(--bg);
+      border: 1px solid var(--line-2);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    html.popout .close-hint.show { opacity: 0.9; transform: translate(-50%, 0); }
+
     .main { position: relative; }
     .popout-btn {
       all: unset;
@@ -520,6 +540,9 @@
       [data-design="frames"] .note { max-height: 28%; }
       [data-design="frames"] .viewer { min-height: 0; }
 
+      /* the page is zoomed to 0.37, so undo it inside notes to keep their text legible */
+      .note .pcg, .note h2, #note-desc { zoom: 2.7; }
+
       /* pop-out on a phone: viewer above, full description below */
       html.popout .main { flex-direction: column; }
       html.popout .note { flex: none; max-height: 38%; padding: 12px 0 0; border-left: 0; border-top: 1px solid var(--line-2); }
@@ -583,6 +606,7 @@
 </div>
 
 <div class="hud" id="hud" aria-hidden="true"></div>
+<div class="close-hint" id="close-hint" aria-hidden="true">Ctrl-W to close</div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="pdf-viewer.js"></script>
@@ -672,7 +696,7 @@
     tagline: "a lifestyle magazine for the computer generation",
     title: "PC-Page Guru",
     issue: "April 1994",
-    description: "computer-culture criticism, a mix of multimedia commentary with erotic and underground content.",
+    description: "underground internet culture criticism, lewd content, fun stories.",
     analysisNote: "pc-page-guru-1994-04.html",
     featured: true
   },
@@ -947,6 +971,9 @@
     document.addEventListener('click', goFull, { once: true });
     document.addEventListener('keydown', e => { if (e.key === 'f' || e.key === 'F') goFull(); });
     window.moveTo(0, 0); window.resizeTo(screen.availWidth, screen.availHeight);
+    const closeHint = document.getElementById('close-hint');
+    setTimeout(() => closeHint.classList.add('show'), 500);
+    setTimeout(() => closeHint.classList.remove('show'), 5000);
   }
 
   function select(id, pushHash = true) {
@@ -1094,7 +1121,10 @@
     const noteEl = document.getElementById('note-webmaster');
     if (!noteEl) return;
 
-    const content = noteEl.innerHTML.replace(/<a[^>]*>.*?<\/a>/s, '');
+    const tmp = document.createElement('div');
+    tmp.innerHTML = noteEl.innerHTML;
+    tmp.querySelectorAll('.no-popout').forEach(el => el.remove());
+    const content = tmp.innerHTML;
     const cs = getComputedStyle(document.documentElement);
     const vars = ['--bg', '--text', '--text-2', '--muted', '--line', '--line-2', '--bright', '--blue', '--warn', '--warn-line']
       .map(v => `${v}: ${cs.getPropertyValue(v).trim()};`).join(' ');
@@ -1110,9 +1140,12 @@ details { cursor: pointer; }
 summary { user-select: none; font-weight: bold; color: var(--muted); font-size: 12px; padding: 4px 0; cursor: pointer; }
 summary:hover { color: var(--text); }
 strong { color: var(--bright); }
-div[style*="column-count"] { column-count: 3; column-gap: 20px; }
-@media (max-width: 768px) { div[style*="column-count"] { column-count: 1 !important; } }
-</style></head><body>${content}<script>
+.close-hint { position: fixed; left: 50%; bottom: 18px; transform: translate(-50%, 6px); padding: 6px 14px; font-size: 12px; line-height: 1.4; color: var(--muted); background: var(--bg); border: 1px solid var(--line-2); opacity: 0; pointer-events: none; transition: opacity 0.6s ease, transform 0.6s ease; }
+.close-hint.show { opacity: 0.9; transform: translate(-50%, 0); }
+</style></head><body>${content}<div class="close-hint" id="close-hint">Ctrl-W to close</div><script>
+var hint = document.getElementById('close-hint');
+setTimeout(function () { hint.classList.add('show'); }, 500);
+setTimeout(function () { hint.classList.remove('show'); }, 5000);
 function jumpToPdfPageFromNotes(pageNum) {
   if (window.opener && window.opener.jumpToPdfPageFromNotes) {
     window.opener.jumpToPdfPageFromNotes(pageNum);
@@ -1121,7 +1154,7 @@ function jumpToPdfPageFromNotes(pageNum) {
 <\/script></body></html>`;
     const blob = new Blob([htmlContent], { type: 'text/html' });
     const url = URL.createObjectURL(blob);
-    window.open(url, 'notes', 'width=900,height=700,resizable=yes,scrollbars=yes');
+    window.open(url, 'notes', 'popup=yes,width=900,height=700,resizable=yes,scrollbars=yes');
   }
 
   // Helper for notes files to jump to PDF pages
@@ -1146,11 +1179,17 @@ function jumpToPdfPageFromNotes(pageNum) {
   let hudTimer;
 
   function applyLook(design, theme, announce = true, save = true) {
+    const designChanged = root.dataset.design !== design;
     root.dataset.design = design;
     root.dataset.theme = theme;
     if (save) { try { localStorage.setItem('portfolio-look', JSON.stringify({ design, theme })); } catch (e) {} }
     const frame = viewerWrap.querySelector('iframe');
     if (frame && frame.contentWindow) frame.contentWindow.postMessage({ theme }, '*');
+    if (designChanged) {
+      // Each design gives the viewer a different size without resizing the window, so embedded viewers keep their old layout
+      window.dispatchEvent(new Event('resize'));
+      if (frame && /^https:\/\/archive\.org\//.test(frame.src)) viewerWrap.appendChild(frame);
+    }
     const pad = n => String(n).padStart(2, '0');
     hud.textContent = `${pad(DESIGNS.indexOf(design) + 1)}/${pad(DESIGNS.length)} · ${theme}  │  ⇧←→ design  ⇧↑↓ theme`;
     if (announce) {

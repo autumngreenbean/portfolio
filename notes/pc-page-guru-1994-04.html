@@ -1,47 +1,74 @@
+  <style>@import url('https://fonts.googleapis.com/css2?family=Pixelmplus:wght@400;700&display=swap');</style>
   <style>
+@font-face {
+  font-family: 'PixelMplus';
+  src: url('https://github.com/coz-msft/pixelmplus/raw/master/PixelMplus10-Regular.ttf') format('truetype');
+  font-display: swap;
+}
+.pcg { color:var(--text,#e8e8e8); font-size:14px; line-height:1.6; }
 .pcg .btn { display:inline-block; padding:0; border:0; color:var(--text,#e8e8e8); background:transparent; font:inherit; font-size:12px; line-height:1.4; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
 .pcg .btn:hover { color:var(--bright,#fff); }
 .pcg .btn.quiet { color:var(--muted,#8a8a8a); }
 .pcg .btn.quiet:hover { color:var(--bright,#fff); }
+.pcg .btn.box { padding:5px 10px; border:1px solid var(--line-2,#555); text-decoration:none; }
+.pcg .btn.box:hover { border-color:var(--bright,#fff); }
+.pcg .btn.jump { color:var(--blue,rgb(99,200,255)); }
+.pcg .bar { display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; margin:0 0 18px; }
+.pcg .aside { color:var(--muted,#8a8a8a); font-size:12px; }
 .pcg.links { display:flex; flex-wrap:wrap; gap:4px 20px; }
-.pcg .entry { margin:0 0 18px; padding:2px 0 2px 10px; border-left:1px solid var(--line-2,#555); }
-.pcg .entry-head { display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; color:var(--blue,rgb(99,200,255)); }
+.pcg .entries { list-style:none; margin:0; padding:0; }
+.pcg .entry { margin:0 0 22px; padding:2px 0 2px 12px; border-left:1px solid var(--line-2,#555); scroll-margin-top:8px; }
+.pcg .entry-head { display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; margin-bottom:10px; color:var(--blue,rgb(99,200,255)); }
 .pcg .pg { font-weight:bold; color:var(--blue,rgb(99,200,255)); }
 .pcg .tag { font-size:11px; color:var(--warn,#ff8a8a); }
-.pcg .topic { flex:1 1 12em; }
-.pcg summary { cursor:pointer; user-select:none; list-style:none; display:inline-block; color:var(--text-2,#b5b5b5); font-size:12px; font-weight:bold; border-bottom:1px dotted var(--line-2,#555); }
+.pcg .topic { flex:1 1 14em; min-width:0; }
+.pcg details { margin:0 0 8px; }
+.pcg summary { display:block; padding:6px 10px; cursor:pointer; user-select:none; list-style:none; color:var(--text-2,#b5b5b5); font-size:12px; font-weight:bold; border:1px dotted var(--line-2,#555); }
 .pcg summary::-webkit-details-marker { display:none; }
 .pcg summary::before { content:'\25B8  '; }
 .pcg details[open] > summary::before { content:'\25BE  '; }
-.pcg summary:hover { color:var(--bright,#fff); border-bottom-color:var(--bright,#fff); }
+.pcg details[open] > summary { border-style:solid; }
+.pcg summary:hover { color:var(--bright,#fff); border-color:var(--bright,#fff); }
+.pcg .prose { padding:14px 2px 6px; line-height:1.7; white-space:pre-line; }
+.pcg .prose.rich { white-space:normal; }
+.pcg .prose.multi { column-width:22em; column-gap:28px; }
+.pcg .prose strong { display:block; margin:14px 0 6px; color:var(--bright,#fff); }
+.pcg .prose.rich strong:first-child { margin-top:0; }
+.pcg blockquote.jp { margin:0 0 8px; padding-left:16px; border-left:3px solid var(--line-2,#555); color:var(--text-2,#b8b8b8); font-family:PixelMplus,'W95FA',monospace; font-size:13px; line-height:1.8; }
+.pcg p.en { margin:0 0 22px; }
+.pcg .spread { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 20em), 1fr)); gap:0 28px; align-items:start; padding-top:14px; line-height:1.7; }
+.pcg .spread .col { white-space:pre-line; }
+.pcg .spread .col strong { display:block; margin:14px 0 4px; color:var(--bright,#fff); }
+.pcg .spread .col strong:first-child { margin-top:0; }
+.pcg .spread .quote { color:var(--muted,#8a8a8a); font-style:italic; }
+@media (min-width: 769px) { .pcg .spread.offset .right { padding-top:9rem; } }
+.pcg .gap { margin:0 0 22px; padding:8px 0; text-align:center; color:var(--muted,#8a8a8a); border-top:1px dotted var(--line-2,#555); border-bottom:1px dotted var(--line-2,#555); }
 .pcg .closing { margin-top:28px; padding-top:14px; border-top:1px dotted var(--line-2,#555); max-width:70ch; line-height:1.6; font-size:14px; }
 .pcg .closing-head { display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; margin-bottom:10px; }
 .pcg .closing-date { font-size:12px; color:var(--muted,#8a8a8a); }
 .pcg .closing p { margin:0 0 10px; color:var(--text,#e8e8e8); }
 </style>
-<div class="pcg links">
-<a class="btn" href="https://archive.org/details/PC-Page-Guru-1994-04/PC_Page_Guru_1994_04_Adobe_Acrobat_OCR/" target="_blank" rel="noopener">View on archive.org</a>
-
-  <a href="#" onclick="openNotesWindow(); return false;" class="btn quiet" title="Open in new window">open these notes in an external window for easier reading</a>
-</div>
 
 
-<div class="pcg" style="position: relative;">
+<div class="pcg">
+  <div class="bar">
+    <a class="btn box" href="https://archive.org/details/PC-Page-Guru-1994-04/PC_Page_Guru_1994_04_Adobe_Acrobat_OCR/" target="_blank" rel="noopener">View on archive.org</a>
+    <a href="#" onclick="openNotesWindow(); return false;" class="btn quiet no-popout" title="Open in new window">open these notes in an external window for easier reading</a>
+  </div>
 
-<br> <br> 
-  <p><strong>Kitten's note:</strong> A really interesting, slightly lewd, and obscured collection of critical commentary on multimedia and internet culture from 1994.</p>
+  <!-- <p><strong>Kitten's impression:</strong> A really interesting, slightly lewd, and obscured collection of critical commentary on multimedia and internet culture from 1994.</p><br> -->
+<br><br>
 
-  <br> 
-  <p> # sections of interest:</p>
-  <ul style="list-style: none; padding: 0;">
+  <p># sections of interest</p>
+  <ul class="entries">
 
-    <li class="entry"><div class="entry-head"><span class="pg">p. 42</span><span class="tag">nsfw</span><span class="topic">criticisms of a lewd, lifeless CD-ROM</span><a href="#" class="btn" onclick="jumpToPdfPageFromNotes(42); return false;">jump to page 42 &rarr;</a></div>
+    <li class="entry" id="pcg-p42"><div class="entry-head"><span class="pg">p. 42</span><span class="tag">nsfw</span><span class="topic">criticisms of a lewd, lifeless CD-ROM</span><a href="#" class="btn box jump" onclick="jumpToPdfPageFromNotes(42); return false;">jump to page 42 &rarr;</a></div>
 
-      <details style="cursor: pointer; margin-top: 8px;">
+      <details>
         <summary>
           direct translation
         </summary>
-        <div class="note-columns" style="padding-top: 12px; color: var(--text,#e8e8e8); line-height: 1.6; font-size: 14px; white-space: pre-line; column-count: 3; column-gap: 20px;">
+        <div class="prose multi">
           It's like a scene from a painting of hell.
 
           What does anyone think they're showing off by photographing the bound bodies of women?
@@ -75,57 +102,44 @@
       </details>
     </li>
 
-    <li class="entry"><div class="entry-head"><span class="pg">p. 47</span><span class="topic">multimedia</span><a href="#" class="btn" onclick="jumpToPdfPageFromNotes(48); return false;">jump to page 47 &rarr;</a></div>
-     <details style="cursor: pointer; margin-top: 8px;">
+    <li class="entry" id="pcg-p47"><div class="entry-head"><span class="pg">p. 47</span><span class="topic">multimedia</span><a href="#" class="btn box jump" onclick="jumpToPdfPageFromNotes(48); return false;">jump to page 47 &rarr;</a></div>
+     <details>
         <summary>
           translations and notes
         </summary>
-        <div style="padding-top: 12px; color: var(--text,#e8e8e8); line-height: 1.6; font-size: 14px;">
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Pixelmplus:wght@400;700&display=swap');
-@font-face {
-  font-family: 'PixelMplus';
-  src: url('https://github.com/coz-msft/pixelmplus/raw/master/PixelMplus10-Regular.ttf') format('truetype');
-}
-</style>
-
-This essay criticizes the term 'multimedia' used by competing corporate industries, citing it "is not a market, it is a technology". 
-Page 54 
-
-<a href="#" onclick="jumpToPdfPageFromNotes(56); return false;" style="color: var(--text,#e8e8e8); text-decoration: underline; cursor: pointer;"> ... to page 57</a>
-demonstrates how to make a title with Expanded Book, a Mac-only software used for making book layouts. 
-<br> <br>
+        <div class="prose rich">
+This essay criticizes the term 'multimedia' used by competing corporate industries, citing it "is not a market, it is a technology".
+<p>Pages 54 <a href="#" class="btn" onclick="jumpToPdfPageFromNotes(56); return false;">... to page 57 &rarr;</a> demonstrate how to make a title with Expanded Book, a Mac-only software used for making book layouts.</p>
 <strong>Section 1: ノリだけで突っ走っていいのか? ("Is it fine to just charge ahead on vibes alone?")</strong>
-<p style="margin-bottom: 24px;">"Is it fine to just charge ahead on vibes alone?"</p>
-<blockquote style="border-left: 3px solid var(--line-2,#555); padding-left: 16px; margin-left: 0; margin-bottom: 16px; color: var(--text-2,#b8b8b8); font-family: PixelMplus, 'W95FA', monospace; font-size: 13px; line-height: 1.8;">
+<blockquote class="jp">
 そもそも、マルチメディアなんかに手を出すのは、世界を広げたいからでしょう?
 </blockquote>
 
-<p style="margin-bottom: 24px;">"In the first place, the reason you get involved in something like multimedia is that you want to broaden your world, isn't it?"</p>
+<p class="en">"In the first place, the reason you get involved in something like multimedia is that you want to broaden your world, isn't it?"</p>
 
 <strong>Section 4: マルチメディアは市場でなく技術である ("Multimedia is a technology, not a market")</strong>
 
-<blockquote style="border-left: 3px solid var(--line-2,#555); padding-left: 16px; margin-left: 0; margin-bottom: 16px; color: var(--text-2,#b8b8b8); font-family: PixelMplus, 'W95FA', monospace; font-size: 13px; line-height: 1.8;">
+<blockquote class="jp">
 マルチメディア「技術」をどう応用するかはユーザーの自由だ。メーカーやソフトハウスは素材を提供するだけ。その素材を、System 7やWindows 3.1やUNIXの上でどのように組み合わせて使うかは、ユーザーに任されている。
 </blockquote>
 
-<p style="margin-bottom: 24px;">"How to apply multimedia 'technology' is the user's freedom. Makers and software houses merely supply the materials. How those materials are combined and used on System 7, Windows 3.1, or UNIX is left to the user."</p>
+<p class="en">"How to apply multimedia 'technology' is the user's freedom. Makers and software houses merely supply the materials. How those materials are combined and used on System 7, Windows 3.1, or UNIX is left to the user."</p>
 
-<blockquote style="border-left: 3px solid var(--line-2,#555); padding-left: 16px; margin-left: 0; margin-bottom: 16px; color: var(--text-2,#b8b8b8); font-family: PixelMplus, 'W95FA', monospace; font-size: 13px; line-height: 1.8;">
+<blockquote class="jp">
 さて皆さん、マルチメディアは、だいたいこんな感じの世界であります。マルチメディア・タイトルを作るというのもマルチメディアですが、マルチメディア＝マルチメディア・タイトルというワケではないワケです。この世界の中で、あなたはどのマルチメディアをやりますか?
 </blockquote>
 
-<p style="margin-bottom: 24px;">"Well then, everyone, multimedia is more or less a world like this. Making a multimedia title is also multimedia, but it is not the case that multimedia equals multimedia titles. Within this world, which multimedia will you do?"</p>
+<p class="en">"Well then, everyone, multimedia is more or less a world like this. Making a multimedia title is also multimedia, but it is not the case that multimedia equals multimedia titles. Within this world, which multimedia will you do?"</p>
         </div>
       </details>
     </li>
 
-    <li class="entry"><div class="entry-head"><span class="pg">p. 79</span><span class="tag">nsfw</span><span class="topic">habits</span><a href="#" class="btn" onclick="jumpToPdfPageFromNotes(80); return false;">jump to page 79 &rarr;</a></div>
-      <details style="cursor: pointer; margin-top: 8px;">
+    <li class="entry" id="pcg-p79"><div class="entry-head"><span class="pg">p. 79</span><span class="tag">nsfw</span><span class="topic">habits</span><a href="#" class="btn box jump" onclick="jumpToPdfPageFromNotes(80); return false;">jump to page 79 &rarr;</a></div>
+      <details>
         <summary>
           direct translation
         </summary>
-          <div style="padding-top: 12px; color: var(--text,#e8e8e8); line-height: 1.6; font-size: 14px; white-space: pre-line;">
+          <div class="prose">
                 Everyone has a habit or two they just can’t cure. Some people may seem to have no such habits at all, but really they just don’t show up around other people, and who knows what they do when they’re completely alone. Then again, nobody can point out habits like that, and the person may not even notice them.
 
                 Habits are a perfect way to understand a person. People say you should cure bad habits, but if curing one meant you could no longer tell who that person was, maybe there’s no need to be so insistent about it. For one thing, the person doesn’t feel the habit is bad. So even I never thought of curing mine.
@@ -140,23 +154,13 @@ demonstrates how to make a title with Expanded Book, a Mac-only software used fo
 
       </details>
     </li>
-    <li class="entry"><div class="entry-head"><span class="pg">p. 82</span><span class="tag">nsfw</span><span class="topic">habits (continued)</span><a href="#" class="btn" onclick="jumpToPdfPageFromNotes(82); return false;">jump to page 82 &rarr;</a></div>
-      <details style="cursor: pointer; margin-top: 8px;">
+    <li class="entry" id="pcg-p82"><div class="entry-head"><span class="pg">p. 82</span><span class="tag">nsfw</span><span class="topic">habits (continued)</span><a href="#" class="btn box jump" onclick="jumpToPdfPageFromNotes(82); return false;">jump to page 82 &rarr;</a></div>
+      <details>
         <summary>
           direct translation - page 82
         </summary>
-      <style>
-              .page82 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start;
-                         color: var(--text,#e8e8e8); font-size: 14px; line-height: 1.6; }
-              .page82 .col { white-space: pre-line; }
-              .page82 .right { padding-top: 9rem; }
-              @media (max-width: 768px) {
-                .page82 { grid-template-columns: 1fr; gap: 0; }
-                .page82 .right { padding-top: 0; }
-              }
-            </style>
 
-            <div class="page82">
+            <div class="spread offset">
               <div class="col left">「Excuse me.」
 
                 Suddenly the man bowed his head to me and said this. He was peering at me with creepy eyes like bottomless pits.
@@ -195,16 +199,16 @@ demonstrates how to make a title with Expanded Book, a Mac-only software used fo
             </div>
       </details>
 
-      <details style="cursor: pointer; margin-top: 8px;">
+      <details>
         <summary>
           direct translation - page 83
         </summary>
-        <div style="padding-top: 12px; color: var(--text,#e8e8e8); line-height: 1; font-size: 14px; white-space: pre-line;">
+        <div class="prose">
             Well now, I have to go to my next whistling client. Until we meet again.
 
             「Oh, that’s right, you’re a woman, so my whistling won’t be of use to you. But if your lover ever finds himself in a pinch, call me anytime. I’ll be there right away. Here, this is my business card.」
 
-            <blockquote style="border-left: 3px solid var(--line-2,#555); padding-left: 16px; margin-left: 0; margin-bottom: 16px; color: var(--text-2,#b8b8b8); font-family: PixelMplus, 'W95FA', monospace; font-size: 13px; line-height: 1.8;"> Member, Whistling Therapists’ Federation
+            <blockquote class="jp"> Member, Whistling Therapists’ Federation
             Whistling Therapist
             Shimada Fuetarō
             </blockquote>
@@ -218,27 +222,14 @@ demonstrates how to make a title with Expanded Book, a Mac-only software used fo
       </details>
     </li>
     
-    <i>. . . there is a lot of great content in between these sections. but we must move on! ! !</i>
-
-    <br><br>
-        <li class="entry"><div class="entry-head"><span class="pg">p. 136</span><span class="topic">A Lecture on "MEDIA" for Digital Generation</span><a href="#" class="btn" onclick="jumpToPdfPageFromNotes(136); return false;">jump to page 136 &rarr;</a></div>
-      <details style="cursor: pointer; margin-top: 8px;">
+    <li class="gap"><i>. . . there is a lot of great content in between these sections. but we must move on! ! !</i></li>
+    <li class="entry" id="pcg-p136"><div class="entry-head"><span class="pg">p. 136</span><span class="topic">A Lecture on "MEDIA" for Digital Generation</span><a href="#" class="btn box jump" onclick="jumpToPdfPageFromNotes(136); return false;">jump to page 136 &rarr;</a></div>
+      <details>
         <summary>
           direct translation - page 136
         </summary>
 
-            <style>
-              .page136 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; align-items: start;
-                         color: var(--text,#e8e8e8); font-size: 14px; line-height: 1.6; }
-              .page136 .col { white-space: pre-line; }
-              .page136 .col strong { display: block; margin-bottom: 4px; }
-              .page136 .quote { color: var(--muted,#8a8a8a); font-style: italic; }
-              @media (max-width: 768px) {
-                .page136 { grid-template-columns: 1fr; gap: 0; }
-              }
-            </style>
-
-            <div class="page136">
+            <div class="spread">
               <div class="col"><strong>Like human thought</strong>This time I'd like to take up <i>Fundamental Papers in Information Science!</i> (Keiso Shobo), a translated collection of papers on library and information science.
 
                 But in fact, this book includes Vannevar Bush's paper "AS WE MAY THINK" (Memex; first published in the Atlantic Monthly, July 1945).
@@ -281,11 +272,11 @@ demonstrates how to make a title with Expanded Book, a Mac-only software used fo
              </div>
       </details>
 
-      <details style="cursor: pointer; margin-top: 8px;">
+      <details>
         <summary>
           notes - page 138-139
         </summary>
-        <div style="padding-top: 12px; color: var(--text,#e8e8e8); line-height: 1; font-size: 14px; white-space: pre-line;"> This article reviews three products: Shoga Tsukuru (calligraphy software for the PC-9801), MACTIPS: Midnight Introduction to the Mac (a CD-ROM), and Kazuaki Iwasaki Space Art Gallery Vol. 1 (a CD-ROM).
+        <div class="prose"> This article reviews three products: Shoga Tsukuru (calligraphy software for the PC-9801), MACTIPS: Midnight Introduction to the Mac (a CD-ROM), and Kazuaki Iwasaki Space Art Gallery Vol. 1 (a CD-ROM).
 
           A reader's submission box is included at the end, 情報、タレコミ大歓迎 (“Tips and leaks very welcome”): the author says these picks don’t affect his brain enough yet, and asks makers and readers to send in software they’d like reviewed or that “works on the brain.”
         </div>
@@ -296,7 +287,9 @@ demonstrates how to make a title with Expanded Book, a Mac-only software used fo
 
   <div class="closing">
     <div class="closing-head"><span class="pg">closing notes</span><span class="closing-date"> entry last edited on 2026-11-12</span></div>
-    <p>pc-guru is not well documented, and has the limited presence of 5 volume editions. I will look for more remaining volumes.</p>
-    <p>I really enjoyed looking through this one. It has a lot of beautiful imagery, layouts, and opinions. This might be my most favorite publication to date.</p>
+       <p>This volume is my favorite publication I've found to date.</p>
+    <p>It's an amazing representation of a niche pocket of counter-culture emerged from early internet aesthetics and digital experimentation. And it's so visually beautiful.</p>
+        <p>I would love to find more media like this to drool over in the future. . .  Please write to me if you know of anything remotely similar. </p>
+
   </div>
 </div>
