@@ -3,40 +3,75 @@
 
      /\_/\
     ( o.o )   meow! you must luvvv me
-     > ^ <
+
+    (dev: Shift+←/→ or swipe left/right cycles designs, Shift+↑/↓ toggles dark/light)
 
 -->
-<html lang="en">
+<html lang="en" data-design="gopher" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>READMEOW.md</title>
   <link rel="stylesheet" href="https://fonts.cdnfonts.com/css/w95fa">
+  <script>
+    /* restore the last look before first paint so there is no flash; gopher + light is the default on desktop, ledger + light on phones */
+    try {
+      const s = JSON.parse(localStorage.getItem('portfolio-look') || '{}');
+      document.documentElement.dataset.design = s.design || (window.innerWidth <= 768 ? 'ledger' : 'gopher');
+      if (s.theme) document.documentElement.dataset.theme = s.theme;
+    } catch (e) {}
+    if (/[?&]popout\b/.test(location.search)) document.documentElement.classList.add('popout');
+  </script>
   <style>
+    /* ---------- Tokens ---------- */
     :root {
-      --bg: #000;
-      --panel: #0b0b0b;
-      --line: #222;
-      --text: #e8e8e8;
-      --muted: #8a8a8a;
-      --accent: #f2f2f2;
-      --hover: #161616;
-      --active: #1f1f1f;
-      --sidebar-w: 280px;
+      --bg: #0c0c0c;
+      --text: #e6e6e6;
+      --text-2: #b4b4b4;
+      --muted: #858585;
+      --line: #242424;
+      --line-2: #3a3a3a;
+      --bright: #fff;
+      --blue: rgb(99, 200, 255);
+      --warn: #ff8a8a;
+      --warn-line: #6a3030;
+      --visited: #b79cff;
+      --url: #7fd08a;
+      --tint: #151515;
+
+      --font: 'W95FA', monospace;
+      --size: 16px;
+      --sidebar-w: 360px;
+      --pad: 32px;
+      color-scheme: dark;
+    }
+
+    :root[data-theme="light"] {
+      --bg: #fafaf8;
+      --text: #1c1c1c;
+      --text-2: #4a4a4a;
+      --muted: #6b6b6b;
+      --line: #e6e6e2;
+      --line-2: #cfcfc9;
+      --bright: #000;
+      --blue: #0a6fa8;
+      --warn: #b33a3a;
+      --warn-line: #e0b0b0;
+      --visited: #551a8b;
+      --url: #0a6a2a;
+      --tint: #efefea;
+      color-scheme: light;
     }
 
     * { box-sizing: border-box; }
 
-    /* scrollbar: square, flat, blue on hover. Chrome 121+ ignores ::-webkit-scrollbar
-       when scrollbar-color is set, so the standard props are Firefox-only. */
-    ::-webkit-scrollbar { width: 12px; height: 12px; }
-    ::-webkit-scrollbar-track { background: #000; border-left: 1px solid #222; }
-    ::-webkit-scrollbar-thumb { background: #2a2a2a; border: 1px solid #000; border-left-color: #444; }
-    ::-webkit-scrollbar-thumb:hover { background: rgb(99, 200, 255); }
-    ::-webkit-scrollbar-thumb:active { background: #fff; }
-    ::-webkit-scrollbar-corner { background: #000; }
+    ::-webkit-scrollbar { width: 10px; height: 10px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--line-2); border: 3px solid var(--bg); }
+    ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+    ::-webkit-scrollbar-corner { background: transparent; }
     @supports not selector(::-webkit-scrollbar) {
-      * { scrollbar-width: thin; scrollbar-color: #444 #000; }
+      * { scrollbar-width: thin; scrollbar-color: var(--line-2) transparent; }
     }
 
     html, body {
@@ -44,240 +79,144 @@
       margin: 0;
       background: var(--bg);
       color: var(--text);
-      font-family: 'W95FA', monospace;
-      font-size: 16px;
-      line-height: 1.5;
+      font-family: var(--font);
+      font-size: var(--size);
+      line-height: 1.55;
       -webkit-text-size-adjust: 100%;
     }
 
+    a { text-underline-offset: 3px; }
+    :focus-visible { outline: 1px solid var(--line-2); outline-offset: 3px; }
+
     .app {
       display: grid;
-      grid-template-columns: var(--sidebar-w) 1fr;
+      grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
       height: 100%;
     }
 
-    /* ---------- Side panel ---------- */
+    /* ---------- Menu ---------- */
     .sidebar {
-      background: var(--panel);
-      border-right: 1px solid var(--line);
       display: flex;
       flex-direction: column;
       min-height: 0;
+      padding: var(--pad) 24px 0 var(--pad);
     }
 
-    .top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
+    .top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 
     .sidebar h1 {
-      margin: 0;
-      padding: 20px 20px 14px;
-      font-size: 18px;
-      font-weight: normal;
-      letter-spacing: 0.04em;
-/*       text-transform: uppercase; */
-      color: var(--accent);
+      margin: 0 0 32px;
+      font-size: 1em;
+      font-weight: 500;
+      color: var(--bright);
     }
 
-    /* Mobile-only buttons (shown in the media query below) */
-    .top-actions {
-      display: none;
-      gap: 6px;
-      padding-right: 12px;
-    }
-
+    .panel { display: flex; flex-direction: column; flex: 1; min-height: 0; }
     .panel-toggle { display: none; }
-
-    .top-btn {
-      all: unset;
-      box-sizing: border-box;
-      cursor: pointer;
-      padding: 6px 12px;
-      border: 1px solid var(--line);
-      border-radius: 0px;
-      font-size: 14px;
-      color: var(--text);
-      white-space: nowrap;
-    }
-
-    .top-btn:hover { background: var(--hover); }
-    .top-btn:focus-visible { outline: 1px solid var(--muted); }
-    .top-btn[aria-expanded="true"] {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #000;
-    }
-
-    .panel {
-      display: flex;
-      flex-direction: column;
-      flex: 1;
-      min-height: 0;
-    }
-
-    .sidebar .count {
-      padding: 12px 20px 14px;
-      color: var(--muted);
-      font-size: 14px;
-      border-bottom: 1px solid var(--line);
-    }
-
-    .search { padding: 0 12px 12px; }
 
     .search input {
       all: unset;
       box-sizing: border-box;
       width: 100%;
-      padding: 8px 12px;
-      border: 1px solid var(--line);
-      border-radius: 0px;
-      background: var(--bg);
+      padding: 6px 0;
+      border-bottom: 1px solid var(--line);
       color: var(--text);
-      font-family: inherit;
-      font-size: 16px; /* 16px stops iPhones zooming in when the box is focused */
+      font: inherit;
+      font-size: 1em;
     }
-
     .search input::placeholder { color: var(--muted); }
-    .search input:focus { border-color: var(--muted); }
+    .search input:focus { border-bottom-color: var(--line-2); }
 
-    .filters {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      padding: 0 12px 12px;
-    }
-
+    .filters { display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 16px 0 20px; }
     .filters button {
       all: unset;
-      box-sizing: border-box;
       cursor: pointer;
-      padding: 2px 10px;
-      border: 1px solid var(--line);
-      border-radius: 0px;
-      font-size: 14px;
       color: var(--muted);
+      font-size: 0.9em;
     }
-
-    .filters button:hover { color: var(--text); background: var(--hover); }
-    .filters button:focus-visible { outline: 1px solid var(--muted); }
+    .filters button:hover { color: var(--text); }
     .filters button[aria-pressed="true"] {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #000;
+      color: var(--bright);
+      text-decoration: underline;
+      text-decoration-color: var(--line-2);
+      text-underline-offset: 5px;
     }
+    .filters button:focus-visible { outline: 1px solid var(--line-2); outline-offset: 3px; }
 
-    .list .empty { color: var(--muted); padding: 10px 12px; }
+    .sidebar .count { display: none; }
 
-    .list {
-      list-style: none;
-      margin: 0;
-      padding: 8px;
-      overflow-y: auto;
-      flex: 1;
-      min-height: 0;
-    }
-
+    .list { list-style: none; margin: 0; padding: 0 0 var(--pad); overflow-y: auto; flex: 1; min-height: 0; }
+    .list .empty { color: var(--muted); padding: 6px 0; }
     .list button {
       all: unset;
       box-sizing: border-box;
       display: block;
       width: 100%;
-      padding: 10px 12px;
-      border-radius: 2px;
+      padding: 7px 0;
       cursor: pointer;
-      color: var(--text);
+      color: var(--muted);
     }
+    .list button:hover { color: var(--text); }
+    .list button:focus-visible { outline: 1px solid var(--line-2); outline-offset: 2px; }
+    .list button[aria-current="true"] { color: var(--bright); }
+    .list .title { display: block; }
+    .list .meta { display: block; font-size: 0.85em; color: var(--muted); opacity: 0.75; }
+    .list .tag { margin-left: 0.6em; }
+    .list .tag-new { color: var(--blue); }
+    .cols, .list .cat, .list .kind, .list .issue, .list .desc, .list .cover, .list .open { display: none; }
 
-    .list button:hover { background: var(--hover); }
-    .list button:focus-visible { outline: 1px solid var(--muted); }
-    .list button[aria-current="true"] { background: var(--active); color: var(--accent); }
-
-    .list .name { display: block; }
-    .list .tag-analyzed {
-      display: inline-block;
-      margin-left: 8px;
-      padding: 0 5px;
-      font-size: 11px;
-      line-height: 1.5;
-      vertical-align: middle;
-      color: rgb(99, 200, 255);
-      border: 1px solid rgb(99, 200, 255);
-    }
-    .list .tag-new {
-      display: inline-block;
-      margin-left: 8px;
-      padding: 0 5px;
-      font-size: 11px;
-      line-height: 1.5;
-      vertical-align: middle;
-      color: rgb(255, 214, 102);
-      border: 1px solid rgb(255, 214, 102);
-    }
-    .list .sub { display: block; color: var(--muted); font-size: 14px; }
-
-    /* ---------- Main ---------- */
+    /* ---------- Content ---------- */
     .main {
       display: flex;
       flex-direction: column;
       min-width: 0;
       min-height: 0;
-      padding: 20px;
-      gap: 16px;
+      padding: var(--pad) var(--pad) var(--pad) 0;
+      gap: 20px;
     }
 
-    .viewer {
-      flex: 1;
-      min-height: 320px;
-      overflow-x: auto;
-      overflow-y: hidden;
-      background: #111;
-    }
+    .viewer { flex: 1; min-height: 320px; overflow-x: auto; overflow-y: hidden; }
+    .viewer iframe { width: 100%; height: 100%; border: 0; display: block; background: transparent; }
 
-    .viewer iframe {
-      width: 100%;
-      height: 100%;
-      border: 0;
-      display: block;
-    }
-
-    .note {
-      padding: 14px 18px;
-      background: var(--panel);
-      max-height: 30vh;
-      overflow-y: auto;
-    }
-
-    .note h2 {
-      margin: 0 0 4px;
-      font-size: 16px;
-      font-weight: normal;
-      color: var(--accent);
-    }
-
-    .note p { margin: 0 0 8px; color: var(--text); }
-
-    .note .webmaster {
-      color: var(--muted);
-      font-size: 14px;
-      margin-bottom: 8px;
-    }
-
-    .note a { color: var(--accent); }
-
+    .note { max-height: 30vh; overflow-y: auto; }
+    .note h2 { margin: 0 0 4px; font-size: 1em; font-weight: 500; color: var(--bright); }
+    .note p { margin: 0 0 8px; max-width: 72ch; color: var(--text-2); }
+    .note .webmaster { color: var(--muted); font-size: 0.9em; margin-bottom: 8px; }
+    .note a { color: var(--text); }
     .note.hidden { display: none; }
 
-    .main.full-viewer {
-      gap: 0;
-    }
+    .main.full-viewer { gap: 0; }
+    .main.full-viewer .viewer { min-height: unset; }
 
-    .main.full-viewer .viewer {
-      min-height: unset;
+    /* ---------- PDF viewer ---------- */
+    .pdf { flex-direction: column; height: 100%; width: 100%; }
+    .pdf-title { padding: 0 0 12px; color: var(--muted); font-size: 0.9em; }
+    .pdf-stage { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
+    #pdf-container {
+      flex: 1;
+      min-height: 0;
+      overflow-x: auto;
+      overflow-y: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
     }
+    .pdf-controls { align-items: center; gap: 12px; padding: 12px 0 0; font-size: 0.85em; color: var(--muted); }
+    .pdf-controls button, .pdf-toggle {
+      all: unset;
+      cursor: pointer;
+      padding: 4px 8px;
+      color: var(--muted);
+      font-size: 1em;
+    }
+    .pdf-controls button:hover, .pdf-toggle:hover { color: var(--bright); }
+    .pdf-controls button:focus-visible, .pdf-toggle:focus-visible { outline: 1px solid var(--line-2); }
+    .pdf-toggle { position: absolute; right: 0; bottom: 8px; z-index: 2; background: var(--bg); font-size: 0.85em; }
+    #pdf-page-info { min-width: 80px; color: var(--text-2); }
+    #pdf-slider { flex: 1; height: 2px; accent-color: var(--muted); cursor: pointer; }
+    #pdf-zoom-level { min-width: 40px; text-align: center; }
 
-    /* Loading indicator */
     #pdf-loading {
       display: none;
       position: absolute;
@@ -288,106 +227,308 @@
       font-size: 14px;
       font-family: inherit;
     }
-
     @keyframes dots {
       0% { content: 'Loading.'; }
       33% { content: 'Loading..'; }
       66% { content: 'Loading...'; }
     }
+    #pdf-loading::after { content: 'Loading.'; animation: dots 1s steps(3, end) infinite; }
 
-    #pdf-loading::after {
-      content: 'Loading.';
-      animation: dots 1s steps(3, end) infinite;
+    /* ---------- DEV: design picker (delete with #hud and the "look" script once a design is chosen) ---------- */
+    .hud {
+      position: fixed;
+      right: 16px;
+      bottom: 10px;
+      z-index: 50;
+      font: 11px/1.4 ui-monospace, Menlo, Consolas, monospace;
+      color: var(--muted);
+      opacity: 0.55;
+      pointer-events: none;
+      text-align: right;
+      transition: opacity 0.2s, color 0.2s;
     }
+    .hud.flash { opacity: 1; color: var(--bright); }
+
+    /* ---------- Pop-out ---------- */
+    .main { position: relative; }
+    .popout-btn {
+      all: unset;
+      position: absolute;
+      top: 6px;
+      right: var(--pad);
+      z-index: 2;
+      cursor: pointer;
+      color: var(--muted);
+      font-size: 0.85em;
+    }
+    .popout-btn::before { content: "["; }
+    .popout-btn::after { content: "]"; }
+    .popout-btn:hover { color: var(--bright); }
+    .popout-btn:focus-visible { outline: 1px solid var(--line-2); outline-offset: 3px; }
+
+    /* ?popout: the viewer plus the full description, filling its own window (beats every design) */
+    html.popout .sidebar, html.popout .popout-btn, html.popout .hud, html.popout .main::before { display: none; }
+    html.popout, html.popout body { height: 100%; }
+    html.popout .app { display: block; height: 100%; max-width: none; margin: 0; padding: 0; }
+    html.popout .main { display: flex; flex-direction: row; position: static; width: auto; visibility: visible; pointer-events: auto; height: 100%; margin: 0; padding: 12px; border: 0; gap: 20px; }
+    html.popout .viewer { flex: 1; min-width: 0; height: auto; min-height: 0; position: static; align-self: stretch; margin: 0; padding: 0; border: 0; }
+    html.popout .note { flex: 0 0 min(380px, 32vw); max-height: none; margin: 0; padding: 0 0 0 20px; border: 0; border-left: 1px solid var(--line-2); background: none; overflow-y: auto; }
+
+    /* ---------- Designs ---------- */
+
+    /* Page-flow designs (gopher, ledger): the page itself scrolls and nothing inside it does.
+       The viewer is a full screen tall; the description sits fully open. */
+    :is([data-design="gopher"], [data-design="ledger"]),
+    :is([data-design="gopher"], [data-design="ledger"]) body { height: auto; }
+    :is([data-design="gopher"], [data-design="ledger"]) .app { display: block; height: auto; }
+    :is([data-design="gopher"], [data-design="ledger"]) .sidebar { display: block; }
+    :is([data-design="gopher"], [data-design="ledger"]) .panel { flex: none; }
+    :is([data-design="gopher"], [data-design="ledger"]) .list { flex: none; max-height: none; overflow: visible; }
+    :is([data-design="gopher"], [data-design="ledger"]) .main { display: flex; flex-direction: column; }
+    :is([data-design="gopher"], [data-design="ledger"]) .viewer { flex: none; height: 100vh; min-height: 0; }
+    :is([data-design="gopher"], [data-design="ledger"]) .note { max-height: none; overflow: visible; }
+
+    /* 3. mono: the pixel font, one stacked entry per item, > marks the open one */
+    [data-design="mono"] .sidebar h1::before { content: "# "; color: var(--muted); }
+    [data-design="mono"] .filters { gap: 4px 12px; }
+    [data-design="mono"] .filters button::before { content: "["; }
+    [data-design="mono"] .filters button::after { content: "]"; }
+    [data-design="mono"] .filters button[aria-pressed="true"] { text-decoration: none; }
+    [data-design="mono"] .list button { padding: 4px 0 4px 2ch; position: relative; }
+    [data-design="mono"] .list button[aria-current="true"]::before { content: ">"; position: absolute; left: 0; }
+
+    /* 1. gopher: a menu of typed lines. [KIND] title description category, one row each, then the viewer and notes down the page. */
+    [data-design="gopher"] {
+      --font: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+      --size: 14px;
+      --pad: 32px;
+    }
+    [data-design="gopher"] .sidebar { flex: none; padding: var(--pad) var(--pad) 0; }
+    [data-design="gopher"] .top { margin-bottom: 12px; }
+    [data-design="gopher"] .sidebar h1 { margin: 0; font-size: 1em; font-weight: 700; }
+    [data-design="gopher"] .sidebar h1::before { content: "Gopher menu: "; color: var(--muted); font-weight: 400; }
+    [data-design="gopher"] .search { order: 1; display: flex; gap: 1ch; padding-bottom: 8px; }
+    [data-design="gopher"] .search::before { content: "Search:"; color: var(--muted); }
+    [data-design="gopher"] .search input { width: 32ch; padding: 0; border-bottom-color: var(--line-2); }
+    [data-design="gopher"] .filters { order: 2; padding: 0 0 10px; gap: 2px 1.5ch; }
+    [data-design="gopher"] .filters::before { content: "Menu:"; color: var(--muted); }
+    [data-design="gopher"] .filters button { color: var(--blue); text-decoration: underline; font-size: 1em; }
+    [data-design="gopher"] .filters button[aria-pressed="true"] { color: var(--bright); font-weight: 700; text-decoration: none; }
+    [data-design="gopher"] .filters button[aria-pressed="true"]::before { content: "*"; }
+    [data-design="gopher"] .list { order: 3; padding: 6px 0; border-top: 1px solid var(--line-2); border-bottom: 1px solid var(--line-2); }
+    [data-design="gopher"] .list button { display: grid; grid-template-columns: 7ch minmax(0, 32ch) minmax(0, 1fr) minmax(0, 16ch); column-gap: 2ch; padding: 0; }
+    [data-design="gopher"] .list .title,
+    [data-design="gopher"] .list .meta,
+    [data-design="gopher"] .list .cat,
+    [data-design="gopher"] .list .kind { display: block; grid-row: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    [data-design="gopher"] .list .kind { grid-column: 1; color: var(--muted); }
+    [data-design="gopher"] .list .kind::before { content: "["; }
+    [data-design="gopher"] .list .kind::after { content: "]"; }
+    [data-design="gopher"] .list .title { grid-column: 2; color: var(--blue); }
+    [data-design="gopher"] .list .meta { grid-column: 3; font-size: 1em; color: var(--text-2); opacity: 1; }
+    [data-design="gopher"] .list .cat { grid-column: 4; color: var(--muted); }
+    [data-design="gopher"] .list button:hover .title { text-decoration: underline; }
+    [data-design="gopher"] .list button:hover,
+    [data-design="gopher"] .list button[aria-current="true"] { background: var(--line); }
+    [data-design="gopher"] .list button[aria-current="true"] .title { color: var(--bright); font-weight: 700; }
+    [data-design="gopher"] .count { order: 4; display: block; padding-top: 6px; color: var(--muted); }
+    [data-design="gopher"] .main { padding: 24px var(--pad) var(--pad); }
+    [data-design="gopher"] .popout-btn { top: 4px; }
+
+    /* 2. frames: a mid-90s two-frame site. Tinted nav column with a plain link list, banner across the top. */
+    [data-design="frames"] {
+      --font: Verdana, Geneva, "DejaVu Sans", Arial, sans-serif;
+      --size: 13px;
+      --pad: 16px;
+      --sidebar-w: 280px;
+    }
+    [data-design="frames"] .app { grid-template-rows: auto minmax(0, 1fr); }
+    [data-design="frames"] .sidebar { display: contents; }
+    [data-design="frames"] .top { grid-column: 1 / 3; grid-row: 1; padding: 6px var(--pad); border-bottom: 1px solid var(--line-2); background: var(--tint); }
+    [data-design="frames"] .sidebar h1 { margin: 0; font-size: 1.15em; font-weight: 700; }
+    [data-design="frames"] .panel { grid-column: 1; grid-row: 2; padding-top: 12px; background: var(--tint); border-right: 1px solid var(--line-2); }
+    [data-design="frames"] .search { padding: 0 var(--pad); }
+    [data-design="frames"] .search input { padding: 3px 5px; border: 1px solid var(--line-2); background: var(--bg); }
+    [data-design="frames"] .filters { flex-direction: column; flex-wrap: nowrap; gap: 0; padding: 12px var(--pad) 8px; }
+    [data-design="frames"] .filters::before { content: "Categories"; margin-bottom: 4px; font-weight: 700; color: var(--bright); }
+    [data-design="frames"] .filters button { position: relative; padding: 1px 0 1px 1.4em; color: var(--blue); text-decoration: underline; font-size: 1em; line-height: 1.4; }
+    [data-design="frames"] .filters button[aria-pressed="true"] { color: var(--bright); font-weight: 700; text-decoration: none; }
+    [data-design="frames"] .filters button[aria-pressed="true"]::before { content: "\00bb"; position: absolute; left: 0.3em; }
+    [data-design="frames"] .count { display: block; padding: 0 var(--pad) 8px; color: var(--muted); }
+    [data-design="frames"] .list { padding: 6px 0 12px; border-top: 1px solid var(--line-2); }
+    [data-design="frames"] .list button { padding: 3px var(--pad); color: var(--blue); line-height: 1.35; }
+    [data-design="frames"] .list .title { display: inline; }
+    [data-design="frames"] .list .meta { display: inline; font-size: 0; opacity: 1; }
+    [data-design="frames"] .list .tag { font-size: 11px; color: var(--muted); }
+    [data-design="frames"] .list button:hover .title { text-decoration: underline; }
+    [data-design="frames"] .list button[aria-current="true"] { background: var(--bg); color: var(--bright); font-weight: 700; }
+    [data-design="frames"] .main { grid-column: 2; grid-row: 2; padding: 16px 20px; }
+    [data-design="frames"] .popout-btn { top: 4px; right: 20px; }
+
+
+    /* Catalog design (ledger): every entry at once, description on one side and its cover/preview on the other.
+       The viewer itself is parked off-screen; clicking an entry opens the full pop-out (viewer + full description). */
+    [data-design="ledger"] .main { position: fixed; left: -10000px; top: 0; width: 1200px; height: 800px; visibility: hidden; pointer-events: none; }
+    [data-design="ledger"] .sidebar { padding: 0; }
+    [data-design="ledger"] .panel { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 8px 32px; padding-bottom: 16px; }
+    [data-design="ledger"] .search { order: 1; width: 280px; }
+    [data-design="ledger"] .filters { order: 2; flex: 1; padding: 0; }
+    [data-design="ledger"] .count { order: 3; display: block; color: var(--muted); }
+    [data-design="ledger"] .list { order: 4; flex: 0 0 100%; padding: 0; }
+    [data-design="ledger"] .list button { display: grid; color: var(--text); }
+    [data-design="ledger"] :is(.issue, .desc, .open, .cover) { display: block; }
+    [data-design="ledger"] .list :is(.title, .meta, .issue, .desc, .cat, .kind, .open) { min-width: 0; }
+    [data-design="ledger"] .list .cat:empty,
+    [data-design="ledger"] .list .desc:empty { display: none; }
+    [data-design="ledger"] .list .meta { opacity: 1; }
+    [data-design="ledger"] .cover { position: relative; align-self: start; aspect-ratio: 3 / 4; overflow: hidden; background: var(--tint); border: 1px solid var(--line-2); }
+    [data-design="ledger"] .cover.done { aspect-ratio: auto; }
+    [data-design="ledger"] .cover canvas,
+    [data-design="ledger"] .cover img { display: block; width: 100%; height: auto; }
+    [data-design="ledger"] .cover:not(.done)::after { content: "loading"; position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-size: 0.85em; }
+    [data-design="ledger"] .cover.failed::after { content: "no preview"; }
+    [data-design="ledger"] .list button:hover .cover { border-color: var(--text-2); }
+    [data-design="ledger"] .list .open { color: var(--blue); text-decoration: underline; font-size: 0.9em; }
+    [data-design="ledger"] .list button:hover .open { color: var(--bright); }
+
+    /* 4. ledger: a 2-up card grid. Cover left, text right as a spec sheet (ruled category / format rows). Narrow sans. */
+    [data-design="ledger"] {
+      --font: "Arial Narrow", "Liberation Sans Narrow", Arial, "Liberation Sans", sans-serif;
+      --size: 14px;
+      --pad: 24px;
+    }
+    [data-design="ledger"] .app { padding: var(--pad) var(--pad) 48px; }
+    [data-design="ledger"] .top { margin-bottom: 12px; }
+    [data-design="ledger"] .sidebar h1 { margin: 0; font-size: 1.2em; letter-spacing: 0.04em; text-transform: uppercase; }
+    [data-design="ledger"] .search input { padding: 3px 6px; border: 1px solid var(--line-2); }
+    [data-design="ledger"] .filters { gap: 4px; }
+    [data-design="ledger"] .filters button { padding: 1px 8px; border: 1px solid var(--line-2); color: var(--text-2); font-size: 1em; }
+    [data-design="ledger"] .filters button:hover { border-color: var(--text-2); color: var(--bright); }
+    [data-design="ledger"] .filters button[aria-pressed="true"] { background: var(--text); border-color: var(--text); color: var(--bg); text-decoration: none; }
+    [data-design="ledger"] .list { display: grid; grid-template-columns: repeat(auto-fill, minmax(520px, 1fr)); align-content: start; border-top: 1px solid var(--line-2); border-left: 1px solid var(--line-2); }
+    [data-design="ledger"] .list li { border-right: 1px solid var(--line-2); border-bottom: 1px solid var(--line-2); }
+    [data-design="ledger"] .list button { grid-template-columns: minmax(120px, 38%) minmax(0, 1fr); grid-template-rows: repeat(7, auto) 1fr; column-gap: 16px; height: 100%; padding: 14px; }
+    [data-design="ledger"] .list button:hover { background: var(--tint); }
+    [data-design="ledger"] .list .cover { grid-column: 1; grid-row: 1 / -1; }
+    [data-design="ledger"] .list .issue { grid-column: 2; grid-row: 1; color: var(--muted); font-size: 0.85em; }
+    [data-design="ledger"] .list .issue:empty { display: none; }
+    [data-design="ledger"] .list .title { grid-column: 2; grid-row: 2; color: var(--bright); font-size: 1.3em; font-weight: 700; line-height: 1.2; }
+    [data-design="ledger"] .list button:hover .title { color: var(--blue); text-decoration: underline; }
+    [data-design="ledger"] .list .meta { grid-column: 2; grid-row: 3; margin-top: 2px; color: var(--text-2); }
+    [data-design="ledger"] .list .desc { grid-column: 2; grid-row: 4; margin-top: 10px; line-height: 1.4; }
+    [data-design="ledger"] .list .cat,
+    [data-design="ledger"] .list .kind { grid-column: 2; display: grid; grid-template-columns: 9ch minmax(0, 1fr); padding: 3px 0; border-top: 1px solid var(--line-2); font-size: 0.9em; }
+    [data-design="ledger"] .list .cat:empty { display: none; }
+    [data-design="ledger"] .list .cat { grid-row: 5; margin-top: 12px; }
+    [data-design="ledger"] .list .kind { grid-row: 6; border-bottom: 1px solid var(--line-2); }
+    [data-design="ledger"] .list .cat::before,
+    [data-design="ledger"] .list .kind::before { color: var(--muted); }
+    [data-design="ledger"] .list .cat::before { content: "Category"; }
+    [data-design="ledger"] .list .kind::before { content: "Format"; }
+    [data-design="ledger"] .list .open { grid-column: 2; grid-row: 7; margin-top: 10px; }
+
 
     /* ---------- Mobile ----------
        The page fills the real visible screen (dvh accounts for the
        phone's address bar). The viewer takes all the space left over,
        and the menu opens as an overlay so it never squeezes the viewer. */
-  @media (max-width: 768px) {
-  body { zoom: 0.37; }
+    @media (max-width: 768px) {
+      body { zoom: 0.37; }
+      .hud, .popout-btn { display: none; }
 
- .app {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  grid-template-rows: auto minmax(0, 1fr) 29%;  /* title | viewer | bottom column */
-  height: 100%;                                 /* was 93% */
-}
+      /* mono: the compact three-pane layout (viewer on top, list and description underneath) */
 
-  .sidebar, .main { display: contents; }
+      [data-design="mono"] .app {
+        display: grid;
+        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+        grid-template-rows: auto minmax(0, 1fr) 29%;  /* title | viewer | bottom column */
+        height: 100%;
+      }
 
-  .top { grid-column: 1 / 3; grid-row: 1; padding: 6px; }
-  .panel { position: relative; }
-  .panel-toggle {
-    all: unset;
-    box-sizing: border-box;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    position: absolute;
-    top: 50%;
-    right: 0;
-    transform: translateY(-50%);
-    width: 44px;
-    height: 96px;
-    z-index: 3;
-    cursor: pointer;
-    font-size: 24px;
-    color: var(--text);
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-right: 0;
-  }
-  .app.menu-collapsed { grid-template-columns: 44px 1fr; }
-  .app.menu-collapsed .panel > :not(.panel-toggle) { display: none; }
-  .app.menu-collapsed .panel-toggle { border: 0; }
-  .sidebar h1 { padding: 15px 14px; font-size: 100%; }
+      [data-design="mono"] :is(.sidebar, .main) { display: contents; }
 
-  .viewer {
-    grid-column: 1 / 3;
-    grid-row: 2;
-    min-height: 0;      /* overrides the desktop 320px */
-    padding: 6px;
-  }
+      [data-design="mono"] .top { grid-column: 1 / 3; grid-row: 1; padding: 6px; }
+      [data-design="mono"] .panel { position: relative; }
+      [data-design="mono"] .panel-toggle {
+        all: unset;
+        box-sizing: border-box;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: absolute;
+        top: 50%;
+        right: 0;
+        transform: translateY(-50%);
+        width: 44px;
+        height: 96px;
+        z-index: 3;
+        cursor: pointer;
+        font-size: 24px;
+        color: var(--text);
+        background: var(--bg);
+        border: 1px solid var(--line);
+        border-right: 0;
+      }
+      [data-design="mono"] .app.menu-collapsed { grid-template-columns: 44px 1fr; }
+      [data-design="mono"] .app.menu-collapsed .panel > :not(.panel-toggle) { display: none; }
+      [data-design="mono"] .app.menu-collapsed .panel-toggle { border: 0; }
+      [data-design="mono"] .sidebar h1 { margin: 0; padding: 15px 14px; font-size: 100%; }
 
-  /* Bottom left: search + filters + list */
-  .panel {
-    grid-column: 1;
-    grid-row: 3;
-    min-height: 0;
-    overflow: hidden;   /* the list scrolls, not the panel */
-    border-top: 1px solid var(--line);
-    border-right: 1px solid var(--line);
-  }
-  .search { padding: 0 8px 8px; }
-  .search input { font-size: 100%; }
-  .filters { flex-wrap: nowrap; overflow-x: auto; padding: 0 8px 8px; }
-  .filters button { padding: 8px 14px; font-size: 100%; white-space: nowrap; }
-  .sidebar .count { display: none; }
-  .list { flex: 1; min-height: 0; padding: 6px 8px 12px; }
-  .list button { padding: 14px; font-size: 100%; }
+      [data-design="mono"] .viewer {
+        grid-column: 1 / 3;
+        grid-row: 2;
+        min-height: 0;      /* overrides the desktop 320px */
+        padding: 6px;
+      }
 
-  /* Bottom right: description */
-  .note {
-    grid-column: 2;
-    grid-row: 3;
-    min-height: 0;
-    max-height: none;   /* overrides the desktop 30vh */
-    overflow-y: auto;
-    padding: 14px;
-    border-top: 1px solid var(--line);
-  }
-  .note h2 { font-size: 100%; margin: 0 0 6px; }
-  .note p { font-size: 100%; margin: 0 0 10px; }
-  .note .webmaster { font-size: 100%; margin-bottom: 10px; }
-  .note a { font-size: 100%; }
-  /* .note .note-columns { column-count: 1 !important; } */
-}
+      /* Bottom left: search + filters + list */
+      [data-design="mono"] .panel {
+        grid-column: 1;
+        grid-row: 3;
+        min-height: 0;
+        overflow: hidden;   /* the list scrolls, not the panel */
+        border-top: 1px solid var(--line);
+        border-right: 1px solid var(--line);
+      }
+      [data-design="mono"] .search { padding: 0 8px 8px; }
+      [data-design="mono"] .search input { font-size: 100%; }
+      [data-design="mono"] .filters { flex-wrap: nowrap; overflow-x: auto; padding: 0 8px 8px; }
+      [data-design="mono"] .filters button { padding: 8px 14px; font-size: 100%; white-space: nowrap; }
+      [data-design="mono"] .list { flex: 1; min-height: 0; padding: 6px 8px 12px; }
+      [data-design="mono"] .list button { padding: 14px; font-size: 100%; }
+
+      /* Bottom right: description */
+      [data-design="mono"] .note {
+        grid-column: 2;
+        grid-row: 3;
+        min-height: 0;
+        max-height: none;   /* overrides the desktop 30vh */
+        overflow-y: auto;
+        padding: 14px;
+        border-top: 1px solid var(--line);
+      }
+      [data-design="mono"] .note h2 { font-size: 100%; margin: 0 0 6px; }
+      [data-design="mono"] .note p { font-size: 100%; margin: 0 0 10px; max-width: none; }
+      [data-design="mono"] .note .webmaster { font-size: 100%; margin-bottom: 10px; }
+      [data-design="mono"] .note a { font-size: 100%; }
+    
+
+      /* gopher, ledger and frames keep their desktop layout under the same body zoom; only viewport-tied heights change */
+      [data-design="gopher"] { --pad: 20px; }
+      [data-design="gopher"] .viewer { height: auto; aspect-ratio: 1 / 1; }
+      [data-design="ledger"] .list { grid-template-columns: minmax(0, 1fr); }
+      [data-design="frames"] .note { max-height: 28%; }
+      [data-design="frames"] .viewer { min-height: 0; }
+
+      /* pop-out on a phone: viewer above, full description below */
+      html.popout .main { flex-direction: column; }
+      html.popout .note { flex: none; max-height: 38%; padding: 12px 0 0; border-left: 0; border-top: 1px solid var(--line-2); }
+    }
   </style>
 </head>
 <body>
 
-<div class="app">
+<div class="app" id="app">
   <aside class="sidebar" id="sidebar">
     <div class="top">
       <h1>Kitten's Catalog Archive</h1>
@@ -400,37 +541,34 @@
       </div>
       <div class="filters" id="filters" role="group" aria-label="Filter by category"></div>
       <div class="count" id="count"></div>
+      <div class="cols" id="cols" aria-hidden="true"><span>Name</span><span>Category</span><span>Type</span><span>Description</span></div>
       <ul class="list" id="list"></ul>
       <button type="button" class="panel-toggle" id="menu-collapse" aria-label="Collapse list" title="Collapse list">◀</button>
     </div>
   </aside>
 
   <main class="main">
+    <button type="button" class="popout-btn" id="popout-btn" title="Open the viewer in its own window">window ↗</button>
     <div class="viewer" id="viewer-wrap">
-      <div id="pdf-viewer" style="display:none; flex-direction:column; height:100%; width:100%;">
-        <!-- Top bar matching Archive.org style -->
-        <div style="background:#1a1a1a; border-bottom:1px solid #333; padding:12px 20px; display:flex; align-items:center; gap:15px;">
-          <span id="pdf-title" style="color:#e8e8e8; font-size:14px; flex:1;"></span>
+      <div id="pdf-viewer" class="pdf" style="display:none;">
+        <div class="pdf-title"><span id="pdf-title"></span></div>
+
+        <div class="pdf-stage">
+          <button id="pdf-view-toggle" class="pdf-toggle" title="Switch between single page and two-page view" style="display:none;">2-page</button>
+          <div id="pdf-container">
+            <div id="pdf-loading"></div>
+            <!-- Pages will be rendered here -->
+          </div>
         </div>
 
-        <!-- Viewer container -->
-        <div style="position:relative; flex:1; min-height:0; display:flex; flex-direction:column;">
-        <button id="pdf-view-toggle" title="Switch between single page and two-page view" style="display:none; position:absolute; right:8px; bottom:8px; z-index:2; background:#1f1f1f; border:1px solid #333; color:#e8e8e8; cursor:pointer; font-size:12px; font-family:inherit; padding:4px 10px;">2-page</button>
-        <div id="pdf-container" style="flex:1; min-height:0; overflow-x:auto; overflow-y:hidden; background:#0a0a0a; display:flex; flex-direction:column; align-items:center; justify-content:flex-start;">
-          <div id="pdf-loading"></div>
-          <!-- Pages will be rendered here -->
-        </div>
-        </div>
-
-        <!-- Bottom bar matching Archive.org - playback style controls -->
-        <div id="pdf-controls" style="background:#1a1a1a; border-top:1px solid #333; padding:12px 20px; display:flex; align-items:center; gap:12px; font-size:12px; color:#999; display:none;">
-          <span id="pdf-page-info" style="color:#ccc; min-width:80px;">Page 1 of 0</span>
-          <input type="range" id="pdf-slider" min="1" max="1" value="1" style="flex:1; height:4px; background:#333; border:none; border-radius:2px; cursor:pointer; accent-color:#666;">
-          <button id="pdf-prev" title="Previous" style="background:none; border:none; color:#e8e8e8; cursor:pointer; font-size:16px; padding:4px 8px;">◄</button>
-          <button id="pdf-next" title="Next" style="background:none; border:none; color:#e8e8e8; cursor:pointer; font-size:16px; padding:4px 8px;">►</button>
-          <button id="pdf-zoom-out" title="Zoom out" style="background:none; border:none; color:#e8e8e8; cursor:pointer; font-size:16px; padding:4px 8px;">−</button>
-          <span id="pdf-zoom-level" style="min-width:40px; text-align:center; color:#999;">100%</span>
-          <button id="pdf-zoom-in" title="Zoom in" style="background:none; border:none; color:#e8e8e8; cursor:pointer; font-size:16px; padding:4px 8px;">+</button>
+        <div id="pdf-controls" class="pdf-controls" style="display:none;">
+          <span id="pdf-page-info">Page 1 of 0</span>
+          <input type="range" id="pdf-slider" min="1" max="1" value="1">
+          <button id="pdf-prev" title="Previous">◄</button>
+          <button id="pdf-next" title="Next">►</button>
+          <button id="pdf-zoom-out" title="Zoom out">−</button>
+          <span id="pdf-zoom-level">100%</span>
+          <button id="pdf-zoom-in" title="Zoom in">+</button>
         </div>
       </div>
     </div>
@@ -443,6 +581,8 @@
     </section>
   </main>
 </div>
+
+<div class="hud" id="hud" aria-hidden="true"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="pdf-viewer.js"></script>
@@ -470,18 +610,7 @@
   hideNote: true
 },
 
-{
-    // https://archive.org/details/kuru-kuru-kururin-complete-manual-guide-book/
-    id: "kuru-kuru-kururin-complete-manual-guide-book",
-    category: "Video Games",
-    tagline: "currently playing...",
-    title: "Kuru Kuru Kururin",
-    issue: "2001",
-    description: "this rotating stick game is addicting and perfect",
-    // analysisNote: "baroque.html",
-    featured: true,
-    isNew: true
-  },
+
 
 {
     // https://archive.org/details/baroquemanualscanjpsegasaturn/mode/2up
@@ -495,7 +624,18 @@
     featured: true,
     isNew: true
   },
-
+{
+    // https://archive.org/details/kuru-kuru-kururin-complete-manual-guide-book/
+    id: "kuru-kuru-kururin-complete-manual-guide-book",
+    category: "Video Games",
+    tagline: "currently playing...",
+    title: "Kuru Kuru Kururin",
+    issue: "2001",
+    description: "this rotating stick game is addicting and perfect",
+    // analysisNote: "baroque.html",
+    featured: true,
+    isNew: true
+  },
   {
     // https://archive.org/details/CastlevaniaLamentOfInnocenceManual/page/n7/mode/2up
     id: "CastlevaniaLamentOfInnocenceManual", 
@@ -678,10 +818,73 @@
   let currentId = null;
   let query = '';
 
-  function setMenu(open) {
-    sidebarEl.classList.toggle('open', open);
-    menuBtn.setAttribute('aria-expanded', String(open));
-    menuBtn.textContent = open ? 'Close' : 'Browse';
+  /* Catalog design (ledger): every entry shows a cover. PDFs get their first page drawn once; archive.org items get their cover image.
+     Covers are lazy: they only load when their (display:none in other designs) element scrolls into view. */
+  const CATALOG_DESIGNS = ['ledger'];
+  const coverCache = new Map();
+  const coverQueue = [];
+  let coverBusy = 0;
+
+  const coverObserver = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      coverObserver.unobserve(e.target);
+      coverQueue.push(e.target);
+    });
+    pumpCovers();
+  }, { rootMargin: '400px' });
+
+  function pumpCovers() {
+    while (coverBusy < 2 && coverQueue.length) {
+      const el = coverQueue.shift();
+      coverBusy++;
+      drawCover(el)
+        .catch(() => el.classList.add('failed'))
+        .finally(() => { coverBusy--; pumpCovers(); });
+    }
+  }
+
+  async function drawCover(el) {
+    const cached = coverCache.get(el.dataset.id);
+    if (cached) { el.appendChild(cached); el.classList.add('done'); return; }
+    const m = MAGAZINES.find(x => x.id === el.dataset.id);
+    let node;
+    if (m.type === 'pdf') {
+      const doc = await pdfjsLib.getDocument({ url: m.pdfUrl, disableAutoFetch: true }).promise;
+      try {
+        const page = await doc.getPage(1);
+        const base = page.getViewport({ scale: 1 });
+        const viewport = page.getViewport({ scale: 720 / base.width });
+        node = document.createElement('canvas');
+        node.width = viewport.width;
+        node.height = viewport.height;
+        await page.render({ canvasContext: node.getContext('2d'), viewport }).promise;
+      } finally { doc.destroy(); }
+    } else if (m.type === 'html') {
+      node = await new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = reject;
+        img.src = 'assets/READMEOW.png';
+      });
+    } else {
+      node = await new Promise((resolve, reject) => {
+        const img = new Image();
+        const id = encodeURIComponent(m.id);
+        let fallback = false;
+        img.onload = () => resolve(img);
+        img.onerror = () => {
+          if (fallback) return reject(new Error('no cover'));
+          fallback = true;
+          img.src = `https://archive.org/services/img/${id}`;
+        };
+        img.alt = '';
+        img.src = `https://archive.org/download/${id}/page/cover_w600_h600.jpg`;
+      });
+    }
+    coverCache.set(m.id, node);
+    el.appendChild(node);
+    el.classList.add('done');
   }
 
   // A fresh iframe each time guarantees the viewer reloads at the right mode
@@ -721,7 +924,7 @@
             }
           } catch (e) {}
         });
-        frame.src = m.htmlPath;
+        frame.src = m.htmlPath + '?theme=' + document.documentElement.dataset.theme;
       } else {
         frame.src = `https://archive.org/embed/${encodeURIComponent(m.id)}?ui=embed#mode/2up`;
       }
@@ -730,11 +933,28 @@
     }
   }
 
+  const isPopout = document.documentElement.classList.contains('popout');
+
+  function popOutViewer(id = currentId) {
+    if (!id) return;
+    const url = location.pathname + '?popout#' + encodeURIComponent(id);
+    window.open(url, 'viewer-' + id, 'popup=yes,left=0,top=0,width=' + screen.availWidth + ',height=' + screen.availHeight + ',resizable=yes,scrollbars=yes');
+  }
+  document.getElementById('popout-btn').addEventListener('click', () => popOutViewer());
+  if (isPopout) {
+    // Browsers only allow true fullscreen from a user gesture: first click or F key
+    const goFull = () => { if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {}); };
+    document.addEventListener('click', goFull, { once: true });
+    document.addEventListener('keydown', e => { if (e.key === 'f' || e.key === 'F') goFull(); });
+    window.moveTo(0, 0); window.resizeTo(screen.availWidth, screen.availHeight);
+  }
+
   function select(id, pushHash = true) {
     const m = MAGAZINES.find(x => x.id === id) || MAGAZINES[0];
     if (!m) return;
 
     currentId = m.id;
+    if (isPopout) document.title = m.title + (m.issue ? ' – ' + m.issue : '');
     loadViewer(m);
 
     const noteEl = document.getElementById('note');
@@ -831,24 +1051,34 @@
       const li = document.createElement('li');
       const btn = document.createElement('button');
       btn.dataset.id = m.id;
-      btn.innerHTML = '<span class="name"></span><span class="sub"></span>';
-      // Line 1: tagline. Line 2: magazine title.
-      btn.querySelector('.name').textContent = m.tagline || m.title;
-      if (m.analysisNote) {
+      btn.innerHTML = '<span class="title"></span><span class="meta"></span><span class="cat"></span><span class="kind"></span>' +
+        '<span class="issue"></span><span class="desc"></span><span class="cover"></span><span class="open">open full view \u2197</span>';
+      // Title first, then the tagline and tags in a quieter line
+      btn.querySelector('.title').textContent = m.title;
+      btn.title = m.tagline || '';
+      btn.querySelector('.issue').textContent = m.issue || '';
+      btn.querySelector('.desc').textContent = m.description || '';
+      const cover = btn.querySelector('.cover');
+      cover.dataset.id = m.id;
+      coverObserver.observe(cover);
+      btn.querySelector('.cat').textContent = norm(m.category).join(', ');
+      btn.querySelector('.kind').textContent = m.type === 'pdf' ? 'PDF' : m.type === 'html' ? 'HTML' : 'Internet Archive';
+      const meta = btn.querySelector('.meta');
+      meta.textContent = m.tagline || '';
+      [m.analysisNote && 'notes', m.isNew && 'new'].filter(Boolean).forEach(label => {
         const tag = document.createElement('span');
-        tag.className = 'tag-analyzed';
-        tag.textContent = 'notes';
-        btn.querySelector('.name').appendChild(tag);
-      }
-      if (m.isNew) {
-        const tag = document.createElement('span');
-        tag.className = 'tag-new';
-        tag.textContent = 'new';
-        btn.querySelector('.name').appendChild(tag);
-      }
-      btn.querySelector('.sub').textContent = m.tagline ? m.title : '';
+        tag.className = 'tag tag-' + label;
+        tag.textContent = label;
+        meta.appendChild(tag);
+      });
       btn.setAttribute('aria-current', String(m.id === currentId));
-      btn.addEventListener('click', () => select(m.id));
+      btn.addEventListener('click', () => {
+        if (CATALOG_DESIGNS.includes(document.documentElement.dataset.design)) { popOutViewer(m.id); return; }
+        select(m.id);
+        if (document.documentElement.dataset.design === 'gopher') {
+          document.querySelector('.main').scrollIntoView({ block: 'start' });
+        }
+      });
       li.appendChild(btn);
       listEl.appendChild(li);
     });
@@ -865,17 +1095,21 @@
     if (!noteEl) return;
 
     const content = noteEl.innerHTML.replace(/<a[^>]*>.*?<\/a>/s, '');
+    const cs = getComputedStyle(document.documentElement);
+    const vars = ['--bg', '--text', '--text-2', '--muted', '--line', '--line-2', '--bright', '--blue', '--warn', '--warn-line']
+      .map(v => `${v}: ${cs.getPropertyValue(v).trim()};`).join(' ');
     const htmlContent = `<!DOCTYPE html>
 <html><head><meta charset="UTF-8"><link rel="stylesheet" href="https://fonts.cdnfonts.com/css/w95fa"><style>
+:root { ${vars} color-scheme: ${document.documentElement.dataset.theme}; }
 * { box-sizing: border-box; }
-body { margin: 0; padding: 40px; background: #000; color: #e8e8e8; font-family: 'W95FA', monospace; font-size: 15px; line-height: 1.8; max-width: 900px; }
+body { margin: 0; padding: 40px; background: var(--bg); color: var(--text); font-family: 'W95FA', monospace; font-size: 15px; line-height: 1.8; max-width: 900px; }
 p { margin: 0 0 14px 0; }
 ul { margin: 0 0 14px 0; padding-left: 20px; }
 li { margin-bottom: 10px; }
 details { cursor: pointer; }
-summary { user-select: none; font-weight: bold; color: #888; font-size: 12px; padding: 4px 0; cursor: pointer; }
-summary:hover { color: #a8a8a8; }
-strong { color: #f2f2f2; }
+summary { user-select: none; font-weight: bold; color: var(--muted); font-size: 12px; padding: 4px 0; cursor: pointer; }
+summary:hover { color: var(--text); }
+strong { color: var(--bright); }
 div[style*="column-count"] { column-count: 3; column-gap: 20px; }
 @media (max-width: 768px) { div[style*="column-count"] { column-count: 1 !important; } }
 </style></head><body>${content}<script>
@@ -900,7 +1134,95 @@ function jumpToPdfPageFromNotes(pageNum) {
     renderList();
   });
 
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
+  /* ------------------------------------------------------------
+     DEV: design picker. Shift+←/→ cycles designs, Shift+↑/↓ flips
+     dark/light. Delete this block, #hud and the .hud CSS once a
+     design is chosen.
+     ------------------------------------------------------------ */
+  const DESIGNS = ['gopher', 'frames', 'mono', 'ledger'];
+  const THEMES = ['light', 'dark'];
+  const root = document.documentElement;
+  const hud = document.getElementById('hud');
+  let hudTimer;
+
+  function applyLook(design, theme, announce = true, save = true) {
+    root.dataset.design = design;
+    root.dataset.theme = theme;
+    if (save) { try { localStorage.setItem('portfolio-look', JSON.stringify({ design, theme })); } catch (e) {} }
+    const frame = viewerWrap.querySelector('iframe');
+    if (frame && frame.contentWindow) frame.contentWindow.postMessage({ theme }, '*');
+    const pad = n => String(n).padStart(2, '0');
+    hud.textContent = `${pad(DESIGNS.indexOf(design) + 1)}/${pad(DESIGNS.length)} · ${theme}  │  ⇧←→ design  ⇧↑↓ theme`;
+    if (announce) {
+      hud.classList.add('flash');
+      clearTimeout(hudTimer);
+      hudTimer = setTimeout(() => hud.classList.remove('flash'), 900);
+    }
+  }
+
+  function lookKey(key) {
+    const design = root.dataset.design, theme = root.dataset.theme;
+    const step = (list, cur, d) => list[(list.indexOf(cur) + d + list.length) % list.length];
+    if (key === 'ArrowRight') applyLook(step(DESIGNS, design, 1), theme);
+    else if (key === 'ArrowLeft') applyLook(step(DESIGNS, design, -1), theme);
+    else if (key === 'ArrowUp' || key === 'ArrowDown') applyLook(design, step(THEMES, theme, 1));
+    else return false;
+    return true;
+  }
+
+  document.addEventListener('keydown', e => {
+    if (!e.shiftKey || e.ctrlKey || e.altKey || e.metaKey) return;
+    // Shift+arrows select text, so leave them alone while a field has content
+    const t = e.target;
+    if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) && t.value) return;
+    if (lookKey(e.key)) e.preventDefault();
+  });
+
+  // The terminal page lives in an iframe, so it forwards the same keys to us
+  window.addEventListener('message', e => {
+    const frame = viewerWrap.querySelector('iframe');
+    if (frame && e.source === frame.contentWindow && e.data && e.data.type === 'look-key') lookKey(e.data.key);
+  });
+
+  // Phones: swipe left/right to change design (skipped over anything that scrolls sideways, and over fields)
+  (function () {
+    let sx = 0, sy = 0, st = 0, ok = false;
+    const blocked = el => {
+      for (; el && el !== document.body; el = el.parentElement) {
+        if (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return true;
+        if (el.scrollWidth > el.clientWidth + 1 && /(auto|scroll)/.test(getComputedStyle(el).overflowX)) return true;
+      }
+      return false;
+    };
+    document.addEventListener('touchstart', e => {
+      const t = e.touches[0];
+      ok = e.touches.length === 1 && window.innerWidth <= 768 && !isPopout && !blocked(e.target);
+      sx = t.clientX; sy = t.clientY; st = Date.now();
+    }, { passive: true });
+    document.addEventListener('touchend', e => {
+      if (!ok) return;
+      ok = false;
+      const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+      if (Date.now() - st > 600 || Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 2) return;
+      lookKey(dx < 0 ? 'ArrowRight' : 'ArrowLeft');
+    }, { passive: true });
+  })();
+
+  // Keep a pop-out window in step with the main window
+  window.addEventListener('storage', e => {
+    if (e.key !== 'portfolio-look' || !e.newValue) return;
+    try {
+      const l = JSON.parse(e.newValue);
+      if (DESIGNS.includes(l.design) && THEMES.includes(l.theme)) applyLook(l.design, l.theme, false, false);
+    } catch (err) {}
+  });
+
+  applyLook(
+    DESIGNS.includes(root.dataset.design) ? root.dataset.design : 'gopher',
+    THEMES.includes(root.dataset.theme) ? root.dataset.theme : 'light',
+    false,
+    false
+  );
 
   const collapseBtn = document.getElementById('menu-collapse');
   collapseBtn.addEventListener('click', () => {

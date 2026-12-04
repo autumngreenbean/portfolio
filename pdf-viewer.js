@@ -161,8 +161,8 @@ async function renderMobileVerticalScroll() {
       el.style.height = base.height * cssScale + 'px';
       el.style.margin = '0 auto 20px';
       el.style.flexShrink = '0';
-      el.style.border = '1px solid #333';
-      el.style.background = '#1a1a1a';
+      el.style.border = '1px solid var(--line)';
+      el.style.background = 'var(--line)';
       container.appendChild(el);
 
       const slot = { num: p, el, cssScale, state: 'empty', canvas: null };
@@ -376,6 +376,15 @@ document.addEventListener('keydown', (e) => {
   document.getElementById(e.key === 'ArrowLeft' ? 'pdf-prev' : 'pdf-next')?.click();
 });
 
+let resizeTimer;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    const viewer = document.getElementById('pdf-viewer');
+    if (currentPdfDoc && !isMobileView() && viewer && viewer.style.display !== 'none') renderPdfPage();
+  }, 150);
+});
+
 document.getElementById('pdf-slider')?.addEventListener('input', (e) => {
   currentPage = Math.max(1, parseInt(e.target.value));
   renderPdfPage();
@@ -460,10 +469,10 @@ async function loadPdf(url, title) {
     const viewerWrap = document.getElementById('viewer-wrap');
     if (viewerWrap) {
       viewerWrap.innerHTML = `
-        <div style="padding:20px; color:#a8a8a8; background:#111; height:100%; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center;">
+        <div style="padding:20px; color:var(--text-2); height:100%; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center;">
           <div style="font-size:14px; margin-bottom:20px;">PDF viewer requires HTTPS or Brave browser</div>
-          <a href="${url}" target="_blank" style="padding:10px 20px; background:#1f1f1f; color:#f2f2f2; text-decoration:none; border:1px solid #333; border-radius:2px; display:inline-block;">Open PDF in New Tab</a>
-          <div style="font-size:12px; color:#666; margin-top:10px;">For best viewing experience</div>
+          <a href="${url}" target="_blank" style="padding:10px 20px; color:var(--bright); text-decoration:underline; display:inline-block;">Open PDF in New Tab</a>
+          <div style="font-size:12px; color:var(--muted); margin-top:10px;">For best viewing experience</div>
         </div>
       `;
     }

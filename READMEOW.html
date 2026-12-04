@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>READMEOW - Kitten's Catalog Archive</title>
+  <script>document.documentElement.dataset.theme = new URLSearchParams(location.search).get('theme') === 'light' ? 'light' : 'dark';</script>
   <style>
     @font-face { font-family: 'Terminus'; src: url('assets/fonts/terminus/TerminusTTF-4.49.3.ttf') format('truetype'); font-weight: 400; font-style: normal; font-display: swap; }
     @font-face { font-family: 'Terminus'; src: url('assets/fonts/terminus/TerminusTTF-Bold-4.49.3.ttf') format('truetype'); font-weight: 700; font-style: normal; font-display: swap; }
@@ -11,8 +12,10 @@
     @font-face { font-family: 'Terminus'; src: url('assets/fonts/terminus/TerminusTTF-Bold-Italic-4.49.3.ttf') format('truetype'); font-weight: 700; font-style: italic; font-display: swap; }
 
     * { box-sizing: border-box; }
-    :root { --blue: rgb(99, 200, 255); --pink: rgb(255, 99, 200); --fg: #d6d6d6; --bright: #fff; --dim: #9a9a9a; --faint: #777; }
-    body { margin: 0; background: #000; color: var(--fg); font: 16px/1.5 'Terminus', ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace; }
+    :root { --bg: #0c0c0c; --blue: rgb(99, 200, 255); --pink: rgb(255, 0, 166); --fg: #d6d6d6; --bright: #fff; --dim: #9a9a9a; --faint: #777; --line: #3a3a3a; --err: #ff8f8f; color-scheme: dark; }
+    :root[data-theme="light"] { --bg: #fafaf8; --blue: #00a2ff; --pink: #ff00ae; --fg: #2a2a2a; --bright: #000; --dim: #5f5f5f; --faint: #6b6b6b; --line: #cfcfc9; --err: #b33a3a; color-scheme: light; }
+    html { background: var(--bg); }
+    body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.5 'Terminus', ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace; }
     a { color: var(--pink); text-decoration: underline; }
     a:hover { color: var(--bright); }
 
@@ -23,24 +26,16 @@
     .path { color: var(--faint); }
     .out { margin: 0; padding-left: 6ch; }
     .out > * + * { margin-top: 6px; }
-    .out > .row + .row { margin-top: 2px; }
     .out h1 { margin: 0; font-size: 32px; line-height: 1.2; color: var(--bright); }
     .muted { color: var(--dim); }
     .up { color: var(--blue); font-style: italic; }
-    .grp { margin-top: 12px; color: var(--dim); }
-    .row { display: flex; gap: 12px; }
-    .row .b { color: var(--dim); flex: none; }
     pre { margin: 0; font: inherit; white-space: pre-wrap; }
-    .tree .lf { color: var(--dim); }
     .favs > div { padding-left: 2ch; text-indent: -2ch; }
     .favs > div + div { margin-top: 2px; }
     .favs .name { color: var(--bright); }
     .favs .sub { color: var(--dim); font-size: 14px; }
     .favs .plat { color: var(--faint); font-size: 14px; }
-    .env { display: grid; grid-template-columns: max-content 1fr; column-gap: 1ch; row-gap: 2px; }
-    .env > div { display: contents; }
-    .env .k { color: var(--blue); }
-    .shot { display: block; max-width: min(100%, 420px); height: auto; image-rendering: pixelated; border: 1px solid #333; padding: 8px; margin-top: 8px; }
+    .shot { display: block; max-width: min(100%, 420px); height: auto; image-rendering: pixelated; border: 1px solid var(--line); padding: 8px; margin-top: 8px; }
     .cap { color: var(--dim); font-style: italic; font-size: 14px; max-width: 70ch; }
     .cursor { display: inline-block; width: 0.6em; height: 1.1em; background: var(--fg); vertical-align: text-bottom; animation: blink 1.1s steps(1) infinite; }
     @keyframes blink { 50% { opacity: 0; } }
@@ -56,18 +51,17 @@
       caret-color: var(--fg);
       caret-shape: block;
     }
-    .err { color: #ff8f8f; overflow-wrap: anywhere; }
+    .err { color: var(--err); overflow-wrap: anywhere; }
     #session .out { margin-bottom: 0; }
     /* scrollbar: square, flat, blue on hover. Chrome 121+ ignores ::-webkit-scrollbar
        when scrollbar-color is set, so the standard props are Firefox-only. */
     ::-webkit-scrollbar { width: 12px; height: 12px; }
-    ::-webkit-scrollbar-track { background: #000; border-left: 1px solid #222; }
-    ::-webkit-scrollbar-thumb { background: #2a2a2a; border: 1px solid #000; border-left-color: #444; }
-    ::-webkit-scrollbar-thumb:hover { background: var(--blue); }
-    ::-webkit-scrollbar-thumb:active { background: #fff; }
-    ::-webkit-scrollbar-corner { background: #000; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--line); border: 3px solid var(--bg); }
+    ::-webkit-scrollbar-thumb:hover { background: var(--faint); }
+    ::-webkit-scrollbar-corner { background: transparent; }
     @supports not selector(::-webkit-scrollbar) {
-      html { scrollbar-width: thin; scrollbar-color: #444 #000; }
+      html { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
     }
 
     @media (max-width: 600px) { .out h1 { font-size: 24px; } }
@@ -87,16 +81,12 @@
   const cmd = text => `<div class="cmd">${PS1}${text}</div>`;
 
   function render(d) {
-    const t = d.todo || {}, c = d.collection || {}, img = c.image;
-    const todo = (label, arr) => `<div class="grp"># ${esc(label)}</div>` + each(arr, x => `<div class="row"><span class="b">[ ]</span><span>${md(x)}</span></div>`);
-    const items = c.items || [];
-    const tree = items.map((x, i) => `<span class="lf">${i === items.length - 1 ? '└── ' : '├── '}</span>${esc(x)}`).join('\n');
+    const c = d.collection || {}, img = c.image;
     const fav = x => {
       const s = String(x ?? ''), i = s.search(/[\[(]/), name = i < 0 ? s : s.slice(0, i), rest = i < 0 ? '' : s.slice(i);
       const tags = esc(rest).replace(/\[[^\]]*\]/g, m => `<span class="sub">${m}</span>`).replace(/\([^)]*\)/g, m => `<span class="plat">${m}</span>`);
       return `<div><span class="name">${esc(name.trim())}</span> ${tags}</div>`;
     };
-    const envKey = s => String(s).replace(/:\s*$/, '').trim().toUpperCase().replace(/[^A-Z0-9]+/g, '_');
 
     return `<div class="term">
 ${cmd('cat README.md')}
@@ -109,19 +99,6 @@ ${cmd('cat README.md')}
 ${cmd('cat about.txt')}
 <div class="out">${md(d.about)}</div>
 
-${cmd('cat !TODO')}
-<div class="out">
-  ${todo('...i will look at', t.look)}
-  ${todo('...i will add', t.add)}
-  ${todo('...i will make', t.make)}
-  ${t.aside ? `<div class="muted">${md(t.aside)}</div>` : ''}
-</div>
-
-${cmd('tree collection/')}
-<div class="out">
-  <div class="muted"># ${esc(c.heading)}</div>
-  <pre class="tree">collection/\n${tree}</pre>
-</div>
 ${img ? `
 ${cmd(`display "${esc(img.alt)}"`)}
 <div class="out">
@@ -134,9 +111,6 @@ ${cmd('echo $NOW_PLAYING')}
 
 ${cmd('ls favorites/')}
 <div class="out favs">${each(d.favorites, fav)}</div>
-
-${cmd('env | grep ATTR')}
-<div class="out env">${each(d.attributes, a => `<div><span class="k">${esc(envKey(a.label))}=</span><span>${md(a.value)}</span></div>`)}</div>
 
 <div id="session"></div>
 <form class="cmd live" id="live" autocomplete="off">
@@ -195,6 +169,18 @@ ${cmd('env | grep ATTR')}
     });
     input.focus({ preventScroll: true });
   }
+
+  // Embedded in the archive: follow its theme, and hand its design keys (Shift+arrows) up to it
+  addEventListener('message', e => {
+    if (e.source === parent && e.data && e.data.theme) document.documentElement.dataset.theme = e.data.theme === 'light' ? 'light' : 'dark';
+  });
+  addEventListener('keydown', e => {
+    if (parent === window || !e.shiftKey || e.ctrlKey || e.altKey || e.metaKey || !e.key.startsWith('Arrow')) return;
+    const input = document.getElementById('in');
+    if (input && input.value) return;
+    e.preventDefault();
+    parent.postMessage({ type: 'look-key', key: e.key }, '*');
+  });
 
   Promise.all([
     fetch('READMEOW.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }),

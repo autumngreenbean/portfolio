@@ -1,8 +1,8 @@
 {
   "title": "# archive",
   "intro": "autumn's media collection",
-  "updated": "last updated 11-30-26: added Kuru Kuru Kurin entry",
-  "about": "this site is inspired by [archive.org](https://archive.org) and other media sites like [spriter's resource](https://www.spriters-resource.com/) and [modeler's resource](https://www.modelersresource.com/). This site is a place for the things I find.",
+  "updated": "last updated 12-03-26: added new themes and cleaned up",
+  "about": "this site is inspired by [archive.org](https://archive.org), and other collections: [spriter's resource](https://www.spriters-resource.com/) and [modeler's resource](https://www.modelersresource.com/).",
   "todo": {
     "look": [
       "[Vimm's Manual Collection](https://vimm.net/?p=manual)",
@@ -33,10 +33,10 @@
     "image": {
       "src": "./assets/LCD Handhelds - Tamagotchi On - Characters - Teenagers.png",
       "alt": "Tamagotchi On - Characters - Teenagers",
-      "caption": "I originally intended for this to be a game assets collection, but I found a trove of online media collectibles and wanted to start with a publication library first."
+      "caption": "i originally intended to build an assets collection, but printed media is my newest interest and is fun to explore and display."
     }
   },
-  "playing": "once upon a katamari*** (Switch 2) Baroque*(Sega Saturn), Kuru Kuru Kurin**(GBA), pokemon mystery dungeon explorers of time (3DS)",
+  "playing": "I'm currently playing `Once Upon a Katamari` (Switch 2), `Baroque` (Sega Saturn), `Kuru Kuru Kurin` (GBA), `Pokemon Mystery Dungeon Explorers of Time` (3DS), and others from the SNES and NES collections.",
   "favorites": [
     "Risk of Rain [Returns][2] (PC)",
     "Final Fantasy [Revenant Wings] (DS)",
