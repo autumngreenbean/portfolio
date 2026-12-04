@@ -14,10 +14,10 @@
   <title>READMEOW.md</title>
   <link rel="stylesheet" href="https://fonts.cdnfonts.com/css/w95fa">
   <script>
-    /* restore the last look before first paint so there is no flash; gopher + light is the default on desktop, ledger + light on phones */
+    /* restore the last look before first paint so there is no flash; gopher + light is the default everywhere */
     try {
       const s = JSON.parse(localStorage.getItem('portfolio-look') || '{}');
-      document.documentElement.dataset.design = s.design || (window.innerWidth <= 768 ? 'ledger' : 'gopher');
+      document.documentElement.dataset.design = s.design || 'gopher';
       if (s.theme) document.documentElement.dataset.theme = s.theme;
     } catch (e) {}
     if (/[?&]popout\b/.test(location.search)) document.documentElement.classList.add('popout');
@@ -543,12 +543,12 @@
       <div class="count" id="count"></div>
       <div class="cols" id="cols" aria-hidden="true"><span>Name</span><span>Category</span><span>Type</span><span>Description</span></div>
       <ul class="list" id="list"></ul>
-      <button type="button" class="panel-toggle" id="menu-collapse" aria-label="Collapse list" title="Collapse list">◀</button>
+      <button type="button" class="panel-toggle" id="menu-collapse" aria-label="Collapse list" title="Collapse list">&lt;</button>
     </div>
   </aside>
 
   <main class="main">
-    <button type="button" class="popout-btn" id="popout-btn" title="Open the viewer in its own window">window ↗</button>
+    <button type="button" class="popout-btn" id="popout-btn" title="Open the viewer in its own window">window</button>
     <div class="viewer" id="viewer-wrap">
       <div id="pdf-viewer" class="pdf" style="display:none;">
         <div class="pdf-title"><span id="pdf-title"></span></div>
@@ -564,8 +564,8 @@
         <div id="pdf-controls" class="pdf-controls" style="display:none;">
           <span id="pdf-page-info">Page 1 of 0</span>
           <input type="range" id="pdf-slider" min="1" max="1" value="1">
-          <button id="pdf-prev" title="Previous">◄</button>
-          <button id="pdf-next" title="Next">►</button>
+          <button id="pdf-prev" title="Previous">&lt;</button>
+          <button id="pdf-next" title="Next">&gt;</button>
           <button id="pdf-zoom-out" title="Zoom out">−</button>
           <span id="pdf-zoom-level">100%</span>
           <button id="pdf-zoom-in" title="Zoom in">+</button>
@@ -1052,7 +1052,7 @@
       const btn = document.createElement('button');
       btn.dataset.id = m.id;
       btn.innerHTML = '<span class="title"></span><span class="meta"></span><span class="cat"></span><span class="kind"></span>' +
-        '<span class="issue"></span><span class="desc"></span><span class="cover"></span><span class="open">open full view \u2197</span>';
+        '<span class="issue"></span><span class="desc"></span><span class="cover"></span><span class="open">open full view</span>';
       // Title first, then the tagline and tags in a quieter line
       btn.querySelector('.title').textContent = m.title;
       btn.title = m.tagline || '';
@@ -1227,7 +1227,7 @@ function jumpToPdfPageFromNotes(pageNum) {
   const collapseBtn = document.getElementById('menu-collapse');
   collapseBtn.addEventListener('click', () => {
     const collapsed = document.querySelector('.app').classList.toggle('menu-collapsed');
-    collapseBtn.textContent = collapsed ? '▶' : '◀';
+    collapseBtn.textContent = collapsed ? ">" : "<";
     const label = collapsed ? 'Expand list' : 'Collapse list';
     collapseBtn.setAttribute('aria-label', label);
     collapseBtn.title = label;
