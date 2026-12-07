@@ -326,7 +326,7 @@
     [data-design="gopher"] .sidebar { flex: none; padding: var(--pad) var(--pad) 0; }
     [data-design="gopher"] .top { margin-bottom: 12px; }
     [data-design="gopher"] .sidebar h1 { margin: 0; font-size: 1em; font-weight: 700; }
-    [data-design="gopher"] .sidebar h1::before { content: "Gopher menu: "; color: var(--muted); font-weight: 400; }
+    [data-design="gopher"] .sidebar h1::before { content: ""; color: var(--muted); font-weight: 400; }
     [data-design="gopher"] .search { order: 1; display: flex; gap: 1ch; padding-bottom: 8px; }
     [data-design="gopher"] .search::before { content: "Search:"; color: var(--muted); }
     [data-design="gopher"] .search input { width: 32ch; padding: 0; border-bottom-color: var(--line-2); }
@@ -608,6 +608,7 @@
 <div class="hud" id="hud" aria-hidden="true"></div>
 <div class="close-hint" id="close-hint" aria-hidden="true">Ctrl-W to close</div>
 
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="pdf-viewer.js"></script>
 <script>
@@ -750,7 +751,7 @@
 {
   id: "Mario_Paint_Japan_USA",
   type: "pdf",
-  pdfUrl: "https://raw.githubusercontent.com/autumngreenbean/portfolio/gh-pages/pdfs/Mario%20Paint%20-%20Player's%20Guide%20(1993).pdf",
+  pdfUrl: "pdfs/Mario%20Paint%20-%20Player's%20Guide%20(1993).pdf",
   category: "Video Games",
   tagline: "MARIO PAINT Guide",
   title: "Mario Paint - Player's Guide",
@@ -763,7 +764,7 @@
 {
   id: "mafiaprimas-official-ps-2-and-xbox-strategy-guide-2004",
   type: "pdf",
-  pdfUrl: "https://raw.githubusercontent.com/autumngreenbean/portfolio/gh-pages/pdfs/MafiaprimasOfficialPcStrategyGuide-2004.pdf",
+  pdfUrl: "pdfs/MafiaprimasOfficialPcStrategyGuide-2004.pdf",
   category: "Video Games",
   tagline: "MAFIA Strategy Guide",
   title: "Mafia - Prima's Official Strategy Guide",
@@ -776,7 +777,7 @@
 {
   id: "super-monkey-ball-2-prima-strategy-guide",
   type: "pdf",
-  pdfUrl: "https://raw.githubusercontent.com/autumngreenbean/portfolio/gh-pages/pdfs/SuperMonkeyBall2primasOfficialStrategyGuide-2002.pdf",
+  pdfUrl: "pdfs/SuperMonkeyBall2primasOfficialStrategyGuide-2002.pdf",
   category: "Video Games",
   tagline: "SUPER MONKEY BALL 2 Guide",
   title: "Super Monkey Ball 2 - Prima's Official Strategy Guide",
@@ -874,16 +875,26 @@
     const m = MAGAZINES.find(x => x.id === el.dataset.id);
     let node;
     if (m.type === 'pdf') {
-      const doc = await pdfjsLib.getDocument({ url: m.pdfUrl, disableAutoFetch: true }).promise;
-      try {
-        const page = await doc.getPage(1);
-        const base = page.getViewport({ scale: 1 });
-        const viewport = page.getViewport({ scale: 720 / base.width });
-        node = document.createElement('canvas');
-        node.width = viewport.width;
-        node.height = viewport.height;
-        await page.render({ canvasContext: node.getContext('2d'), viewport }).promise;
-      } finally { doc.destroy(); }
+      // Prefer the pre-rendered cover so the (large) PDF isn't touched until it's opened
+      node = await new Promise(resolve => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        img.alt = '';
+        img.src = `assets/covers/${encodeURIComponent(m.id)}.jpg`;
+      });
+      if (!node) {
+        const doc = await pdfjsLib.getDocument({ url: m.pdfUrl, disableAutoFetch: true }).promise;
+        try {
+          const page = await doc.getPage(1);
+          const base = page.getViewport({ scale: 1 });
+          const viewport = page.getViewport({ scale: 720 / base.width });
+          node = document.createElement('canvas');
+          node.width = viewport.width;
+          node.height = viewport.height;
+          await page.render({ canvasContext: node.getContext('2d'), viewport }).promise;
+        } finally { doc.destroy(); }
+      }
     } else if (m.type === 'html') {
       node = await new Promise((resolve, reject) => {
         const img = new Image();

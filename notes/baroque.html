@@ -12,16 +12,34 @@
 .pcg .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 22em), 1fr)); gap:22px 34px; align-items:start; margin-bottom:22px; }
 .pcg .steps { list-style:none; margin:0; padding:0; }
 .pcg .steps li { display:flex; gap:12px; margin:0 0 14px; }
+.pcg .steps li:last-child { margin-bottom:0; }
 .pcg .steps .n { flex:none; color:var(--blue,rgb(99,200,255)); font-weight:bold; }
 .pcg .steps .aside { display:block; margin-top:2px; }
 .pcg .credit { margin:0 0 10px; color:var(--text-2,#b5b5b5); }
 .pcg blockquote { margin:0 0 12px; padding:0 0 0 14px; border-left:3px solid var(--line-2,#555); color:var(--text-2,#b8b8b8); }
-.pcg .compare { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 14em), 1fr)); gap:10px; margin-bottom:8px; }
-.pcg .compare > div { padding:8px 10px; border:1px solid var(--line-2,#555); color:var(--text-2,#b8b8b8); }
-.pcg .compare strong { display:block; margin-bottom:2px; color:var(--blue,rgb(99,200,255)); }
+.pcg .versions { margin:0 0 12px; color:var(--text-2,#b8b8b8); }
+.pcg .versions strong { color:var(--blue,rgb(99,200,255)); }
+.pcg .instructions { padding:14px 16px; border:1px solid var(--line-2,#555); }
+.pcg .instructions .label { margin-bottom:12px; }
 .pcg .more { list-style:none; margin:0; padding:0; }
 .pcg .more li { margin:0 0 6px; }
 .pcg.links { display:flex; flex-wrap:wrap; gap:4px 20px; }
+
+@media (max-width:768px) {
+  .pcg { line-height:1.55; overflow-wrap:anywhere; }
+  .pcg .bar { flex-direction:column; align-items:stretch; gap:6px; margin-bottom:14px; }
+  .pcg .bar .no-popout, .pcg .bar .aside { display:none; }
+  .pcg .btn.box { display:block; padding:10px 12px; text-align:center; font-size:13px; }
+  .pcg .grid { grid-template-columns:minmax(0,1fr); gap:20px; margin-bottom:18px; }
+  .pcg .instructions { padding:12px; }
+  .pcg .steps li { gap:10px; margin-bottom:16px; }
+  .pcg .steps li:last-child { margin-bottom:0; }
+  .pcg .steps .aside { margin-top:4px; line-height:1.45; }
+  .pcg blockquote { padding-left:10px; border-left-width:2px; }
+  .pcg .more li { margin-bottom:12px; }
+  .pcg .more .aside { display:block; margin-top:1px; }
+  .pcg .more .btn { font-size:13px; }
+}
 </style>
 
 <div class="pcg">
@@ -34,7 +52,7 @@
   <p><strong>Kitten's note:</strong> Do you want to play along with me?</p>
 
   <div class="grid">
-    <section>
+    <section class="instructions">
       <p class="label"># play along</p>
       <ol class="steps">
         <li><span class="n">01</span><div>Download <a href="https://www.retroarch.com/" target="_blank" rel="noopener">RetroArch</a> and configure the Sega Saturn (Beetle) core.</div></li>
@@ -48,10 +66,9 @@
       <p class="credit">by <i>Sting Entertainment</i> . . .</p>
       <blockquote>"<strong>Baroque</strong> is a roguelike role-playing video game; taking on the role of the amnesiac player character, the player navigates the Neuro Tower, dungeon crawling through randomly-generated floors, with the aim of reaching the bottom floor.<br><br>
         The original game and the remake share basic gameplay, but also have several differences."</blockquote>
-      <div class="compare">
-        <div><strong>original</strong>"takes place using a first-person perspective using tank controls, navigating 3D environments while interacting with 2D sprites of characters and enemies."</div>
-        <div><strong>remake</strong>"mainly plays from a third-person perspective using entirely 3D graphics, using full analogue movement with more action-based gameplay and combat, in addition to remade graphics and adjustments to the progression."</div>
-      </div>
+      <br> <br>
+        <p class="versions"><strong>original</strong> "takes place using a first-person perspective using tank controls, navigating 3D environments while interacting with 2D sprites of characters and enemies."</p>
+      <p class="versions"><strong>remake</strong> "mainly plays from a third-person perspective using entirely 3D graphics, using full analogue movement with more action-based gameplay and combat, in addition to remade graphics and adjustments to the progression."</p>
       <span class="aside">from Wikipedia</span>
     </section>
   </div>

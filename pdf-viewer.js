@@ -412,9 +412,14 @@ function setCachedPdf(url, doc) {
   pdfCache.set(url, doc);
 }
 
+// Range requests + no background auto-fetch: pdf.js only downloads the pages actually viewed, not the whole (up to 68MB) file
+function openPdf(url) {
+  return pdfjsLib.getDocument({ url, disableAutoFetch: true, rangeChunkSize: 1 << 20 }).promise;
+}
+
 function prefetchPdf(url) {
   if (!url || pdfCache.has(url)) return;
-  pdfjsLib.getDocument(url).promise.then(doc => {
+  openPdf(url).then(doc => {
     setCachedPdf(url, doc);
   }).catch(() => {});
 }
@@ -443,7 +448,7 @@ async function loadPdf(url, title) {
     if (cached) {
       currentPdfDoc = cached;
     } else {
-      currentPdfDoc = await pdfjsLib.getDocument(url).promise;
+      currentPdfDoc = await openPdf(url);
       setCachedPdf(url, currentPdfDoc);
     }
     currentPage = 1;
