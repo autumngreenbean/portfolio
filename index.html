@@ -453,7 +453,7 @@
        phone's address bar). The viewer takes all the space left over,
        and the menu opens as an overlay so it never squeezes the viewer. */
     @media (max-width: 768px) {
-      body { zoom: 0.37; }
+      body { --mz: 0.37; zoom: var(--mz); }
       .hud, .popout-btn { display: none; }
 
       /* mono: the compact three-pane layout (viewer on top, list and description underneath) */
@@ -536,6 +536,8 @@
       /* gopher, ledger and frames keep their desktop layout under the same body zoom; only viewport-tied heights change */
       [data-design="gopher"] { --pad: 20px; }
       [data-design="gopher"] .viewer { height: auto; aspect-ratio: 1 / 1; }
+      /* PDFs fill the screen; dvh is divided by the body zoom because vh units aren't scaled by it */
+      html:not(.popout)[data-design="gopher"] .viewer.is-pdf { aspect-ratio: auto; height: calc(100dvh / var(--mz)); }
       [data-design="ledger"] .list { grid-template-columns: minmax(0, 1fr); }
       [data-design="frames"] .note { max-height: 28%; }
       [data-design="frames"] .viewer { min-height: 0; }
@@ -926,6 +928,8 @@
   function loadViewer(m) {
     const viewerWrap = document.getElementById('viewer-wrap');
     const pdfViewer = document.getElementById('pdf-viewer');
+
+    viewerWrap.classList.toggle('is-pdf', m.type === 'pdf');
 
     if (m.type === 'pdf') {
       // Show PDF viewer, remove any iframes

@@ -43,6 +43,31 @@ function releaseSlot(slot) {
   slot.state = 'empty';
 }
 
+const bodyZoom = () => parseFloat(getComputedStyle(document.body).zoom) || 1;
+
+// Page-flow layout (gopher, non-popout): the viewer is sized to the content, not the screen, so exactly one page/spread shows
+function usesFlowViewer() {
+  return document.documentElement.dataset.design === 'gopher' && !document.documentElement.classList.contains('popout');
+}
+
+function fitViewerToContent(contentHeight) {
+  const viewerWrap = document.getElementById('viewer-wrap');
+  const container = document.getElementById('pdf-container');
+  if (!viewerWrap || !container || !usesFlowViewer()) return;
+  const chrome = viewerWrap.offsetHeight - container.offsetHeight;
+  const maxHeight = window.innerHeight / bodyZoom();
+  viewerWrap.style.height = Math.min(Math.ceil(contentHeight + chrome), maxHeight) + 'px';
+}
+
+// Fit a page to the viewer width, but never taller than the screen
+function mobileFitScale(container, base) {
+  const viewerWrap = document.getElementById('viewer-wrap');
+  const chrome = viewerWrap.offsetHeight - container.offsetHeight;
+  const w = (container.clientWidth - 40) / base.width;
+  const h = (window.innerHeight / bodyZoom() - chrome - 20) / base.height;
+  return Math.min(w, h) * currentZoom;
+}
+
 async function renderMobilePage(slot, doc, gen) {
   if (slot.state !== 'empty') return;
   slot.state = 'rendering';
@@ -50,9 +75,8 @@ async function renderMobilePage(slot, doc, gen) {
     const page = await doc.getPage(slot.num);
     if (gen !== renderGen) return;
 
-    const availableWidth = document.getElementById('pdf-container').clientWidth - 40;
     const base = page.getViewport({ scale: 1 });
-    const correctCssScale = (availableWidth / base.width) * currentZoom;
+    const correctCssScale = mobileFitScale(document.getElementById('pdf-container'), base);
 
     if (slot.cssScale !== correctCssScale) {
       slot.el.style.width = base.width * correctCssScale + 'px';
@@ -133,10 +157,10 @@ async function renderMobileVerticalScroll() {
   try {
     container.style.overflow = 'auto';
     container.style.overflowAnchor = 'none';
+    container.style.scrollSnapType = currentZoom <= 1 ? 'y mandatory' : 'none';
     container.style.justifyContent = 'flex-start';
     container.scrollTop = 0;
 
-    const availableWidth = container.clientWidth - 40;
     const slots = [];
 
     const pagePromises = [];
@@ -154,13 +178,14 @@ async function renderMobileVerticalScroll() {
 
     for (let p = 1; p <= doc.numPages; p++) {
       const base = sizes ? sizes[p - 1] : refBase;
-      const cssScale = (availableWidth / base.width) * currentZoom;
+      const cssScale = mobileFitScale(container, base);
 
       const el = document.createElement('div');
       el.style.width = base.width * cssScale + 'px';
       el.style.height = base.height * cssScale + 'px';
       el.style.margin = '0 auto 20px';
       el.style.flexShrink = '0';
+      el.style.scrollSnapAlign = 'start';
       el.style.border = '1px solid var(--line)';
       el.style.background = 'var(--line)';
       container.appendChild(el);
@@ -179,6 +204,9 @@ async function renderMobileVerticalScroll() {
     }, { root: container, rootMargin: '150% 0px' });
 
     slots.forEach(s => mobileObserver.observe(s.el));
+
+    const firstSlot = slots[Math.max(0, Math.min(currentPage, slots.length) - 1)];
+    fitViewerToContent(parseFloat(firstSlot.el.style.height) + 2);
 
     if (currentPage > 1 && currentPage <= slots.length) {
       alignToElement(container, slots[currentPage - 1].el);
@@ -204,6 +232,7 @@ async function renderDesktopSpread() {
   const container = document.getElementById('pdf-container');
   if (!container) return;
   container.style.overflow = 'auto';
+  container.style.scrollSnapType = '';
   container.style.alignItems = 'flex-start';
 
   // Spreads are (1), (2,3), (4,5)...: snap to the left page of the pair containing currentPage
@@ -261,6 +290,7 @@ function fitAppToSpread(spreadDiv) {
   const container = document.getElementById('pdf-container');
   const viewerWrap = document.getElementById('viewer-wrap');
   if (!app || !container || !viewerWrap) return;
+  fitViewerToContent(spreadDiv.offsetHeight);
   const chrome = viewerWrap.offsetHeight - container.offsetHeight;
   const rowHeight = Math.ceil(spreadDiv.offsetHeight + chrome);
   app.style.gridTemplateRows = `auto minmax(0, ${rowHeight}px) minmax(0, 1fr)`;
@@ -269,6 +299,8 @@ function fitAppToSpread(spreadDiv) {
 function resetAppRows() {
   const app = document.querySelector('.app');
   if (app) app.style.gridTemplateRows = '';
+  const viewerWrap = document.getElementById('viewer-wrap');
+  if (viewerWrap) viewerWrap.style.height = '';
 }
 
 async function renderPdfCanvasDesktop(canvas, pageNum) {
