@@ -162,7 +162,9 @@ ${cmd('ls favorites/')}
       input.scrollIntoView({ block: 'nearest' });
     });
 
-    // clicking anywhere (except links / text selections) focuses the prompt
+    // On touch devices focusing opens the keyboard and scrolls the prompt (at the bottom) into view,
+    // so only desktop gets auto-focus and click-anywhere focus; phones tap the prompt itself.
+    if (matchMedia('(pointer: coarse)').matches) return;
     document.addEventListener('click', e => {
       if (e.target.closest('a') || !getSelection().isCollapsed) return;
       input.focus({ preventScroll: true });
