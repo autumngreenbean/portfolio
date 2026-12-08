@@ -234,6 +234,19 @@
     }
     #pdf-loading::after { content: 'Loading.'; animation: dots 1s steps(3, end) infinite; }
 
+    .viewer { position: relative; }
+    .viewer-loading {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: var(--muted);
+      font-size: 14px;
+      pointer-events: none;
+    }
+    .viewer-loading::after { content: 'Loading.'; animation: dots 1s steps(3, end) infinite; }
+    .viewer iframe { position: relative; }
+
     /* ---------- DEV: design picker (delete with #hud and the "look" script once a design is chosen) ---------- */
     .hud {
       position: fixed;
@@ -537,7 +550,10 @@
       [data-design="gopher"] { --pad: 20px; }
       [data-design="gopher"] .viewer { height: auto; aspect-ratio: 1 / 1; }
       /* PDFs fill the screen; dvh is divided by the body zoom because vh units aren't scaled by it */
-      html:not(.popout)[data-design="gopher"] .viewer.is-pdf { aspect-ratio: auto; height: calc(100dvh / var(--mz)); }
+      html:not(.popout)[data-design="gopher"] .viewer.is-pdf,
+      html:not(.popout)[data-design="gopher"] .viewer.is-ia { aspect-ratio: auto; height: calc(100dvh / var(--mz)); }
+      /* archive.org embeds get a real phone-sized viewport instead of a shrunken desktop layout */
+      .viewer.is-ia iframe { zoom: calc(1 / var(--mz)); }
       [data-design="ledger"] .list { grid-template-columns: minmax(0, 1fr); }
       [data-design="frames"] .note { max-height: 28%; }
       [data-design="frames"] .viewer { min-height: 0; }
@@ -930,12 +946,13 @@
     const pdfViewer = document.getElementById('pdf-viewer');
 
     viewerWrap.classList.toggle('is-pdf', m.type === 'pdf');
+    viewerWrap.classList.toggle('is-ia', m.type !== 'pdf' && m.type !== 'html');
 
     if (m.type === 'pdf') {
       // Show PDF viewer, remove any iframes
       if (pdfViewer) pdfViewer.style.display = 'flex';
       Array.from(viewerWrap.children).forEach(child => {
-        if (child.tagName === 'IFRAME') child.remove();
+        if (child.tagName === 'IFRAME' || child.classList.contains('viewer-loading')) child.remove();
       });
 
       const pdfUrl = m.pdfUrl;
@@ -946,7 +963,7 @@
       if (pdfViewer) pdfViewer.style.display = 'none';
       resetAppRows();
       Array.from(viewerWrap.children).forEach(child => {
-        if (child.tagName === 'IFRAME') child.remove();
+        if (child.tagName === 'IFRAME' || child.classList.contains('viewer-loading')) child.remove();
       });
 
       const frame = document.createElement('iframe');
@@ -966,6 +983,13 @@
         frame.src = m.htmlPath + '?theme=' + document.documentElement.dataset.theme;
       } else {
         frame.src = `https://archive.org/embed/${encodeURIComponent(m.id)}?ui=embed#mode/2up`;
+      }
+
+      if (m.type !== 'html') {
+        const loader = document.createElement('div');
+        loader.className = 'viewer-loading';
+        viewerWrap.appendChild(loader);
+        frame.addEventListener('load', () => loader.remove());
       }
 
       viewerWrap.appendChild(frame);
