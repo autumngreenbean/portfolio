@@ -127,22 +127,6 @@
     .search input::placeholder { color: var(--muted); }
     .search input:focus { border-bottom-color: var(--line-2); }
 
-    .filters { display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 16px 0 20px; }
-    .filters button {
-      all: unset;
-      cursor: pointer;
-      color: var(--muted);
-      font-size: 0.9em;
-    }
-    .filters button:hover { color: var(--text); }
-    .filters button[aria-pressed="true"] {
-      color: var(--bright);
-      text-decoration: underline;
-      text-decoration-color: var(--line-2);
-      text-underline-offset: 5px;
-    }
-    .filters button:focus-visible { outline: 1px solid var(--line-2); outline-offset: 3px; }
-
     .sidebar .count { display: none; }
 
     .list { list-style: none; margin: 0; padding: 0 0 var(--pad); overflow-y: auto; flex: 1; min-height: 0; }
@@ -163,7 +147,7 @@
     .list .meta { display: block; font-size: 0.85em; color: var(--muted); opacity: 0.75; }
     .list .tag { margin-left: 0.6em; }
     .list .tag-new { color: var(--blue); }
-    .cols, .list .cat, .list .kind, .list .issue, .list .desc, .list .cover, .list .open { display: none; }
+    .list .kind, .list .issue, .list .desc, .list .cover, .list .open { display: none; }
 
     /* ---------- Content ---------- */
     .main {
@@ -323,14 +307,10 @@
 
     /* 3. mono: the pixel font, one stacked entry per item, > marks the open one */
     [data-design="mono"] .sidebar h1::before { content: "# "; color: var(--muted); }
-    [data-design="mono"] .filters { gap: 4px 12px; }
-    [data-design="mono"] .filters button::before { content: "["; }
-    [data-design="mono"] .filters button::after { content: "]"; }
-    [data-design="mono"] .filters button[aria-pressed="true"] { text-decoration: none; }
     [data-design="mono"] .list button { padding: 4px 0 4px 2ch; position: relative; }
     [data-design="mono"] .list button[aria-current="true"]::before { content: ">"; position: absolute; left: 0; }
 
-    /* 1. gopher: a menu of typed lines. [KIND] title description category, one row each, then the viewer and notes down the page. */
+    /* 1. gopher: a menu of typed lines. [KIND] title description, one row each, then the viewer and notes down the page. */
     [data-design="gopher"] {
       --font: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
       --size: 14px;
@@ -343,23 +323,16 @@
     [data-design="gopher"] .search { order: 1; display: flex; gap: 1ch; padding-bottom: 8px; }
     [data-design="gopher"] .search::before { content: "Search:"; color: var(--muted); }
     [data-design="gopher"] .search input { width: 32ch; padding: 0; border-bottom-color: var(--line-2); }
-    [data-design="gopher"] .filters { order: 2; padding: 0 0 10px; gap: 2px 1.5ch; }
-    [data-design="gopher"] .filters::before { content: "Menu:"; color: var(--muted); }
-    [data-design="gopher"] .filters button { color: var(--blue); text-decoration: underline; font-size: 1em; }
-    [data-design="gopher"] .filters button[aria-pressed="true"] { color: var(--bright); font-weight: 700; text-decoration: none; }
-    [data-design="gopher"] .filters button[aria-pressed="true"]::before { content: "*"; }
     [data-design="gopher"] .list { order: 3; padding: 6px 0; border-top: 1px solid var(--line-2); border-bottom: 1px solid var(--line-2); }
-    [data-design="gopher"] .list button { display: grid; grid-template-columns: 7ch minmax(0, 32ch) minmax(0, 1fr) minmax(0, 16ch); column-gap: 2ch; padding: 0; }
+    [data-design="gopher"] .list button { display: grid; grid-template-columns: 20ch minmax(0, 32ch) minmax(0, 1fr); column-gap: 2ch; padding: 0; }
     [data-design="gopher"] .list .title,
     [data-design="gopher"] .list .meta,
-    [data-design="gopher"] .list .cat,
     [data-design="gopher"] .list .kind { display: block; grid-row: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    [data-design="gopher"] .list .kind { grid-column: 1; color: var(--muted); }
+    [data-design="gopher"] .list .kind { grid-column: 1; overflow: visible; text-overflow: clip; color: var(--muted); }
     [data-design="gopher"] .list .kind::before { content: "["; }
     [data-design="gopher"] .list .kind::after { content: "]"; }
     [data-design="gopher"] .list .title { grid-column: 2; color: var(--blue); }
     [data-design="gopher"] .list .meta { grid-column: 3; font-size: 1em; color: var(--text-2); opacity: 1; }
-    [data-design="gopher"] .list .cat { grid-column: 4; color: var(--muted); }
     [data-design="gopher"] .list button:hover .title { text-decoration: underline; }
     [data-design="gopher"] .list button:hover,
     [data-design="gopher"] .list button[aria-current="true"] { background: var(--line); }
@@ -382,11 +355,6 @@
     [data-design="frames"] .panel { grid-column: 1; grid-row: 2; padding-top: 12px; background: var(--tint); border-right: 1px solid var(--line-2); }
     [data-design="frames"] .search { padding: 0 var(--pad); }
     [data-design="frames"] .search input { padding: 3px 5px; border: 1px solid var(--line-2); background: var(--bg); }
-    [data-design="frames"] .filters { flex-direction: column; flex-wrap: nowrap; gap: 0; padding: 12px var(--pad) 8px; }
-    [data-design="frames"] .filters::before { content: "Categories"; margin-bottom: 4px; font-weight: 700; color: var(--bright); }
-    [data-design="frames"] .filters button { position: relative; padding: 1px 0 1px 1.4em; color: var(--blue); text-decoration: underline; font-size: 1em; line-height: 1.4; }
-    [data-design="frames"] .filters button[aria-pressed="true"] { color: var(--bright); font-weight: 700; text-decoration: none; }
-    [data-design="frames"] .filters button[aria-pressed="true"]::before { content: "\00bb"; position: absolute; left: 0.3em; }
     [data-design="frames"] .count { display: block; padding: 0 var(--pad) 8px; color: var(--muted); }
     [data-design="frames"] .list { padding: 6px 0 12px; border-top: 1px solid var(--line-2); }
     [data-design="frames"] .list button { padding: 3px var(--pad); color: var(--blue); line-height: 1.35; }
@@ -405,13 +373,11 @@
     [data-design="ledger"] .sidebar { padding: 0; }
     [data-design="ledger"] .panel { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 8px 32px; padding-bottom: 16px; }
     [data-design="ledger"] .search { order: 1; width: 280px; }
-    [data-design="ledger"] .filters { order: 2; flex: 1; padding: 0; }
     [data-design="ledger"] .count { order: 3; display: block; color: var(--muted); }
     [data-design="ledger"] .list { order: 4; flex: 0 0 100%; padding: 0; }
     [data-design="ledger"] .list button { display: grid; color: var(--text); }
     [data-design="ledger"] :is(.issue, .desc, .open, .cover) { display: block; }
-    [data-design="ledger"] .list :is(.title, .meta, .issue, .desc, .cat, .kind, .open) { min-width: 0; }
-    [data-design="ledger"] .list .cat:empty,
+    [data-design="ledger"] .list :is(.title, .meta, .issue, .desc, .kind, .open) { min-width: 0; }
     [data-design="ledger"] .list .desc:empty { display: none; }
     [data-design="ledger"] .list .meta { opacity: 1; }
     [data-design="ledger"] .cover { position: relative; align-self: start; aspect-ratio: 3 / 4; overflow: hidden; background: var(--tint); border: 1px solid var(--line-2); }
@@ -424,7 +390,7 @@
     [data-design="ledger"] .list .open { color: var(--blue); text-decoration: underline; font-size: 0.9em; }
     [data-design="ledger"] .list button:hover .open { color: var(--bright); }
 
-    /* 4. ledger: a 2-up card grid. Cover left, text right as a spec sheet (ruled category / format rows). Narrow sans. */
+    /* 4. ledger: a 2-up card grid. Cover left, text right as a spec sheet (ruled format row). Narrow sans. */
     [data-design="ledger"] {
       --font: "Arial Narrow", "Liberation Sans Narrow", Arial, "Liberation Sans", sans-serif;
       --size: 14px;
@@ -434,13 +400,9 @@
     [data-design="ledger"] .top { margin-bottom: 12px; }
     [data-design="ledger"] .sidebar h1 { margin: 0; font-size: 1.2em; letter-spacing: 0.04em; text-transform: uppercase; }
     [data-design="ledger"] .search input { padding: 3px 6px; border: 1px solid var(--line-2); }
-    [data-design="ledger"] .filters { gap: 4px; }
-    [data-design="ledger"] .filters button { padding: 1px 8px; border: 1px solid var(--line-2); color: var(--text-2); font-size: 1em; }
-    [data-design="ledger"] .filters button:hover { border-color: var(--text-2); color: var(--bright); }
-    [data-design="ledger"] .filters button[aria-pressed="true"] { background: var(--text); border-color: var(--text); color: var(--bg); text-decoration: none; }
     [data-design="ledger"] .list { display: grid; grid-template-columns: repeat(auto-fill, minmax(520px, 1fr)); align-content: start; border-top: 1px solid var(--line-2); border-left: 1px solid var(--line-2); }
     [data-design="ledger"] .list li { border-right: 1px solid var(--line-2); border-bottom: 1px solid var(--line-2); }
-    [data-design="ledger"] .list button { grid-template-columns: minmax(120px, 38%) minmax(0, 1fr); grid-template-rows: repeat(7, auto) 1fr; column-gap: 16px; height: 100%; padding: 14px; }
+    [data-design="ledger"] .list button { grid-template-columns: minmax(120px, 38%) minmax(0, 1fr); grid-template-rows: repeat(6, auto) 1fr; column-gap: 16px; height: 100%; padding: 14px; }
     [data-design="ledger"] .list button:hover { background: var(--tint); }
     [data-design="ledger"] .list .cover { grid-column: 1; grid-row: 1 / -1; }
     [data-design="ledger"] .list .issue { grid-column: 2; grid-row: 1; color: var(--muted); font-size: 0.85em; }
@@ -449,16 +411,11 @@
     [data-design="ledger"] .list button:hover .title { color: var(--blue); text-decoration: underline; }
     [data-design="ledger"] .list .meta { grid-column: 2; grid-row: 3; margin-top: 2px; color: var(--text-2); }
     [data-design="ledger"] .list .desc { grid-column: 2; grid-row: 4; margin-top: 10px; line-height: 1.4; }
-    [data-design="ledger"] .list .cat,
     [data-design="ledger"] .list .kind { grid-column: 2; display: grid; grid-template-columns: 9ch minmax(0, 1fr); padding: 3px 0; border-top: 1px solid var(--line-2); font-size: 0.9em; }
-    [data-design="ledger"] .list .cat:empty { display: none; }
-    [data-design="ledger"] .list .cat { grid-row: 5; margin-top: 12px; }
-    [data-design="ledger"] .list .kind { grid-row: 6; border-bottom: 1px solid var(--line-2); }
-    [data-design="ledger"] .list .cat::before,
+    [data-design="ledger"] .list .kind { grid-row: 5; margin-top: 12px; border-bottom: 1px solid var(--line-2); }
     [data-design="ledger"] .list .kind::before { color: var(--muted); }
-    [data-design="ledger"] .list .cat::before { content: "Category"; }
     [data-design="ledger"] .list .kind::before { content: "Format"; }
-    [data-design="ledger"] .list .open { grid-column: 2; grid-row: 7; margin-top: 10px; }
+    [data-design="ledger"] .list .open { grid-column: 2; grid-row: 6; margin-top: 10px; }
 
 
     /* ---------- Mobile ----------
@@ -514,7 +471,7 @@
         padding: 6px;
       }
 
-      /* Bottom left: search + filters + list */
+      /* Bottom left: search + list */
       [data-design="mono"] .panel {
         grid-column: 1;
         grid-row: 3;
@@ -525,8 +482,6 @@
       }
       [data-design="mono"] .search { padding: 0 8px 8px; }
       [data-design="mono"] .search input { font-size: 100%; }
-      [data-design="mono"] .filters { flex-wrap: nowrap; overflow-x: auto; padding: 0 8px 8px; }
-      [data-design="mono"] .filters button { padding: 8px 14px; font-size: 100%; white-space: nowrap; }
       [data-design="mono"] .list { flex: 1; min-height: 0; padding: 6px 8px 12px; }
       [data-design="mono"] .list button { padding: 14px; font-size: 100%; }
 
@@ -572,7 +527,7 @@
 <div class="app" id="app">
   <aside class="sidebar" id="sidebar">
     <div class="top">
-      <h1>Kitten's Catalog Archive</h1>
+      <h1>Kitten's Catalog</h1>
     </div>
 
     <div class="panel" id="panel">
@@ -580,9 +535,8 @@
         <input type="search" id="search" placeholder="Search descriptions…"
                aria-label="Search descriptions" autocomplete="off">
       </div>
-      <div class="filters" id="filters" role="group" aria-label="Filter by category"></div>
       <div class="count" id="count"></div>
-      <div class="cols" id="cols" aria-hidden="true"><span>Name</span><span>Category</span><span>Type</span><span>Description</span></div>
+      
       <ul class="list" id="list"></ul>
       <button type="button" class="panel-toggle" id="menu-collapse" aria-label="Collapse list" title="Collapse list">&lt;</button>
     </div>
@@ -634,8 +588,6 @@
      EDIT THIS LIST to add magazines. Separate entries with commas.
      id          = the identifier from the archive.org URL
                    (archive.org/details/THIS_PART)
-     category    = filter group, e.g. "Computing". Use a list for
-                   several: ["Computing", "Internet"]
      tagline     = FIRST line in the menu (e.g. "Your CyberSpace Companion")
      title       = SECOND line in the menu (the magazine's name)
      issue       = issue label shown above the description
@@ -847,7 +799,6 @@
   const sidebarEl = document.getElementById('sidebar');
   const listEl = document.getElementById('list');
   const viewerWrap = document.getElementById('viewer-wrap');
-  const filtersEl = document.getElementById('filters');
   const countEl = document.getElementById('count');
   const searchEl = document.getElementById('search');
 
@@ -855,9 +806,6 @@
   const mobileQuery = window.matchMedia('(max-width: 768px)');
   let pageMode = '2up';
 
-  const norm = c => Array.isArray(c) ? c : (c ? [c] : []);
-  const categories = [...new Set(MAGAZINES.flatMap(m => norm(m.category)))];
-  let activeCategory = 'All';
   let currentId = null;
   let query = '';
 
@@ -1076,31 +1024,13 @@
     }
   }
 
-  function renderFilters() {
-    filtersEl.innerHTML = '';
-    ['All', ...categories].forEach(cat => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.textContent = cat;
-      b.setAttribute('aria-pressed', String(cat === activeCategory));
-      b.addEventListener('click', () => {
-        activeCategory = cat;
-        renderFilters();
-        renderList();
-      });
-      filtersEl.appendChild(b);
-    });
-  }
-
   function renderList() {
     listEl.innerHTML = '';
     // Every typed word must appear in the description (case-insensitive)
     const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
     const items = MAGAZINES.filter(m => {
-      // Items without a category (like READMEOW) always show
-      const inCategory = !m.category || activeCategory === 'All' || norm(m.category).includes(activeCategory);
       const desc = (m.description || '').toLowerCase();
-      return inCategory && terms.every(t => desc.includes(t));
+      return terms.every(t => desc.includes(t));
     });
 
     countEl.textContent = items.length + (items.length === 1 ? ' item' : ' items');
@@ -1117,7 +1047,7 @@
       const li = document.createElement('li');
       const btn = document.createElement('button');
       btn.dataset.id = m.id;
-      btn.innerHTML = '<span class="title"></span><span class="meta"></span><span class="cat"></span><span class="kind"></span>' +
+      btn.innerHTML = '<span class="title"></span><span class="meta"></span><span class="kind"></span>' +
         '<span class="issue"></span><span class="desc"></span><span class="cover"></span><span class="open">open full view</span>';
       // Title first, then the tagline and tags in a quieter line
       btn.querySelector('.title').textContent = m.title;
@@ -1127,7 +1057,6 @@
       const cover = btn.querySelector('.cover');
       cover.dataset.id = m.id;
       coverObserver.observe(cover);
-      btn.querySelector('.cat').textContent = norm(m.category).join(', ');
       btn.querySelector('.kind').textContent = m.type === 'pdf' ? 'PDF' : m.type === 'html' ? 'HTML' : 'Internet Archive';
       const meta = btn.querySelector('.meta');
       meta.textContent = m.tagline || '';
@@ -1311,7 +1240,6 @@ function jumpToPdfPageFromNotes(pageNum) {
     collapseBtn.title = label;
   });
 
-  renderFilters();
   renderList();
 
   // Open from a shared link (#IDENTIFIER), featured item, or pick a random magazine
