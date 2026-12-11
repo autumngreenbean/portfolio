@@ -127,6 +127,22 @@
     .search input::placeholder { color: var(--muted); }
     .search input:focus { border-bottom-color: var(--line-2); }
 
+    .filters { display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 16px 0 20px; }
+    .filters button {
+      all: unset;
+      cursor: pointer;
+      color: var(--muted);
+      font-size: 0.9em;
+    }
+    .filters button:hover { color: var(--text); }
+    .filters button[aria-pressed="true"] {
+      color: var(--bright);
+      text-decoration: underline;
+      text-decoration-color: var(--line-2);
+      text-underline-offset: 5px;
+    }
+    .filters button:focus-visible { outline: 1px solid var(--line-2); outline-offset: 3px; }
+
     .sidebar .count { display: none; }
 
     .list { list-style: none; margin: 0; padding: 0 0 var(--pad); overflow-y: auto; flex: 1; min-height: 0; }
@@ -307,6 +323,10 @@
 
     /* 3. mono: the pixel font, one stacked entry per item, > marks the open one */
     [data-design="mono"] .sidebar h1::before { content: "# "; color: var(--muted); }
+    [data-design="mono"] .filters { gap: 4px 12px; }
+    [data-design="mono"] .filters button::before { content: "["; }
+    [data-design="mono"] .filters button::after { content: "]"; }
+    [data-design="mono"] .filters button[aria-pressed="true"] { text-decoration: none; }
     [data-design="mono"] .list button { padding: 4px 0 4px 2ch; position: relative; }
     [data-design="mono"] .list button[aria-current="true"]::before { content: ">"; position: absolute; left: 0; }
 
@@ -323,8 +343,13 @@
     [data-design="gopher"] .search { order: 1; display: flex; gap: 1ch; padding-bottom: 8px; }
     [data-design="gopher"] .search::before { content: "Search:"; color: var(--muted); }
     [data-design="gopher"] .search input { width: 32ch; padding: 0; border-bottom-color: var(--line-2); }
+    [data-design="gopher"] .filters { order: 2; padding: 0 0 10px; gap: 2px 1.5ch; }
+    [data-design="gopher"] .filters::before { content: "Menu:"; color: var(--muted); }
+    [data-design="gopher"] .filters button { color: var(--blue); text-decoration: underline; font-size: 1em; }
+    [data-design="gopher"] .filters button[aria-pressed="true"] { color: var(--bright); font-weight: 700; text-decoration: none; }
+    [data-design="gopher"] .filters button[aria-pressed="true"]::before { content: "*"; }
     [data-design="gopher"] .list { order: 3; padding: 6px 0; border-top: 1px solid var(--line-2); border-bottom: 1px solid var(--line-2); }
-    [data-design="gopher"] .list button { display: grid; grid-template-columns: 20ch minmax(0, 32ch) minmax(0, 1fr); column-gap: 2ch; padding: 0; }
+    [data-design="gopher"] .list button { display: grid; grid-template-columns: 15ch minmax(0, 32ch) minmax(0, 1fr); column-gap: 2ch; padding: 0; }
     [data-design="gopher"] .list .title,
     [data-design="gopher"] .list .meta,
     [data-design="gopher"] .list .kind { display: block; grid-row: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -355,6 +380,11 @@
     [data-design="frames"] .panel { grid-column: 1; grid-row: 2; padding-top: 12px; background: var(--tint); border-right: 1px solid var(--line-2); }
     [data-design="frames"] .search { padding: 0 var(--pad); }
     [data-design="frames"] .search input { padding: 3px 5px; border: 1px solid var(--line-2); background: var(--bg); }
+    [data-design="frames"] .filters { flex-direction: column; flex-wrap: nowrap; gap: 0; padding: 12px var(--pad) 8px; }
+    [data-design="frames"] .filters::before { content: "Consoles"; margin-bottom: 4px; font-weight: 700; color: var(--bright); }
+    [data-design="frames"] .filters button { position: relative; padding: 1px 0 1px 1.4em; color: var(--blue); text-decoration: underline; font-size: 1em; line-height: 1.4; }
+    [data-design="frames"] .filters button[aria-pressed="true"] { color: var(--bright); font-weight: 700; text-decoration: none; }
+    [data-design="frames"] .filters button[aria-pressed="true"]::before { content: "\00bb"; position: absolute; left: 0.3em; }
     [data-design="frames"] .count { display: block; padding: 0 var(--pad) 8px; color: var(--muted); }
     [data-design="frames"] .list { padding: 6px 0 12px; border-top: 1px solid var(--line-2); }
     [data-design="frames"] .list button { padding: 3px var(--pad); color: var(--blue); line-height: 1.35; }
@@ -373,6 +403,7 @@
     [data-design="ledger"] .sidebar { padding: 0; }
     [data-design="ledger"] .panel { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 8px 32px; padding-bottom: 16px; }
     [data-design="ledger"] .search { order: 1; width: 280px; }
+    [data-design="ledger"] .filters { order: 2; flex: 1; padding: 0; }
     [data-design="ledger"] .count { order: 3; display: block; color: var(--muted); }
     [data-design="ledger"] .list { order: 4; flex: 0 0 100%; padding: 0; }
     [data-design="ledger"] .list button { display: grid; color: var(--text); }
@@ -400,6 +431,10 @@
     [data-design="ledger"] .top { margin-bottom: 12px; }
     [data-design="ledger"] .sidebar h1 { margin: 0; font-size: 1.2em; letter-spacing: 0.04em; text-transform: uppercase; }
     [data-design="ledger"] .search input { padding: 3px 6px; border: 1px solid var(--line-2); }
+    [data-design="ledger"] .filters { gap: 4px; }
+    [data-design="ledger"] .filters button { padding: 1px 8px; border: 1px solid var(--line-2); color: var(--text-2); font-size: 1em; }
+    [data-design="ledger"] .filters button:hover { border-color: var(--text-2); color: var(--bright); }
+    [data-design="ledger"] .filters button[aria-pressed="true"] { background: var(--text); border-color: var(--text); color: var(--bg); text-decoration: none; }
     [data-design="ledger"] .list { display: grid; grid-template-columns: repeat(auto-fill, minmax(520px, 1fr)); align-content: start; border-top: 1px solid var(--line-2); border-left: 1px solid var(--line-2); }
     [data-design="ledger"] .list li { border-right: 1px solid var(--line-2); border-bottom: 1px solid var(--line-2); }
     [data-design="ledger"] .list button { grid-template-columns: minmax(120px, 38%) minmax(0, 1fr); grid-template-rows: repeat(6, auto) 1fr; column-gap: 16px; height: 100%; padding: 14px; }
@@ -414,7 +449,7 @@
     [data-design="ledger"] .list .kind { grid-column: 2; display: grid; grid-template-columns: 9ch minmax(0, 1fr); padding: 3px 0; border-top: 1px solid var(--line-2); font-size: 0.9em; }
     [data-design="ledger"] .list .kind { grid-row: 5; margin-top: 12px; border-bottom: 1px solid var(--line-2); }
     [data-design="ledger"] .list .kind::before { color: var(--muted); }
-    [data-design="ledger"] .list .kind::before { content: "Format"; }
+    [data-design="ledger"] .list .kind::before { content: "Console"; }
     [data-design="ledger"] .list .open { grid-column: 2; grid-row: 6; margin-top: 10px; }
 
 
@@ -482,6 +517,8 @@
       }
       [data-design="mono"] .search { padding: 0 8px 8px; }
       [data-design="mono"] .search input { font-size: 100%; }
+      [data-design="mono"] .filters { flex-wrap: nowrap; overflow-x: auto; padding: 0 8px 8px; }
+      [data-design="mono"] .filters button { padding: 8px 14px; font-size: 100%; white-space: nowrap; }
       [data-design="mono"] .list { flex: 1; min-height: 0; padding: 6px 8px 12px; }
       [data-design="mono"] .list button { padding: 14px; font-size: 100%; }
 
@@ -535,6 +572,7 @@
         <input type="search" id="search" placeholder="Search descriptions…"
                aria-label="Search descriptions" autocomplete="off">
       </div>
+      <div class="filters" id="filters" role="group" aria-label="Filter by console"></div>
       <div class="count" id="count"></div>
       
       <ul class="list" id="list"></ul>
@@ -588,6 +626,9 @@
      EDIT THIS LIST to add magazines. Separate entries with commas.
      id          = the identifier from the archive.org URL
                    (archive.org/details/THIS_PART)
+     console     = filter group and first column in the menu, e.g. "SNES"
+                   or "Publications". Items without one only
+                   show under "All" (and READMEOW always shows)
      tagline     = FIRST line in the menu (e.g. "Your CyberSpace Companion")
      title       = SECOND line in the menu (the magazine's name)
      issue       = issue label shown above the description
@@ -609,20 +650,21 @@
     id: "super-puyo-puyo-2-manual",
     type: "pdf",
     pdfUrl: "pdfs/Super Puyo Puyo 2.pdf",
-    category: "Video Games",
-    tagline: "(SNES)",
+    console: "SNES",
+    tagline: "Jelly",
     title: "Super Puyo Puyo 2 (SNES)",
     issue: "SNES",
     description: "Match Puyos against a rival. I've been addicted to this game. The way the jellies combine is heavenly but the CPU AI is scary. Once I figure out this tech I will be a new evolved entity.",
     // analysisNote: "pc-page-guru-1994-04.html",
-    featured: true
+    featured: true,
+    isNew: true
   },
 
 {
     // https://archive.org/details/baroquemanualscanjpsegasaturn/mode/2up
     id: "baroquemanualscanjpsegasaturn",
-    category: "Video Games",
-    tagline: "(Sega Saturn) Roguelite Dungeon Crawler",
+    console: "Sega Saturn",
+    tagline: "Roguelite Dungeon Crawler",
     title: "Baroque",
     issue: "1998",
     description: "",
@@ -633,8 +675,8 @@
 {
     // https://archive.org/details/kuru-kuru-kururin-complete-manual-guide-book/
     id: "kuru-kuru-kururin-complete-manual-guide-book",
-    category: "Video Games",
-    tagline: "(GBA) Rotating stick game",
+    console: "GBA",
+    tagline: "Rotating stick game",
     title: "Kuru Kuru Kururin",
     issue: "2001",
     description: "this rotating stick game is addicting and perfect",
@@ -660,8 +702,8 @@
     id: "Adventures_of_Cookie_and_Cream", 
     type: "pdf",
     pdfUrl: "pdfs/Adventures of Cookie & Cream, The (USA).pdf",
-    category: "Video Games",
-    tagline: "(PS2) Cookie & Cream",
+    console: "PS2",
+    tagline: "Cookie & Cream",
     title: "Adventures of Cookie & Cream",
     issue: "PS2 (2004)",
     description: "A unique cooperative puzzle-platformer for the PS2 and Nintendo DS.",
@@ -674,8 +716,8 @@
     id: "PC-Page-Guru-1994-04",
     type: "pdf",
     pdfUrl: "pdfs/PC_Page_Guru_1994_04_300DPI_Adobe_Acrobat_OCR.pdf",
-    category: "Media Culture",
-    tagline: "PC Page Guru Magazine",
+    console: "Publications",
+    tagline: "",
     title: "PC-Page Guru",
     issue: "April 1994",
     description: "underground internet culture criticism, lewd content, fun stories.",
@@ -686,8 +728,8 @@
     id: "Saru-Getchu-Perfect-Guide-Book",
     // type: "pdf",
     // pdfUrl: "https://archive.org/details/Saru-Getchu-Perfect-Guide-Book/Saru%20Getchu%20Perfect%20Guide%20Book/page/n7/mode/2up",
-    category: "Video Games",
-    tagline: "(PS1)",
+    console: "PS1",
+    tagline: "",
     title: "Ape Escape",
     issue: "",
     description: "The truly perfect guide book.",
@@ -699,8 +741,8 @@
     id: "Famitsu0555Aug061999",
     // type: "pdf",
     // pdfUrl: "https://archive.org/details/Famitsu0555Aug061999/page/n21/mode/2up",
-    category: "Video Games",
-    tagline: "FAMITSU Magazine",
+    console: "Publications",
+    tagline: "Layouts",
     title: "Famitsu",
     issue: "Aug 06 1999",
     description: "Famitsu magazine issue from August 6, 1999.",
@@ -710,8 +752,8 @@
   {
     id: "manimani_booklet",
     // pdfUrl: "https://archive.org/details/manimani_booklet/page/n3/mode/2up",
-    category: "Video Games",
-    tagline: "(PS2) OST Booklet",
+    console: "PS2",
+    tagline: "OST Booklet",
     title: "Once Upon a Katamari",
     issue: "",
     description: "Once Upon A Katamari Original Soundtrack's digital booklet.",
@@ -733,8 +775,8 @@
   id: "Mario_Paint_Japan_USA",
   type: "pdf",
   pdfUrl: "pdfs/Mario%20Paint%20-%20Player's%20Guide%20(1993).pdf",
-  category: "Video Games",
-  tagline: "(SNES)",
+  console: "SNES",
+  tagline: "",
   title: "Mario Paint",
   issue: "SNES",
   description: "Mario Paint on the Super Nintendo Entertainment System.",
@@ -746,8 +788,8 @@
   id: "super-monkey-ball-2-prima-strategy-guide",
   type: "pdf",
   pdfUrl: "pdfs/SuperMonkeyBall2primasOfficialStrategyGuide-2002.pdf",
-  category: "Video Games",
-  tagline: "(Gamecube)",
+  console: "Gamecube",
+  tagline: "",
   title: "Super Monkey Ball 2",
   issue: "GameCube",
   description: "Complete guide and strategies for Super Monkey Ball 2.",
@@ -797,6 +839,7 @@
   const sidebarEl = document.getElementById('sidebar');
   const listEl = document.getElementById('list');
   const viewerWrap = document.getElementById('viewer-wrap');
+  const filtersEl = document.getElementById('filters');
   const countEl = document.getElementById('count');
   const searchEl = document.getElementById('search');
 
@@ -804,6 +847,8 @@
   const mobileQuery = window.matchMedia('(max-width: 768px)');
   let pageMode = '2up';
 
+  const consoles = [...new Set(MAGAZINES.map(m => m.console).filter(Boolean))];
+  let activeConsole = 'All';
   let currentId = null;
   let query = '';
 
@@ -1022,13 +1067,31 @@
     }
   }
 
+  function renderFilters() {
+    filtersEl.innerHTML = '';
+    ['All', ...consoles].forEach(name => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = name;
+      b.setAttribute('aria-pressed', String(name === activeConsole));
+      b.addEventListener('click', () => {
+        activeConsole = name;
+        renderFilters();
+        renderList();
+      });
+      filtersEl.appendChild(b);
+    });
+  }
+
   function renderList() {
     listEl.innerHTML = '';
     // Every typed word must appear in the description (case-insensitive)
     const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
     const items = MAGAZINES.filter(m => {
+      // The READMEOW page (html) always shows
+      const inConsole = m.type === 'html' || activeConsole === 'All' || m.console === activeConsole;
       const desc = (m.description || '').toLowerCase();
-      return terms.every(t => desc.includes(t));
+      return inConsole && terms.every(t => desc.includes(t));
     });
 
     countEl.textContent = items.length + (items.length === 1 ? ' item' : ' items');
@@ -1055,7 +1118,7 @@
       const cover = btn.querySelector('.cover');
       cover.dataset.id = m.id;
       coverObserver.observe(cover);
-      btn.querySelector('.kind').textContent = m.type === 'pdf' ? 'PDF' : m.type === 'html' ? 'HTML' : 'Internet Archive';
+      btn.querySelector('.kind').textContent = m.console || (m.type === 'pdf' ? 'PDF' : m.type === 'html' ? 'HTML' : 'Internet Archive');
       const meta = btn.querySelector('.meta');
       meta.textContent = m.tagline || '';
       if (m.isNew) {
@@ -1238,6 +1301,7 @@ function jumpToPdfPageFromNotes(pageNum) {
     collapseBtn.title = label;
   });
 
+  renderFilters();
   renderList();
 
   // Open from a shared link (#IDENTIFIER), featured item, or pick a random magazine
