@@ -610,8 +610,8 @@
     type: "pdf",
     pdfUrl: "pdfs/Super Puyo Puyo 2.pdf",
     category: "Video Games",
-    tagline: "Match-4 Combo Puzzle Jelly Merger Squish Game",
-    title: "Super Puyo Puyo 2",
+    tagline: "(SNES)",
+    title: "Super Puyo Puyo 2 (SNES)",
     issue: "SNES",
     description: "Match Puyos against a rival. I've been addicted to this game. The way the jellies combine is heavenly but the CPU AI is scary. Once I figure out this tech I will be a new evolved entity.",
     // analysisNote: "pc-page-guru-1994-04.html",
@@ -622,8 +622,8 @@
     // https://archive.org/details/baroquemanualscanjpsegasaturn/mode/2up
     id: "baroquemanualscanjpsegasaturn",
     category: "Video Games",
-    tagline: "currently playing...",
-    title: "Baroque (Sega Saturn)",
+    tagline: "(Sega Saturn) Roguelite Dungeon Crawler",
+    title: "Baroque",
     issue: "1998",
     description: "",
     analysisNote: "baroque.html",
@@ -634,7 +634,7 @@
     // https://archive.org/details/kuru-kuru-kururin-complete-manual-guide-book/
     id: "kuru-kuru-kururin-complete-manual-guide-book",
     category: "Video Games",
-    tagline: "currently playing...",
+    tagline: "(GBA) Rotating stick game",
     title: "Kuru Kuru Kururin",
     issue: "2001",
     description: "this rotating stick game is addicting and perfect",
@@ -661,9 +661,9 @@
     type: "pdf",
     pdfUrl: "pdfs/Adventures of Cookie & Cream, The (USA).pdf",
     category: "Video Games",
-    tagline: "Cookie & Cream",
+    tagline: "(PS2) Cookie & Cream",
     title: "Adventures of Cookie & Cream",
-    issue: "2000",
+    issue: "PS2 (2004)",
     description: "A unique cooperative puzzle-platformer for the PS2 and Nintendo DS.",
     // analysisNote: "castlevania-lament-of-innocence-manual.html",
     // featured: true,
@@ -675,7 +675,7 @@
     type: "pdf",
     pdfUrl: "pdfs/PC_Page_Guru_1994_04_300DPI_Adobe_Acrobat_OCR.pdf",
     category: "Media Culture",
-    tagline: "a lifestyle magazine for the computer generation",
+    tagline: "PC Page Guru Magazine",
     title: "PC-Page Guru",
     issue: "April 1994",
     description: "underground internet culture criticism, lewd content, fun stories.",
@@ -687,8 +687,8 @@
     // type: "pdf",
     // pdfUrl: "https://archive.org/details/Saru-Getchu-Perfect-Guide-Book/Saru%20Getchu%20Perfect%20Guide%20Book/page/n7/mode/2up",
     category: "Video Games",
-    tagline: "APE ESCAPE Strategy Guide",
-    title: "Saru Getchu Perfect Guide Book",
+    tagline: "(PS1)",
+    title: "Ape Escape",
     issue: "",
     description: "The truly perfect guide book.",
     note: "Kitten's note: What more could you possibly want from a strategy guide?"
@@ -711,8 +711,8 @@
     id: "manimani_booklet",
     // pdfUrl: "https://archive.org/details/manimani_booklet/page/n3/mode/2up",
     category: "Video Games",
-    tagline: "Once Upon A Katamari OST Booklet",
-    title: "Manimani",
+    tagline: "(PS2) OST Booklet",
+    title: "Once Upon a Katamari",
     issue: "",
     description: "Once Upon A Katamari Original Soundtrack's digital booklet.",
     note: "Kitten's note: We are moved to tears by the size of this thing."
@@ -734,8 +734,8 @@
   type: "pdf",
   pdfUrl: "pdfs/Mario%20Paint%20-%20Player's%20Guide%20(1993).pdf",
   category: "Video Games",
-  tagline: "MARIO PAINT Guide",
-  title: "Mario Paint - Player's Guide",
+  tagline: "(SNES)",
+  title: "Mario Paint",
   issue: "SNES",
   description: "Mario Paint on the Super Nintendo Entertainment System.",
   note: "Kitten's note: Meow. The perfect game for painting.",
@@ -747,8 +747,8 @@
   type: "pdf",
   pdfUrl: "pdfs/SuperMonkeyBall2primasOfficialStrategyGuide-2002.pdf",
   category: "Video Games",
-  tagline: "SUPER MONKEY BALL 2 Guide",
-  title: "Super Monkey Ball 2 - Prima's Official Strategy Guide",
+  tagline: "(Gamecube)",
+  title: "Super Monkey Ball 2",
   issue: "GameCube",
   description: "Complete guide and strategies for Super Monkey Ball 2.",
   note: "Kitten's note: I like being a monkey in a ball.",
@@ -1058,12 +1058,12 @@
       btn.querySelector('.kind').textContent = m.type === 'pdf' ? 'PDF' : m.type === 'html' ? 'HTML' : 'Internet Archive';
       const meta = btn.querySelector('.meta');
       meta.textContent = m.tagline || '';
-      [m.analysisNote && 'notes', m.isNew && 'new'].filter(Boolean).forEach(label => {
+      if (m.isNew) {
         const tag = document.createElement('span');
-        tag.className = 'tag tag-' + label;
-        tag.textContent = label;
+        tag.className = 'tag tag-new';
+        tag.textContent = 'new';
         meta.appendChild(tag);
-      });
+      }
       btn.setAttribute('aria-current', String(m.id === currentId));
       btn.addEventListener('click', () => {
         if (CATALOG_DESIGNS.includes(document.documentElement.dataset.design)) { popOutViewer(m.id); return; }
