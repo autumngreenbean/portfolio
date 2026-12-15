@@ -122,6 +122,12 @@ ${cmd('echo $NOW_PLAYING')}
 ${cmd('ls favorites/')}
 <div class="out favs">${each(d.favorites, fav)}</div>
 
+${cmd('cat credits.txt')}
+<div class="out">
+  <div>${esc('page layout intensely studied from the August 1996 issue of 月刊ファミ通ブロス [Monthly Famitsu Bros.]')}</div>
+  <div>${md('[view page on archive.org](https://archive.org/details/famitsu-bros-august-1996/Famitsu%20Bros%201996%2008/page/n13/mode/2up)')}</div>
+</div>
+
 <div id="session"></div>
 <form class="cmd live" id="live" autocomplete="off">
   <span class="ps">${PS1}</span><input id="in" type="text" aria-label="terminal input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
