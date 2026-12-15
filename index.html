@@ -18,7 +18,7 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@900&family=DM+Sans:wght@400&family=Figtree:wght@900&family=M+PLUS+1p:wght@400;900&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kosugi+Maru&family=M+PLUS+1p:wght@400;900&family=Sawarabi+Gothic&family=Zen+Kaku+Gothic+New:wght@500&display=swap">
   <style>
     /* ---------- Tokens ---------- */
     :root {
@@ -44,9 +44,9 @@
 
       --font: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
       --font-jp: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", "Yu Gothic", "Meiryo", "Helvetica Neue", Arial, sans-serif;
-      --font-title: "Figtree", "M PLUS 1p", sans-serif;
-      --font-bul: "Albert Sans", "M PLUS 1p", sans-serif;
-      --font-desc: "DM Sans", "M PLUS 1p", sans-serif;
+      --font-title: "Sawarabi Gothic", "M PLUS 1p", sans-serif;
+      --font-bul: "Zen Kaku Gothic New", "M PLUS 1p", sans-serif;
+      --font-desc: "Kosugi Maru", "M PLUS 1p", sans-serif;
       --size: 14px;
       --pad: 28px;
       color-scheme: light;
@@ -114,14 +114,14 @@
     .shot.missing::after { content: "no preview"; position: absolute; inset: 0; display: grid; place-items: center; color: #8a8a8a; font: 11px var(--font); }
 
     .r-head { display: block; grid-column: 2; grid-row: 1; min-width: 0; }
-    .r-title { display: block; font-family: var(--font-title); font-size: 22px; font-weight: 900; line-height: 1.25; color: var(--blue); }
-    .r-meta { display: block; margin-top: 2px; font-family: var(--font-bul); font-size: 12px; font-weight: 900; color: #000; }
+    .r-title { display: block; font-family: var(--font-title); font-size: 22px; font-weight: 900; line-height: 1.25; zoom: 0.95; color: var(--blue); }
+    .r-meta { display: block; margin-top: 2px; font-family: var(--font-bul); font-size: 12px; font-weight: 500; color: #000; }
     .r-meta:empty { display: none; }
     .r-meta::before, .r-info .bul::before { content: ""; display: inline-block; width: 0.8em; height: 0.8em; margin-right: 0.3em; border-radius: 50%; background: currentColor; vertical-align: -0.05em; }
     .r-info { display: grid; grid-template-rows: repeat(3, auto); grid-auto-flow: column; grid-auto-columns: max-content; justify-content: start; gap: 0 26px; margin-top: 4px; }
     .r-info:empty { display: none; }
-    .r-info .bul { font-family: var(--font-bul); font-size: 13px; font-weight: 900; line-height: 1.45; color: #000; white-space: nowrap; }
-    .r-desc { font-family: var(--font-desc); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; grid-column: 2; grid-row: 2; align-self: start; font-size: 12px; font-weight: 400; line-height: 1.6; color: #000; }
+    .r-info .bul { font-family: var(--font-bul); font-size: 13px; font-weight: 500; line-height: 1.45; color: #000; white-space: nowrap; }
+    .r-desc { font-family: var(--font-desc); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; grid-column: 2; grid-row: 2; align-self: start; font-size: 12px; font-weight: 100; line-height: 1.6; letter-spacing: -0.02em; zoom: 1.05; color: #000; }
     .r-desc:empty { display: none; }
 
     .rank-row { grid-template-columns: 78px minmax(0, 1fr) auto; }
@@ -182,6 +182,8 @@
     .viewer { position: relative; flex: none; height: 100vh; min-height: 0; overflow-x: auto; overflow-y: hidden; }
     .viewer iframe { position: relative; width: 100%; height: 100%; border: 0; display: block; background: transparent; }
     .main.full-viewer { gap: 0; }
+    /* PDF viewer sits on black; the inline pdf-viewer.js styles read these tokens, so re-theming them here recolors its chrome and page placeholders */
+    .viewer.is-pdf { padding: 14px 16px; background: #000; --bg: #000; --text-2: #e6e6e6; --muted: #9a9a9a; --bright: #fff; --line: #262626; --blue: #8b96ff; }
 
     .note h2 { margin: 0 0 4px; font-size: 1em; font-weight: 500; color: var(--bright); }
     .note p { margin: 0 0 8px; max-width: 72ch; color: var(--text-2); }
@@ -192,7 +194,7 @@
 
     /* ---------- PDF viewer ---------- */
     .pdf { flex-direction: column; height: 100%; width: 100%; }
-    .pdf-title { padding: 0 0 12px; color: var(--muted); font-size: 0.9em; }
+    .pdf-title { padding: 0 0 12px; color: var(--muted); font-size: 0.9em; text-align: center; }
     .pdf-stage { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
     #pdf-container { flex: 1; min-height: 0; overflow-x: auto; overflow-y: hidden; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; }
     .pdf-controls { align-items: center; gap: 12px; padding: 12px 0 0; font-size: 0.85em; color: var(--muted); }
@@ -214,41 +216,13 @@
     .viewer-loading { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: var(--muted); font-size: 14px; pointer-events: none; }
     .viewer-loading::after { content: 'Loading.'; animation: dots 1s steps(3, end) infinite; }
 
-    /* ---------- Page transition: four colored sheets sweep up over the page, the viewer opens underneath, the sheets sweep away ---------- */
-    .curtain { position: fixed; inset: 0; z-index: 1000; overflow: hidden; touch-action: none; }
-    .curtain[hidden] { display: none; }
-    .cl { position: absolute; inset: 0; transform: translateY(100%); will-change: transform; display: grid; place-items: center; }
-    .cl:nth-child(1) { background: var(--pink); }
-    .cl:nth-child(2) { background: var(--peach); }
-    .cl:nth-child(3) { background: var(--yellow); }
-    .cl:nth-child(4) { background: #1b3f9f; border-top: 6px solid #000; }
-    .cl-label { max-width: calc(100% - 2 * var(--pad)); padding: 0 var(--pad); font-family: var(--font-jp); font-size: clamp(28px, 8vw, 72px); font-weight: 900; line-height: 1.15; text-align: center; color: #2f9e55; transform: scale(0.95, 1.3); }
-
-    /* View-transition styles (html[data-fx] is set only while a transition runs) */
-    ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
-    html[data-fx] { --fx-ease: cubic-bezier(0.7, 0, 0.2, 1); --fx-dur: 700ms; }
-    html[data-fx="depth"]::view-transition { background: #0b0b0b; }
-    html[data-fx="depth"]::view-transition-old(root) { animation: fx-depth-out var(--fx-dur) var(--fx-ease) both; }
-    html[data-fx="depth"]::view-transition-new(root) { animation: fx-up-in var(--fx-dur) var(--fx-ease) both; }
-    html[data-fx="push"]::view-transition { background: #0b0b0b; }
-    html[data-fx="push"]::view-transition-old(root) { animation: fx-push-out var(--fx-dur) var(--fx-ease) both; }
-    html[data-fx="push"]::view-transition-new(root) { animation: fx-push-in var(--fx-dur) var(--fx-ease) both; }
-    html[data-fx="wipe"]::view-transition-old(root) { animation: fx-wipe-out var(--fx-dur) var(--fx-ease) both; }
-    html[data-fx="wipe"]::view-transition-new(root) { animation: fx-wipe-in var(--fx-dur) var(--fx-ease) both; }
-    html[data-fx="iris"]::view-transition-new(root) { animation: fx-iris-in 800ms var(--fx-ease) both; }
-    html[data-fx="zoom"]::view-transition-old(root) { animation: fx-zoom-out var(--fx-dur) var(--fx-ease) both; }
-    html[data-fx="zoom"]::view-transition-new(root) { animation: fx-zoom-in var(--fx-dur) var(--fx-ease) both; }
-    html[data-fx="fade"]::view-transition-new(root) { animation: fx-fade-in 500ms ease both; }
-    @keyframes fx-up-in { from { transform: translateY(100%); } }
-    @keyframes fx-depth-out { to { transform: scale(0.9) translateY(-4%); opacity: 0.5; } }
-    @keyframes fx-push-in { from { transform: translateX(100%); } }
-    @keyframes fx-push-out { to { transform: translateX(-28%); opacity: 0.6; } }
-    @keyframes fx-wipe-in { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0); } }
-    @keyframes fx-wipe-out { to { transform: translateY(-14%); } }
-    @keyframes fx-iris-in { from { clip-path: circle(0 at var(--fx-x, 50%) var(--fx-y, 50%)); } to { clip-path: circle(150vmax at var(--fx-x, 50%) var(--fx-y, 50%)); } }
-    @keyframes fx-zoom-out { to { transform: scale(1.35); opacity: 0; } }
-    @keyframes fx-zoom-in { from { transform: scale(0.8); opacity: 0; } }
-    @keyframes fx-fade-in { from { opacity: 0; } }
+    /* ---------- Page transition: the catalog collapses into a circle at the tapped spot, uncovering the viewer ----------
+       View Transitions API; browsers without it just jump. html.vt is set only while it runs; --fx-x/--fx-y = where you tapped. */
+    html.vt { --fx-pt: var(--fx-x, 50%) var(--fx-y, 50%); }
+    html.vt::view-transition-old(root), html.vt::view-transition-new(root) { mix-blend-mode: normal; }
+    html.vt::view-transition-new(root) { animation: none; }
+    html.vt::view-transition-old(root) { z-index: 2; animation: vt-close 800ms cubic-bezier(0.65, 0, 0.2, 1) both; }
+    @keyframes vt-close { from { clip-path: circle(150vmax at var(--fx-pt)); } to { clip-path: circle(0 at var(--fx-pt)); } }
 
     /* ---------- Pop-out ---------- */
     .close-hint { display: none; }
@@ -266,6 +240,33 @@
     html.popout .main { flex-direction: row; position: static; height: 100%; padding: 12px; border: 0; gap: 20px; }
     html.popout .viewer { flex: 1; min-width: 0; height: auto; min-height: 0; align-self: stretch; }
     html.popout .note { flex: 0 0 min(380px, 32vw); padding: 0 0 0 20px; border-left: 1px solid var(--line-2); overflow-y: auto; }
+
+    /* ---------- Music player: a small black panel in the corner. Icons are inline SVG so no browser can swap them for emoji ---------- */
+    #yp { position: fixed; left: 12px; bottom: max(12px, env(safe-area-inset-bottom)); z-index: 50; view-transition-name: yp; display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 4px 10px; align-items: center; width: min(340px, calc(100vw - 24px)); padding: 8px 10px; background: #000; color: #fff; border: 1px solid #fff; box-shadow: 4px 4px 0 rgba(0,0,0,.35); font: 11px/1.4 ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-variant-emoji: text; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+    html.popout #yp { display: none; }
+    #yp .yp-btn { all: unset; box-sizing: border-box; grid-row: 1 / span 2; align-self: stretch; display: grid; place-items: center; cursor: pointer; background: #222; border: 1px solid #666; touch-action: manipulation; }
+    #yp .yp-btn:hover { background: #444; }
+    #yp .yp-btn:focus-visible { outline: 2px solid #ffe14d; outline-offset: 2px; }
+    #yp .yp-btn:disabled { opacity: .4; cursor: default; }
+    #yp svg { display: block; width: 12px; height: 12px; fill: currentColor; pointer-events: none; }
+    #yp .yp-pause, #yp[data-playing] .yp-play { display: none; }
+    #yp[data-playing] .yp-pause { display: block; }
+    #yp .yp-name { overflow: hidden; white-space: nowrap; color: #ffe14d; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 16px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 16px), transparent); }
+    #yp .yp-track { display: inline-flex; }
+    #yp .yp-track > span { padding-right: 3em; }
+    #yp[data-playing] .yp-track { animation: yp-scroll 18s linear infinite; }
+    @keyframes yp-scroll { to { transform: translateX(-50%); } }
+    @media (prefers-reduced-motion: reduce) { #yp[data-playing] .yp-track { animation: none; } }
+    #yp .yp-ctl { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    #yp .yp-seek { -webkit-appearance: none; appearance: none; flex: 1; min-width: 0; height: 18px; margin: 0; background: transparent; cursor: pointer; touch-action: pan-y; --p: 0%; }
+    #yp .yp-seek:disabled { cursor: default; }
+    #yp .yp-seek:focus-visible { outline: 2px solid #ffe14d; outline-offset: 2px; }
+    #yp .yp-seek::-webkit-slider-runnable-track { height: 2px; background: linear-gradient(90deg, #ffe14d var(--p), #666 var(--p)); }
+    #yp .yp-seek::-moz-range-track { height: 2px; background: #666; }
+    #yp .yp-seek::-moz-range-progress { height: 2px; background: #ffe14d; }
+    #yp .yp-seek::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 10px; height: 10px; margin-top: -4px; background: #fff; border: 0; border-radius: 0; }
+    #yp .yp-seek::-moz-range-thumb { width: 10px; height: 10px; background: #fff; border: 0; border-radius: 0; }
+    #yp .yp-time { flex: none; font-variant-numeric: tabular-nums; }
 
     /* ---------- Mobile ---------- */
     @media (max-width: 900px) {
@@ -361,9 +362,16 @@
 
 <div class="close-hint" id="close-hint" aria-hidden="true">Ctrl-W to close</div>
 
-<div class="curtain" id="curtain" aria-hidden="true" hidden>
-  <div class="cl"></div><div class="cl"></div><div class="cl"></div>
-  <div class="cl"><span class="cl-label" id="curtain-label"></span></div>
+<div id="yp" role="group" aria-label="Music player">
+  <button type="button" class="yp-btn" id="yp-btn" aria-label="Play">
+    <svg class="yp-play" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M1.5 0.5 L9.5 5 L1.5 9.5 Z"/></svg>
+    <svg class="yp-pause" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M1.5 0.5 H4 V9.5 H1.5 Z M6 0.5 H8.5 V9.5 H6 Z"/></svg>
+  </button>
+  <div class="yp-name"><span class="yp-track"><span>Yahoo オークション - SARUBON さる坊 ヌイ 499 JPY Out of stock</span><span aria-hidden="true">Yahoo オークション - SARUBON さる坊 ヌイ 499 JPY Out of stock</span></span></div>
+  <div class="yp-ctl">
+    <input type="range" class="yp-seek" id="yp-seek" min="0" max="1000" value="0" step="1" aria-label="Seek" disabled>
+    <span class="yp-time" id="yp-time">0:00</span>
+  </div>
 </div>
 
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
@@ -844,33 +852,8 @@
     }
   }
 
-  // Sheets sweep up to cover the page, the viewer swaps in while covered (the compositor keeps the
-  // sweep smooth even when the PDF loader hogs the main thread), then the sheets sweep off the top.
-  const curtain = document.getElementById('curtain');
-  const sheets = [...curtain.querySelectorAll('.cl')];
-  const curtainLabel = document.getElementById('curtain-label');
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  const SWEEP_MS = 420, STAGGER_MS = 70, EASE = 'cubic-bezier(0.7, 0, 0.25, 1)';
-  let sweeping = false;
-
-  const sweep = (from, to) => Promise.all(sheets.map((s, i) => s.animate(
-    [{ transform: `translateY(${from}%)` }, { transform: `translateY(${to}%)` }],
-    { duration: SWEEP_MS, delay: i * STAGGER_MS, easing: EASE, fill: 'both' }
-  ).finished));
-  const afterPaint = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-
-  // Transition styles. No k = the colored sheets above; otherwise a View Transition styled in CSS by html[data-fx=k]
-  const FX = [
-    { n: 'Sheets' },
-    { n: 'Depth sheet', k: 'depth' },
-    { n: 'Push', k: 'push' },
-    { n: 'Wipe up', k: 'wipe' },
-    { n: 'Iris', k: 'iris' },
-    { n: 'Zoom through', k: 'zoom' },
-    { n: 'Fade', k: 'fade' }
-  ];
-  let fxIdx = 1;
-  try { const saved = localStorage.getItem('fx2'); if (saved !== null) fxIdx = Math.min(Math.max(+saved || 0, 0), FX.length - 1); } catch (e) {}
+  let transitioning = false;
 
   document.addEventListener('pointerdown', e => {
     document.documentElement.style.setProperty('--fx-x', e.clientX + 'px');
@@ -878,32 +861,18 @@
   }, true);
 
   async function open(id) {
-    const m = MAGAZINES.find(x => x.id === id);
-    if (!m || sweeping) return;
+    if (!MAGAZINES.some(x => x.id === id) || transitioning) return;
     const show = () => { select(id); mainEl.scrollIntoView({ block: 'start' }); };
-    const fx = FX[fxIdx];
-    const canVT = !!document.startViewTransition;
-    if (isPopout || reduceMotion.matches || (fx.k && !canVT)) { show(); return; }
+    if (isPopout || reduceMotion.matches || !document.startViewTransition) { show(); return; }
 
-    sweeping = true;
+    transitioning = true;
     const root = document.documentElement;
+    root.classList.add('vt');
     try {
-      if (fx.k) {
-        root.dataset.fx = fx.k;
-        await document.startViewTransition(show).finished;
-      } else {
-        curtainLabel.textContent = m.title;
-        curtain.hidden = false;
-        await sweep(100, 0);
-        show();
-        await afterPaint();
-        await sweep(0, -100);
-      }
+      await document.startViewTransition(show).finished;
     } finally {
-      delete root.dataset.fx;
-      sheets.forEach(s => s.getAnimations().forEach(a => a.cancel()));
-      curtain.hidden = true;
-      sweeping = false;
+      root.classList.remove('vt');
+      transitioning = false;
     }
   }
 
@@ -1031,60 +1000,60 @@ function jumpToPdfPageFromNotes(pageNum) {
   if (hash) select(hash, false);
 </script>
 
-<!-- ============ TEMP TRANSITION LAB: delete this whole block once a style is chosen. Enable with index.html?fx ============ -->
 <script>
+/* Music player. The mp3 is large, so nothing downloads until play is pressed (preload none). */
 (function () {
-  if (!/[?&]fx\b/.test(location.search)) return;
+  const root = document.getElementById('yp');
+  if (!root) return;
+  const btn = document.getElementById('yp-btn');
+  const seek = document.getElementById('yp-seek');
+  const timeEl = document.getElementById('yp-time');
+  const audio = new Audio();
+  audio.preload = 'none';
+  audio.src = encodeURI('assets/music/Yahoo_オークション_-_SARUBON_さる坊_ヌイ_499_JPY_Out_of_stock.mp3');
 
-  const panel = document.createElement('div');
-  panel.id = 'fxlab';
-  const st = document.createElement('style');
-  st.textContent = `
-    #fxlab { position: fixed; left: 12px; bottom: 12px; z-index: 2000; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; max-width: calc(100vw - 24px); padding: 8px 10px; background: #000; color: #fff; border: 1px solid #fff; font: 12px/1.4 ui-monospace, Menlo, Consolas, monospace; }
-    #fxlab[hidden] { display: none; }
-    #fxlab .n { min-width: 120px; text-align: center; color: #ffe14d; }
-    #fxlab button { all: unset; cursor: pointer; padding: 3px 8px; background: #222; border: 1px solid #666; }
-    #fxlab button:hover { background: #444; }
-    #fxlab .keys { flex-basis: 100%; color: #999; }`;
-  document.head.appendChild(st);
-  document.body.appendChild(panel);
+  const fmt = t => {
+    if (!isFinite(t)) return '-:--';
+    t = Math.floor(t);
+    return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
+  };
+  let dragging = false;
+  const known = () => isFinite(audio.duration) && audio.duration > 0;
+  function paint() {
+    const frac = known() ? audio.currentTime / audio.duration : 0;
+    if (!dragging) seek.value = Math.round(frac * 1000);
+    seek.style.setProperty('--p', (seek.value / 10) + '%');
+    timeEl.textContent = fmt(audio.currentTime) + '/' + fmt(known() ? audio.duration : NaN);
+  }
+  function setPlaying(on) {
+    if (on) root.setAttribute('data-playing', ''); else root.removeAttribute('data-playing');
+    btn.setAttribute('aria-label', on ? 'Pause' : 'Play');
+  }
 
-  const first = () => buildRanking()[0].m.id;
-  function back() { window.scrollTo(0, 0); }
-  function play() { back(); setTimeout(() => open(currentId || first()), 150); }
-  function setFx(d) {
-    fxIdx = (fxIdx + d + FX.length) % FX.length;
-    try { localStorage.setItem('fx2', fxIdx); } catch (e) {}
-    draw();
-    if (!sweeping) play();
-  }
-  function draw() {
-    const k = FX[fxIdx];
-    const warn = k.k && !document.startViewTransition ? ' (unsupported in this browser)' : '';
-    panel.innerHTML = `<button data-d="-1">&#9664;</button><span class="n">${fxIdx + 1}/${FX.length} ${k.n}${warn}</span><button data-d="1">&#9654;</button>` +
-      `<button data-a="play">play</button><button data-a="back">back to top</button><button data-a="hide">hide</button>` +
-      `<span class="keys">&larr;&rarr; style (auto-plays) &middot; P play &middot; B back to top &middot; H hide</span>`;
-  }
-  panel.addEventListener('click', e => {
-    const b = e.target.closest('button');
-    if (!b) return;
-    if (b.dataset.d) setFx(+b.dataset.d);
-    else if (b.dataset.a === 'play') play();
-    else if (b.dataset.a === 'back') back();
-    else panel.hidden = true;
+  btn.addEventListener('click', () => {
+    if (audio.paused) {
+      const p = audio.play();
+      if (p && p.catch) p.catch(() => setPlaying(false));
+    } else audio.pause();
   });
-  document.addEventListener('keydown', e => {
-    if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
-    if (e.key === 'ArrowLeft') setFx(-1);
-    else if (e.key === 'ArrowRight') setFx(1);
-    else if (e.key === 'p' || e.key === 'P') play();
-    else if (e.key === 'b' || e.key === 'B') back();
-    else if (e.key === 'h' || e.key === 'H') panel.hidden = !panel.hidden;
+  audio.addEventListener('play', () => setPlaying(true));
+  audio.addEventListener('pause', () => setPlaying(false));
+  audio.addEventListener('ended', () => { audio.currentTime = 0; setPlaying(false); paint(); });
+  audio.addEventListener('loadedmetadata', () => { seek.disabled = false; paint(); });
+  audio.addEventListener('timeupdate', paint);
+  audio.addEventListener('error', () => { setPlaying(false); btn.disabled = true; seek.disabled = true; timeEl.textContent = 'error'; });
+
+  seek.addEventListener('pointerdown', () => { dragging = true; });
+  ['pointerup', 'pointercancel'].forEach(t => window.addEventListener(t, () => { dragging = false; }));
+  seek.addEventListener('input', () => {
+    if (known()) audio.currentTime = (seek.value / 1000) * audio.duration;
+    paint();
   });
-  draw();
+
+  paint();
 })();
 </script>
-<!-- ============ /TEMP TRANSITION LAB ============ -->
 
 </body>
+
 </html>
