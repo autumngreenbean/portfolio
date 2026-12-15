@@ -4,62 +4,45 @@
      /\_/\
     ( o.o )   meow! you must luvvv me
 
-    (dev: Shift+←/→ or swipe left/right cycles designs, Shift+↑/↓ toggles dark/light)
+    (the previous multi-design version lives in archive/v1-designs/)
 
 -->
+<!-- data-design="gopher" is required: pdf-viewer.js sizes the page-flow viewer off it -->
 <html lang="en" data-design="gopher" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>READMEOW.md</title>
-  <link rel="stylesheet" href="https://fonts.cdnfonts.com/css/w95fa">
   <script>
-    /* restore the last look before first paint so there is no flash; gopher + light is the default everywhere */
-    try {
-      const s = JSON.parse(localStorage.getItem('portfolio-look') || '{}');
-      document.documentElement.dataset.design = s.design || 'gopher';
-      if (s.theme) document.documentElement.dataset.theme = s.theme;
-    } catch (e) {}
     if (/[?&]popout\b/.test(location.search)) document.documentElement.classList.add('popout');
   </script>
   <style>
     /* ---------- Tokens ---------- */
     :root {
-      --bg: #0c0c0c;
-      --text: #e6e6e6;
-      --text-2: #b4b4b4;
-      --muted: #858585;
-      --line: #242424;
-      --line-2: #3a3a3a;
-      --bright: #fff;
-      --blue: rgb(99, 200, 255);
-      --warn: #ff8a8a;
-      --warn-line: #6a3030;
-      --visited: #b79cff;
-      --url: #7fd08a;
-      --tint: #151515;
-
-      --font: 'W95FA', monospace;
-      --size: 16px;
-      --sidebar-w: 360px;
-      --pad: 32px;
-      color-scheme: dark;
-    }
-
-    :root[data-theme="light"] {
-      --bg: #fafaf8;
-      --text: #1c1c1c;
-      --text-2: #4a4a4a;
-      --muted: #6b6b6b;
-      --line: #e6e6e2;
-      --line-2: #cfcfc9;
+      --bg: #fff;
+      --text: #1a1a1a;
+      --text-2: #2b2b2b;
+      --muted: #6f6f6f;
+      --line: #dde3f7;
+      --line-2: #6b78c8;
       --bright: #000;
-      --blue: #0a6fa8;
-      --warn: #b33a3a;
-      --warn-line: #e0b0b0;
-      --visited: #551a8b;
-      --url: #0a6a2a;
-      --tint: #efefea;
+      --blue: #2b38c4;
+      --red: #d81b60;
+      --red-dark: #a8104a;
+      --pink: #f7d9ee;
+      --pink-2: #fbeaf6;
+      --peach: #f6dcc0;
+      --peach-2: #fbeadb;
+      --green: #2e9e3a;
+      --green-dark: #1d7a29;
+      --yellow: #fff08a;
+      --navy: #1f3a93;
+      --navy-2: #2f6fd6;
+
+      --font: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+      --font-jp: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", "Yu Gothic", "Meiryo", "Helvetica Neue", Arial, sans-serif;
+      --size: 14px;
+      --pad: 28px;
       color-scheme: light;
     }
 
@@ -69,491 +52,201 @@
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: var(--line-2); border: 3px solid var(--bg); }
     ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
-    ::-webkit-scrollbar-corner { background: transparent; }
     @supports not selector(::-webkit-scrollbar) {
       * { scrollbar-width: thin; scrollbar-color: var(--line-2) transparent; }
     }
 
-    html, body {
-      height: 100%;
-      margin: 0;
-      background: var(--bg);
-      color: var(--text);
-      font-family: var(--font);
-      font-size: var(--size);
-      line-height: 1.55;
-      -webkit-text-size-adjust: 100%;
-    }
+    html, body { margin: 0; color: var(--text); font-family: var(--font); font-size: var(--size); line-height: 1.55; -webkit-text-size-adjust: 100%; }
+    body { background: linear-gradient(90deg, #f1ebd3 0%, #b9d0ae 50%, #55a77d 100%); background-attachment: fixed; }
+    html.popout, html.popout body { height: 100%; background: var(--bg); }
 
     a { text-underline-offset: 3px; }
-    :focus-visible { outline: 1px solid var(--line-2); outline-offset: 3px; }
+    :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
 
-    .app {
-      display: grid;
-      grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
-      height: 100%;
-    }
+    /* ---------- The page: a cream-to-teal horizontal gradient, everything sits on it as separate blocks ---------- */
+    .app { max-width: 1800px; margin: 0 auto; padding-bottom: var(--pad); }
 
-    /* ---------- Menu ---------- */
-    .sidebar {
-      display: flex;
-      flex-direction: column;
-      min-height: 0;
-      padding: var(--pad) 24px 0 var(--pad);
-    }
+    .top { position: relative; display: flex; align-items: center; gap: 18px; width: min(calc(100% - 2 * var(--pad)), 1064px); margin: 62px auto 0; padding: 14px 22px; min-height: 88px; background: #1b3f9f; }
 
-    .top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+    .page-tag, .top-no { font-family: var(--font-jp); font-weight: 900; letter-spacing: 0.02em; /* text-transform: uppercase; */ }
+    .page-tag { display: flex; flex: none; align-items: center; align-self: center; white-space: nowrap; margin: 0; font-size: 46px; font-style: normal; line-height: 1.1; letter-spacing: -0.01em; color: #2f9e55; transform: scale(0.95, 1.3); transform-origin: 0 50%; }
+    .page-tag span { line-height: 1; }
+    .page-tag span + span { margin-left: 0.3em; font-family: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Noto Sans CJK SC", "Microsoft YaHei", var(--font-jp); font-size: 0.82em; line-height: 1; letter-spacing: 0.02em; transform: scale(1.05, 1.25); transform-origin: 0 50%; }
+    .top-no { position: relative; flex: none; display: flex; align-items: flex-end; margin-top: -4px; }
+    .top-no b { position: relative; z-index: 1; margin: 0 -64px 26px 0; font-size: 40px; line-height: 1; color: #ffc61a; -webkit-text-stroke: 6px #000; paint-order: stroke fill; transform: rotate(-12deg); }
+    .top-no i { margin-top: -56px; font: 700 120px/0.8 "Bodoni MT", Didot, "Bodoni 72", "Playfair Display", Georgia, "Times New Roman", serif; letter-spacing: -0.04em; color: #e0314b; transform: scaleY(1.25); transform-origin: 50% 100%; }
+    .top-blurb { margin: 0 0 0 auto; max-width: 34ch; font-family: var(--font-jp); font-size: 12px; font-weight: 400; line-height: 1.6; letter-spacing: 0.02em; color: #fff; }
+    .top-blurb a { color: #ffe14d; text-decoration: underline; text-underline-offset: 2px; font-weight: 700; }
+    .top-blurb a:hover { color: #fff; }
+    .top-blurb a:focus-visible { outline-color: #fff; }
 
-    .sidebar h1 {
-      margin: 0 0 32px;
-      font-size: 1em;
-      font-weight: 500;
-      color: var(--bright);
-    }
+    .rank-no { font-family: var(--font-jp); font-weight: 900; line-height: 1; color: #fff; background: #000; text-align: center; overflow: hidden; }
+    .rank-no > span { display: inline-block; transform: scale(var(--nx, 0.78), var(--ny, 1.4)); }
 
-    .panel { display: flex; flex-direction: column; flex: 1; min-height: 0; }
-    .panel-toggle { display: none; }
+    /* ---------- Ranking: big cards for 1-5, compact rows for 6-10, "all" box on the side ---------- */
+    .rank-page { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 22px; align-items: start; max-width: 1120px; margin: 0 auto; padding: 22px var(--pad) 0; }
+    .ranks { display: flex; flex-direction: column; min-width: 0; background: #000; border: 2px solid #000; }
+    .rank-rows { display: flex; flex-direction: column; }
 
-    .search input {
-      all: unset;
-      box-sizing: border-box;
-      width: 100%;
-      padding: 6px 0;
-      border-bottom: 1px solid var(--line);
-      color: var(--text);
-      font: inherit;
-      font-size: 1em;
-    }
+    .rank-card, .rank-row { all: unset; box-sizing: border-box; display: grid; align-items: stretch; cursor: pointer; font-family: var(--font-jp); }
+    .rank-body, .rank-row .r-head, .rank-row .r-meta { border-top: 1px solid #000; border-bottom: 1px solid #000; }
+    .rank-card .rank-no, .rank-row .rank-no { display: grid; place-items: center; border-top: 1px solid #fff; border-bottom: 1px solid #fff; }
+    .ranks > .rank-card:first-child .rank-no, .ranks > .rank-card:first-child .rank-body { border-top: 0; }
+    .ranks > .rank-card:last-child .rank-no, .ranks > .rank-card:last-child .rank-body,
+    .rank-rows .rank-row:last-child .rank-no, .rank-rows .rank-row:last-child .r-head, .rank-rows .rank-row:last-child .r-meta { border-bottom: 0; }
+    .rank-card:focus-visible, .rank-row:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+
+    .rank-card { grid-template-columns: 78px minmax(0, 1fr); }
+    .rank-card .rank-no { font-size: 84px; --ny: 1.5; }
+    .rank-body { display: grid; grid-template-columns: 168px minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 6px 14px; padding: 10px 14px 10px 12px; background: var(--pink); }
+    .rank-card:nth-child(even) .rank-body { background: var(--peach); }
+    .rank-card:hover .rank-body { background: var(--pink-2); }
+    .rank-card[aria-current="true"] .rank-body { background: var(--yellow) !important; }
+
+    .shot { position: relative; display: block; grid-column: 1; grid-row: 1 / span 2; align-self: start; aspect-ratio: 4 / 3; overflow: hidden; background: #111; border: 2px solid #000; }
+    .shot img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; }
+    .shot.missing::after { content: "no preview"; position: absolute; inset: 0; display: grid; place-items: center; color: #8a8a8a; font: 11px var(--font); }
+
+    .r-head { display: block; grid-column: 2; grid-row: 1; min-width: 0; }
+    .r-title { display: block; font-size: 22px; font-weight: 900; line-height: 1.25; color: var(--blue); }
+    .r-meta { display: block; margin-top: 2px; font-size: 12px; font-weight: 700; color: #000; }
+    .r-meta:empty { display: none; }
+    .r-meta::before, .r-info .bul::before { content: ""; display: inline-block; width: 0.8em; height: 0.8em; margin-right: 0.3em; border-radius: 50%; background: currentColor; vertical-align: -0.05em; }
+    .r-info { display: grid; grid-template-rows: repeat(3, auto); grid-auto-flow: column; grid-auto-columns: max-content; justify-content: start; gap: 0 26px; margin-top: 4px; }
+    .r-info:empty { display: none; }
+    .r-info .bul { font-size: 13px; font-weight: 700; line-height: 1.45; color: #000; white-space: nowrap; }
+    .r-desc { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; grid-column: 2; grid-row: 2; align-self: start; font-size: 12px; font-weight: 400; line-height: 1.6; color: #000; }
+    .r-desc:empty { display: none; }
+
+    .rank-row { grid-template-columns: 78px minmax(0, 1fr) auto; }
+    .rank-row .rank-no { font-size: 40px; --nx: 1; --ny: 1; }
+    .rank-row .r-head, .rank-row .r-meta { background: var(--peach); }
+    .rank-row:nth-child(even) .r-head, .rank-row:nth-child(even) .r-meta { background: var(--pink); }
+    .rank-row:hover .r-head, .rank-row:hover .r-meta { background: var(--peach-2); }
+    .rank-row[aria-current="true"] .r-head, .rank-row[aria-current="true"] .r-meta { background: var(--yellow); }
+    .rank-row .r-head { grid-column: 2; grid-row: auto; display: flex; align-items: center; gap: 10px; padding: 8px 12px; }
+    .rank-row .r-title { font-size: 19px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .rank-row .r-meta { display: flex; align-items: center; margin: 0; padding: 0 14px 0 0; white-space: nowrap; }
+
+    /* ---------- "All" box: header, search, filters and each row are separate blocks ---------- */
+    .all-box { display: flex; flex-direction: column; background: #fff; border: 2px solid var(--navy); }
+    .all-head { margin: 0; padding: 10px 14px; font-family: var(--font-jp); font-size: 28px; font-weight: 900; font-style: normal; line-height: 1.1; letter-spacing: -0.01em; color: #2f9e55; background: #1b3f9f; border-bottom: 2px solid var(--navy); transform-origin: 0 50%; }
+    .all-head > span { display: inline-block; white-space: nowrap; transform: scale(0.95, 1.3); transform-origin: 0 50%; }
+    .panel { display: flex; flex-direction: column; font-size: 13px; }
+    .search, .filters, .count { background: #fff; padding: 6px 10px; }
+    .search, .filters { border-bottom: 2px solid var(--navy); }
+    .count { border-top: 2px solid var(--navy); }
+    .search { display: flex; gap: 1ch; }
+    .search::before { content: "Search:"; color: var(--muted); }
+    .search input { all: unset; box-sizing: border-box; flex: 1; min-width: 0; padding: 0; border-bottom: 1px solid #000; color: var(--text); font: inherit; }
     .search input::placeholder { color: var(--muted); }
-    .search input:focus { border-bottom-color: var(--line-2); }
 
-    .filters { display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 16px 0 20px; }
-    .filters button {
-      all: unset;
-      cursor: pointer;
-      color: var(--muted);
-      font-size: 0.9em;
-    }
-    .filters button:hover { color: var(--text); }
-    .filters button[aria-pressed="true"] {
-      color: var(--bright);
-      text-decoration: underline;
-      text-decoration-color: var(--line-2);
-      text-underline-offset: 5px;
-    }
-    .filters button:focus-visible { outline: 1px solid var(--line-2); outline-offset: 3px; }
+    .filters { display: flex; flex-wrap: wrap; gap: 2px 1.5ch; }
+    .filters::before { content: "Menu:"; color: var(--muted); }
+    .filters button { all: unset; cursor: pointer; color: var(--blue); text-decoration: underline; }
+    .filters button:hover { color: var(--bright); }
+    .filters button[aria-pressed="true"] { color: var(--bright); font-weight: 700; text-decoration: none; }
+    .filters button[aria-pressed="true"]::before { content: "*"; }
+    .filters button:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
 
-    .sidebar .count { display: none; }
+    .list { counter-reset: rank; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+    .list li { counter-increment: rank; border-bottom: 2px solid #fff; }
+    .list li:last-child { border-bottom: 0; }
+    .list .empty { color: var(--muted); padding: 6px 10px; background: #fff; }
+    .list button { all: unset; box-sizing: border-box; display: grid; grid-template-columns: 46px minmax(0, 1fr); width: 100%; padding: 0; cursor: pointer; }
+    .list button::before { content: counter(rank); grid-column: 1; grid-row: 1 / span 2; display: grid; place-items: center; background: #f2b98c; border-right: 2px solid #fff; font: 900 26px/1 var(--font-jp); color: var(--blue); -webkit-text-stroke: 1px var(--blue); }
+    .list button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+    .list .title, .list .sub { display: block; grid-column: 2; padding: 0 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: var(--peach-2); }
+    .list li:nth-child(even) .title, .list li:nth-child(even) .sub { background: #fff; }
+    .list .title { grid-row: 1; padding-top: 3px; color: var(--blue); }
+    .list .sub { grid-row: 2; padding-bottom: 3px; font-size: 11px; color: var(--text-2); }
+    .list .kind { color: #000; font-weight: 700; }
+    .list .kind::before { content: "["; }
+    .list .kind::after { content: "]"; }
+    .list .meta { margin-left: 0.8ch; }
+    .list button:hover .title { text-decoration: underline; }
+    .list button:hover .title, .list button:hover .sub, .list button[aria-current="true"] .title, .list button[aria-current="true"] .sub { background: var(--yellow); }
+    .list button[aria-current="true"] .title { color: var(--bright); font-weight: 700; }
+    .count { color: var(--muted); }
 
-    .list { list-style: none; margin: 0; padding: 0 0 var(--pad); overflow-y: auto; flex: 1; min-height: 0; }
-    .list .empty { color: var(--muted); padding: 6px 0; }
-    .list button {
-      all: unset;
-      box-sizing: border-box;
-      display: block;
-      width: 100%;
-      padding: 7px 0;
-      cursor: pointer;
-      color: var(--muted);
-    }
-    .list button:hover { color: var(--text); }
-    .list button:focus-visible { outline: 1px solid var(--line-2); outline-offset: 2px; }
-    .list button[aria-current="true"] { color: var(--bright); }
-    .list .title { display: block; }
-    .list .meta { display: block; font-size: 0.85em; color: var(--muted); opacity: 0.75; }
-    .list .tag { margin-left: 0.6em; }
-    .list .tag-new { color: var(--blue); }
-    .list .kind, .list .issue, .list .desc, .list .cover, .list .open { display: none; }
+    /* ---------- Viewer + notes ---------- */
+    .main { position: relative; display: flex; flex-direction: column; gap: 20px; margin: 22px var(--pad) 0; padding: 24px var(--pad); background: #fff; border: 3px solid var(--navy); }
+    html.popout .main { margin: 0; padding: 0; border: 0; background: transparent; }
+    .main[hidden] { display: none; }
+    .viewer { position: relative; flex: none; height: 100vh; min-height: 0; overflow-x: auto; overflow-y: hidden; }
+    .viewer iframe { position: relative; width: 100%; height: 100%; border: 0; display: block; background: transparent; }
+    .main.full-viewer { gap: 0; }
 
-    /* ---------- Content ---------- */
-    .main {
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-      min-height: 0;
-      padding: var(--pad) var(--pad) var(--pad) 0;
-      gap: 20px;
-    }
-
-    .viewer { flex: 1; min-height: 320px; overflow-x: auto; overflow-y: hidden; }
-    .viewer iframe { width: 100%; height: 100%; border: 0; display: block; background: transparent; }
-
-    .note { max-height: 30vh; overflow-y: auto; }
     .note h2 { margin: 0 0 4px; font-size: 1em; font-weight: 500; color: var(--bright); }
     .note p { margin: 0 0 8px; max-width: 72ch; color: var(--text-2); }
     .note .webmaster { color: var(--muted); font-size: 0.9em; margin-bottom: 8px; }
     .note a { color: var(--text); }
     .note.hidden { display: none; }
 
-    .main.full-viewer { gap: 0; }
-    .main.full-viewer .viewer { min-height: unset; }
 
     /* ---------- PDF viewer ---------- */
     .pdf { flex-direction: column; height: 100%; width: 100%; }
     .pdf-title { padding: 0 0 12px; color: var(--muted); font-size: 0.9em; }
     .pdf-stage { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
-    #pdf-container {
-      flex: 1;
-      min-height: 0;
-      overflow-x: auto;
-      overflow-y: hidden;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-start;
-    }
+    #pdf-container { flex: 1; min-height: 0; overflow-x: auto; overflow-y: hidden; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; }
     .pdf-controls { align-items: center; gap: 12px; padding: 12px 0 0; font-size: 0.85em; color: var(--muted); }
-    .pdf-controls button, .pdf-toggle {
-      all: unset;
-      cursor: pointer;
-      padding: 4px 8px;
-      color: var(--muted);
-      font-size: 1em;
-    }
+    .pdf-controls button, .pdf-toggle { all: unset; cursor: pointer; padding: 4px 8px; color: var(--muted); font-size: 1em; }
     .pdf-controls button:hover, .pdf-toggle:hover { color: var(--bright); }
-    .pdf-controls button:focus-visible, .pdf-toggle:focus-visible { outline: 1px solid var(--line-2); }
+    .pdf-controls button:focus-visible, .pdf-toggle:focus-visible { outline: 3px solid var(--blue); }
     .pdf-toggle { position: absolute; right: 0; bottom: 8px; z-index: 2; background: var(--bg); font-size: 0.85em; }
     #pdf-page-info { min-width: 80px; color: var(--text-2); }
     #pdf-slider { flex: 1; height: 2px; accent-color: var(--muted); cursor: pointer; }
     #pdf-zoom-level { min-width: 40px; text-align: center; }
 
-    #pdf-loading {
-      display: none;
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      color: var(--muted);
-      font-size: 14px;
-      font-family: inherit;
-    }
+    #pdf-loading { display: none; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: var(--muted); font-size: 14px; font-family: inherit; }
     @keyframes dots {
       0% { content: 'Loading.'; }
       33% { content: 'Loading..'; }
       66% { content: 'Loading...'; }
     }
     #pdf-loading::after { content: 'Loading.'; animation: dots 1s steps(3, end) infinite; }
-
-    .viewer { position: relative; }
-    .viewer-loading {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      color: var(--muted);
-      font-size: 14px;
-      pointer-events: none;
-    }
+    .viewer-loading { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: var(--muted); font-size: 14px; pointer-events: none; }
     .viewer-loading::after { content: 'Loading.'; animation: dots 1s steps(3, end) infinite; }
-    .viewer iframe { position: relative; }
-
-    /* ---------- DEV: design picker (delete with #hud and the "look" script once a design is chosen) ---------- */
-    .hud {
-      position: fixed;
-      right: 16px;
-      bottom: 10px;
-      z-index: 50;
-      font: 11px/1.4 ui-monospace, Menlo, Consolas, monospace;
-      color: var(--muted);
-      opacity: 0.55;
-      pointer-events: none;
-      text-align: right;
-      transition: opacity 0.2s, color 0.2s;
-    }
-    .hud.flash { opacity: 1; color: var(--bright); }
 
     /* ---------- Pop-out ---------- */
     .close-hint { display: none; }
     html.popout .close-hint {
-      display: block;
-      position: fixed;
-      left: 50%;
-      bottom: 18px;
-      z-index: 60;
-      transform: translate(-50%, 6px);
-      padding: 6px 14px;
-      font-size: 12px;
-      line-height: 1.4;
-      color: var(--muted);
-      background: var(--bg);
-      border: 1px solid var(--line-2);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.6s ease, transform 0.6s ease;
+      display: block; position: fixed; left: 50%; bottom: 18px; z-index: 60;
+      transform: translate(-50%, 6px); padding: 6px 14px; font-size: 12px; line-height: 1.4;
+      color: var(--muted); background: var(--bg); border: 1px solid var(--line-2);
+      opacity: 0; pointer-events: none; transition: opacity 0.6s ease, transform 0.6s ease;
     }
     html.popout .close-hint.show { opacity: 0.9; transform: translate(-50%, 0); }
 
-    .main { position: relative; }
-    .popout-btn {
-      all: unset;
-      position: absolute;
-      top: 6px;
-      right: var(--pad);
-      z-index: 2;
-      cursor: pointer;
-      color: var(--muted);
-      font-size: 0.85em;
+    html.popout .catalog { display: none; }
+    html.popout .app { max-width: none; height: 100%; margin: 0; box-shadow: none; }
+    html.popout .app::after { display: none; }
+    html.popout .main { flex-direction: row; position: static; height: 100%; padding: 12px; border: 0; gap: 20px; }
+    html.popout .viewer { flex: 1; min-width: 0; height: auto; min-height: 0; align-self: stretch; }
+    html.popout .note { flex: 0 0 min(380px, 32vw); padding: 0 0 0 20px; border-left: 1px solid var(--line-2); overflow-y: auto; }
+
+    /* ---------- Mobile ---------- */
+    @media (max-width: 900px) {
+      .rank-page { grid-template-columns: minmax(0, 1fr); }
     }
-    .popout-btn::before { content: "["; }
-    .popout-btn::after { content: "]"; }
-    .popout-btn:hover { color: var(--bright); }
-    .popout-btn:focus-visible { outline: 1px solid var(--line-2); outline-offset: 3px; }
-
-    /* ?popout: the viewer plus the full description, filling its own window (beats every design) */
-    html.popout .sidebar, html.popout .popout-btn, html.popout .hud, html.popout .main::before { display: none; }
-    html.popout, html.popout body { height: 100%; }
-    html.popout .app { display: block; height: 100%; max-width: none; margin: 0; padding: 0; }
-    html.popout .main { display: flex; flex-direction: row; position: static; width: auto; visibility: visible; pointer-events: auto; height: 100%; margin: 0; padding: 12px; border: 0; gap: 20px; }
-    html.popout .viewer { flex: 1; min-width: 0; height: auto; min-height: 0; position: static; align-self: stretch; margin: 0; padding: 0; border: 0; }
-    html.popout .note { flex: 0 0 min(380px, 32vw); max-height: none; margin: 0; padding: 0 0 0 20px; border: 0; border-left: 1px solid var(--line-2); background: none; overflow-y: auto; }
-
-    /* ---------- Designs ---------- */
-
-    /* Page-flow designs (gopher, ledger): the page itself scrolls and nothing inside it does.
-       The viewer is a full screen tall; the description sits fully open. */
-    :is([data-design="gopher"], [data-design="ledger"]),
-    :is([data-design="gopher"], [data-design="ledger"]) body { height: auto; }
-    :is([data-design="gopher"], [data-design="ledger"]) .app { display: block; height: auto; }
-    :is([data-design="gopher"], [data-design="ledger"]) .sidebar { display: block; }
-    :is([data-design="gopher"], [data-design="ledger"]) .panel { flex: none; }
-    :is([data-design="gopher"], [data-design="ledger"]) .list { flex: none; max-height: none; overflow: visible; }
-    :is([data-design="gopher"], [data-design="ledger"]) .main { display: flex; flex-direction: column; }
-    :is([data-design="gopher"], [data-design="ledger"]) .viewer { flex: none; height: 100vh; min-height: 0; }
-    :is([data-design="gopher"], [data-design="ledger"]) .note { max-height: none; overflow: visible; }
-
-    /* 3. mono: the pixel font, one stacked entry per item, > marks the open one */
-    [data-design="mono"] .sidebar h1::before { content: "# "; color: var(--muted); }
-    [data-design="mono"] .filters { gap: 4px 12px; }
-    [data-design="mono"] .filters button::before { content: "["; }
-    [data-design="mono"] .filters button::after { content: "]"; }
-    [data-design="mono"] .filters button[aria-pressed="true"] { text-decoration: none; }
-    [data-design="mono"] .list button { padding: 4px 0 4px 2ch; position: relative; }
-    [data-design="mono"] .list button[aria-current="true"]::before { content: ">"; position: absolute; left: 0; }
-
-    /* 1. gopher: a menu of typed lines. [KIND] title description, one row each, then the viewer and notes down the page. */
-    [data-design="gopher"] {
-      --font: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
-      --size: 14px;
-      --pad: 32px;
-    }
-    [data-design="gopher"] .sidebar { flex: none; padding: var(--pad) var(--pad) 0; }
-    [data-design="gopher"] .top { margin-bottom: 12px; }
-    [data-design="gopher"] .sidebar h1 { margin: 0; font-size: 1em; font-weight: 700; }
-    [data-design="gopher"] .sidebar h1::before { content: ""; color: var(--muted); font-weight: 400; }
-    [data-design="gopher"] .search { order: 1; display: flex; gap: 1ch; padding-bottom: 8px; }
-    [data-design="gopher"] .search::before { content: "Search:"; color: var(--muted); }
-    [data-design="gopher"] .search input { width: 32ch; padding: 0; border-bottom-color: var(--line-2); }
-    [data-design="gopher"] .filters { order: 2; padding: 0 0 10px; gap: 2px 1.5ch; }
-    [data-design="gopher"] .filters::before { content: "Menu:"; color: var(--muted); }
-    [data-design="gopher"] .filters button { color: var(--blue); text-decoration: underline; font-size: 1em; }
-    [data-design="gopher"] .filters button[aria-pressed="true"] { color: var(--bright); font-weight: 700; text-decoration: none; }
-    [data-design="gopher"] .filters button[aria-pressed="true"]::before { content: "*"; }
-    [data-design="gopher"] .list { order: 3; padding: 6px 0; border-top: 1px solid var(--line-2); border-bottom: 1px solid var(--line-2); }
-    [data-design="gopher"] .list button { display: grid; grid-template-columns: 15ch minmax(0, 32ch) minmax(0, 1fr); column-gap: 2ch; padding: 0; }
-    [data-design="gopher"] .list .title,
-    [data-design="gopher"] .list .meta,
-    [data-design="gopher"] .list .kind { display: block; grid-row: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    [data-design="gopher"] .list .kind { grid-column: 1; overflow: visible; text-overflow: clip; color: var(--muted); }
-    [data-design="gopher"] .list .kind::before { content: "["; }
-    [data-design="gopher"] .list .kind::after { content: "]"; }
-    [data-design="gopher"] .list .title { grid-column: 2; color: var(--blue); }
-    [data-design="gopher"] .list .meta { grid-column: 3; font-size: 1em; color: var(--text-2); opacity: 1; }
-    [data-design="gopher"] .list button:hover .title { text-decoration: underline; }
-    [data-design="gopher"] .list button:hover,
-    [data-design="gopher"] .list button[aria-current="true"] { background: var(--line); }
-    [data-design="gopher"] .list button[aria-current="true"] .title { color: var(--bright); font-weight: 700; }
-    [data-design="gopher"] .count { order: 4; display: block; padding-top: 6px; color: var(--muted); }
-    [data-design="gopher"] .main { padding: 24px var(--pad) var(--pad); }
-    [data-design="gopher"] .popout-btn { top: 4px; }
-
-    /* 2. frames: a mid-90s two-frame site. Tinted nav column with a plain link list, banner across the top. */
-    [data-design="frames"] {
-      --font: Verdana, Geneva, "DejaVu Sans", Arial, sans-serif;
-      --size: 13px;
-      --pad: 16px;
-      --sidebar-w: 280px;
-    }
-    [data-design="frames"] .app { grid-template-rows: auto minmax(0, 1fr); }
-    [data-design="frames"] .sidebar { display: contents; }
-    [data-design="frames"] .top { grid-column: 1 / 3; grid-row: 1; padding: 6px var(--pad); border-bottom: 1px solid var(--line-2); background: var(--tint); }
-    [data-design="frames"] .sidebar h1 { margin: 0; font-size: 1.15em; font-weight: 700; }
-    [data-design="frames"] .panel { grid-column: 1; grid-row: 2; padding-top: 12px; background: var(--tint); border-right: 1px solid var(--line-2); }
-    [data-design="frames"] .search { padding: 0 var(--pad); }
-    [data-design="frames"] .search input { padding: 3px 5px; border: 1px solid var(--line-2); background: var(--bg); }
-    [data-design="frames"] .filters { flex-direction: column; flex-wrap: nowrap; gap: 0; padding: 12px var(--pad) 8px; }
-    [data-design="frames"] .filters::before { content: "Consoles"; margin-bottom: 4px; font-weight: 700; color: var(--bright); }
-    [data-design="frames"] .filters button { position: relative; padding: 1px 0 1px 1.4em; color: var(--blue); text-decoration: underline; font-size: 1em; line-height: 1.4; }
-    [data-design="frames"] .filters button[aria-pressed="true"] { color: var(--bright); font-weight: 700; text-decoration: none; }
-    [data-design="frames"] .filters button[aria-pressed="true"]::before { content: "\00bb"; position: absolute; left: 0.3em; }
-    [data-design="frames"] .count { display: block; padding: 0 var(--pad) 8px; color: var(--muted); }
-    [data-design="frames"] .list { padding: 6px 0 12px; border-top: 1px solid var(--line-2); }
-    [data-design="frames"] .list button { padding: 3px var(--pad); color: var(--blue); line-height: 1.35; }
-    [data-design="frames"] .list .title { display: inline; }
-    [data-design="frames"] .list .meta { display: inline; font-size: 0; opacity: 1; }
-    [data-design="frames"] .list .tag { font-size: 11px; color: var(--muted); }
-    [data-design="frames"] .list button:hover .title { text-decoration: underline; }
-    [data-design="frames"] .list button[aria-current="true"] { background: var(--bg); color: var(--bright); font-weight: 700; }
-    [data-design="frames"] .main { grid-column: 2; grid-row: 2; padding: 16px 20px; }
-    [data-design="frames"] .popout-btn { top: 4px; right: 20px; }
-
-
-    /* Catalog design (ledger): every entry at once, description on one side and its cover/preview on the other.
-       The viewer itself is parked off-screen; clicking an entry opens the full pop-out (viewer + full description). */
-    [data-design="ledger"] .main { position: fixed; left: -10000px; top: 0; width: 1200px; height: 800px; visibility: hidden; pointer-events: none; }
-    [data-design="ledger"] .sidebar { padding: 0; }
-    [data-design="ledger"] .panel { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 8px 32px; padding-bottom: 16px; }
-    [data-design="ledger"] .search { order: 1; width: 280px; }
-    [data-design="ledger"] .filters { order: 2; flex: 1; padding: 0; }
-    [data-design="ledger"] .count { order: 3; display: block; color: var(--muted); }
-    [data-design="ledger"] .list { order: 4; flex: 0 0 100%; padding: 0; }
-    [data-design="ledger"] .list button { display: grid; color: var(--text); }
-    [data-design="ledger"] :is(.issue, .desc, .open, .cover) { display: block; }
-    [data-design="ledger"] .list :is(.title, .meta, .issue, .desc, .kind, .open) { min-width: 0; }
-    [data-design="ledger"] .list .desc:empty { display: none; }
-    [data-design="ledger"] .list .meta { opacity: 1; }
-    [data-design="ledger"] .cover { position: relative; align-self: start; aspect-ratio: 3 / 4; overflow: hidden; background: var(--tint); border: 1px solid var(--line-2); }
-    [data-design="ledger"] .cover.done { aspect-ratio: auto; }
-    [data-design="ledger"] .cover canvas,
-    [data-design="ledger"] .cover img { display: block; width: 100%; height: auto; }
-    [data-design="ledger"] .cover:not(.done)::after { content: "loading"; position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-size: 0.85em; }
-    [data-design="ledger"] .cover.failed::after { content: "no preview"; }
-    [data-design="ledger"] .list button:hover .cover { border-color: var(--text-2); }
-    [data-design="ledger"] .list .open { color: var(--blue); text-decoration: underline; font-size: 0.9em; }
-    [data-design="ledger"] .list button:hover .open { color: var(--bright); }
-
-    /* 4. ledger: a 2-up card grid. Cover left, text right as a spec sheet (ruled format row). Narrow sans. */
-    [data-design="ledger"] {
-      --font: "Arial Narrow", "Liberation Sans Narrow", Arial, "Liberation Sans", sans-serif;
-      --size: 14px;
-      --pad: 24px;
-    }
-    [data-design="ledger"] .app { padding: var(--pad) var(--pad) 48px; }
-    [data-design="ledger"] .top { margin-bottom: 12px; }
-    [data-design="ledger"] .sidebar h1 { margin: 0; font-size: 1.2em; letter-spacing: 0.04em; text-transform: uppercase; }
-    [data-design="ledger"] .search input { padding: 3px 6px; border: 1px solid var(--line-2); }
-    [data-design="ledger"] .filters { gap: 4px; }
-    [data-design="ledger"] .filters button { padding: 1px 8px; border: 1px solid var(--line-2); color: var(--text-2); font-size: 1em; }
-    [data-design="ledger"] .filters button:hover { border-color: var(--text-2); color: var(--bright); }
-    [data-design="ledger"] .filters button[aria-pressed="true"] { background: var(--text); border-color: var(--text); color: var(--bg); text-decoration: none; }
-    [data-design="ledger"] .list { display: grid; grid-template-columns: repeat(auto-fill, minmax(520px, 1fr)); align-content: start; border-top: 1px solid var(--line-2); border-left: 1px solid var(--line-2); }
-    [data-design="ledger"] .list li { border-right: 1px solid var(--line-2); border-bottom: 1px solid var(--line-2); }
-    [data-design="ledger"] .list button { grid-template-columns: minmax(120px, 38%) minmax(0, 1fr); grid-template-rows: repeat(6, auto) 1fr; column-gap: 16px; height: 100%; padding: 14px; }
-    [data-design="ledger"] .list button:hover { background: var(--tint); }
-    [data-design="ledger"] .list .cover { grid-column: 1; grid-row: 1 / -1; }
-    [data-design="ledger"] .list .issue { grid-column: 2; grid-row: 1; color: var(--muted); font-size: 0.85em; }
-    [data-design="ledger"] .list .issue:empty { display: none; }
-    [data-design="ledger"] .list .title { grid-column: 2; grid-row: 2; color: var(--bright); font-size: 1.3em; font-weight: 700; line-height: 1.2; }
-    [data-design="ledger"] .list button:hover .title { color: var(--blue); text-decoration: underline; }
-    [data-design="ledger"] .list .meta { grid-column: 2; grid-row: 3; margin-top: 2px; color: var(--text-2); }
-    [data-design="ledger"] .list .desc { grid-column: 2; grid-row: 4; margin-top: 10px; line-height: 1.4; }
-    [data-design="ledger"] .list .kind { grid-column: 2; display: grid; grid-template-columns: 9ch minmax(0, 1fr); padding: 3px 0; border-top: 1px solid var(--line-2); font-size: 0.9em; }
-    [data-design="ledger"] .list .kind { grid-row: 5; margin-top: 12px; border-bottom: 1px solid var(--line-2); }
-    [data-design="ledger"] .list .kind::before { color: var(--muted); }
-    [data-design="ledger"] .list .kind::before { content: "Console"; }
-    [data-design="ledger"] .list .open { grid-column: 2; grid-row: 6; margin-top: 10px; }
-
-
-    /* ---------- Mobile ----------
-       The page fills the real visible screen (dvh accounts for the
-       phone's address bar). The viewer takes all the space left over,
-       and the menu opens as an overlay so it never squeezes the viewer. */
     @media (max-width: 768px) {
-      body { --mz: 0.37; zoom: var(--mz); }
-      .hud, .popout-btn { display: none; }
-
-      /* mono: the compact three-pane layout (viewer on top, list and description underneath) */
-
-      [data-design="mono"] .app {
-        display: grid;
-        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-        grid-template-rows: auto minmax(0, 1fr) 29%;  /* title | viewer | bottom column */
-        height: 100%;
-      }
-
-      [data-design="mono"] :is(.sidebar, .main) { display: contents; }
-
-      [data-design="mono"] .top { grid-column: 1 / 3; grid-row: 1; padding: 6px; }
-      [data-design="mono"] .panel { position: relative; }
-      [data-design="mono"] .panel-toggle {
-        all: unset;
-        box-sizing: border-box;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        position: absolute;
-        top: 50%;
-        right: 0;
-        transform: translateY(-50%);
-        width: 44px;
-        height: 96px;
-        z-index: 3;
-        cursor: pointer;
-        font-size: 24px;
-        color: var(--text);
-        background: var(--bg);
-        border: 1px solid var(--line);
-        border-right: 0;
-      }
-      [data-design="mono"] .app.menu-collapsed { grid-template-columns: 44px 1fr; }
-      [data-design="mono"] .app.menu-collapsed .panel > :not(.panel-toggle) { display: none; }
-      [data-design="mono"] .app.menu-collapsed .panel-toggle { border: 0; }
-      [data-design="mono"] .sidebar h1 { margin: 0; padding: 15px 14px; font-size: 100%; }
-
-      [data-design="mono"] .viewer {
-        grid-column: 1 / 3;
-        grid-row: 2;
-        min-height: 0;      /* overrides the desktop 320px */
-        padding: 6px;
-      }
-
-      /* Bottom left: search + list */
-      [data-design="mono"] .panel {
-        grid-column: 1;
-        grid-row: 3;
-        min-height: 0;
-        overflow: hidden;   /* the list scrolls, not the panel */
-        border-top: 1px solid var(--line);
-        border-right: 1px solid var(--line);
-      }
-      [data-design="mono"] .search { padding: 0 8px 8px; }
-      [data-design="mono"] .search input { font-size: 100%; }
-      [data-design="mono"] .filters { flex-wrap: nowrap; overflow-x: auto; padding: 0 8px 8px; }
-      [data-design="mono"] .filters button { padding: 8px 14px; font-size: 100%; white-space: nowrap; }
-      [data-design="mono"] .list { flex: 1; min-height: 0; padding: 6px 8px 12px; }
-      [data-design="mono"] .list button { padding: 14px; font-size: 100%; }
-
-      /* Bottom right: description */
-      [data-design="mono"] .note {
-        grid-column: 2;
-        grid-row: 3;
-        min-height: 0;
-        max-height: none;   /* overrides the desktop 30vh */
-        overflow-y: auto;
-        padding: 14px;
-        border-top: 1px solid var(--line);
-      }
-      [data-design="mono"] .note h2 { font-size: 100%; margin: 0 0 6px; }
-      [data-design="mono"] .note p { font-size: 100%; margin: 0 0 10px; max-width: none; }
-      [data-design="mono"] .note .webmaster { font-size: 100%; margin-bottom: 10px; }
-      [data-design="mono"] .note a { font-size: 100%; }
-    
-
-      /* gopher, ledger and frames keep their desktop layout under the same body zoom; only viewport-tied heights change */
-      [data-design="gopher"] { --pad: 20px; }
-      [data-design="gopher"] .viewer { height: auto; aspect-ratio: 1 / 1; }
-      /* PDFs fill the screen; dvh is divided by the body zoom because vh units aren't scaled by it */
-      html:not(.popout)[data-design="gopher"] .viewer.is-pdf,
-      html:not(.popout)[data-design="gopher"] .viewer.is-ia { aspect-ratio: auto; height: calc(100dvh / var(--mz)); }
-      /* archive.org embeds get a real phone-sized viewport instead of a shrunken desktop layout */
-      .viewer.is-ia iframe { zoom: calc(1 / var(--mz)); }
-      [data-design="ledger"] .list { grid-template-columns: minmax(0, 1fr); }
-      [data-design="frames"] .note { max-height: 28%; }
-      [data-design="frames"] .viewer { min-height: 0; }
-
-      /* the page is zoomed to 0.37, so undo it inside notes to keep their text legible */
-      .note .pcg, .note h2, #note-desc { zoom: 2.7; }
-
-      /* pop-out on a phone: viewer above, full description below */
+      :root { --pad: 14px; }
+      .app { margin: 0; }
+      .top { flex-wrap: wrap; gap: 8px 12px; margin-top: 34px; padding: 10px 14px; min-height: 0; }
+      .page-tag { flex-direction: column; align-items: flex-start; gap: 3px; font-size: 28px; min-width: 0; }
+      .page-tag span + span { margin-left: 0; }
+      .top-no b { margin: 0 -40px 16px 0; font-size: 26px; -webkit-text-stroke-width: 4px; }
+      .top-no i { margin-top: -34px; font-size: 76px; }
+      .top-blurb { flex-basis: 100%; max-width: none; margin: 0; }
+      .rank-card { grid-template-columns: 48px minmax(0, 1fr); }
+      .rank-card .rank-no { font-size: 46px; }
+      .rank-body { grid-template-columns: 96px minmax(0, 1fr); gap: 6px 10px; padding: 8px; }
+      .r-title { font-size: 16px; }
+      .rank-row { grid-template-columns: 48px minmax(0, 1fr); }
+      .rank-row .rank-no { font-size: 26px; }
+      .rank-row .r-meta { display: none; }
+      .viewer { height: auto; aspect-ratio: 1 / 1; }
+      html:not(.popout) .viewer.is-pdf, html:not(.popout) .viewer.is-ia { aspect-ratio: auto; height: 100dvh; }
       html.popout .main { flex-direction: column; }
       html.popout .note { flex: none; max-height: 38%; padding: 12px 0 0; border-left: 0; border-top: 1px solid var(--line-2); }
     }
@@ -562,26 +255,32 @@
 <body>
 
 <div class="app" id="app">
-  <aside class="sidebar" id="sidebar">
-    <div class="top">
-      <h1>Kitten's Catalog</h1>
-    </div>
+  <div class="catalog" id="catalog">
+    <header class="top">
+      <h1 class="page-tag"><span>kitten's</span><span lang="zh-Hans">小猫的十大精选</span></h1>
+      <div class="top-no" aria-hidden="true"><b>TOP</b><i>10</i></div>
+      <p class="top-blurb">Scanned game manuals &amp; magazines from my shelf. Ranks 1-5 are what I'm playing now, 6-10 are favorites. New here? Start with <a href="#READMEOW" id="readmeow-link">READMEOW</a>.</p>
+    </header>
 
-    <div class="panel" id="panel">
-      <div class="search">
-        <input type="search" id="search" placeholder="Search descriptions…"
-               aria-label="Search descriptions" autocomplete="off">
-      </div>
-      <div class="filters" id="filters" role="group" aria-label="Filter by console"></div>
-      <div class="count" id="count"></div>
-      
-      <ul class="list" id="list"></ul>
-      <button type="button" class="panel-toggle" id="menu-collapse" aria-label="Collapse list" title="Collapse list">&lt;</button>
-    </div>
-  </aside>
+    <div class="rank-page">
+      <div class="ranks" id="ranks"></div>
 
-  <main class="main">
-    <button type="button" class="popout-btn" id="popout-btn" title="Open the viewer in its own window">window</button>
+      <aside class="all-box" aria-label="All titles">
+        <h2 class="all-head"><span>all titles</span></h2>
+        <div class="panel" id="panel">
+          <div class="search">
+            <input type="search" id="search" placeholder="Search descriptions…"
+                   aria-label="Search descriptions" autocomplete="off">
+          </div>
+          <div class="filters" id="filters" role="group" aria-label="Filter by console"></div>
+          <ul class="list" id="list"></ul>
+          <div class="count" id="count"></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <main class="main" id="main" hidden>
     <div class="viewer" id="viewer-wrap">
       <div id="pdf-viewer" class="pdf" style="display:none;">
         <div class="pdf-title"><span id="pdf-title"></span></div>
@@ -615,7 +314,6 @@
   </main>
 </div>
 
-<div class="hud" id="hud" aria-hidden="true"></div>
 <div class="close-hint" id="close-hint" aria-hidden="true">Ctrl-W to close</div>
 
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
@@ -623,18 +321,26 @@
 <script src="pdf-viewer.js"></script>
 <script>
   /* ------------------------------------------------------------
-     EDIT THIS LIST to add magazines. Separate entries with commas.
+     EDIT THIS LIST to add titles. Separate entries with commas.
      id          = the identifier from the archive.org URL
                    (archive.org/details/THIS_PART)
      console     = filter group and first column in the menu, e.g. "SNES"
                    or "Publications". Items without one only
-                   show under "All" (and READMEOW always shows)
-     tagline     = FIRST line in the menu (e.g. "Your CyberSpace Companion")
-     title       = SECOND line in the menu (the magazine's name)
-     issue       = issue label shown above the description
-     description = text shown under the viewer
+                   show under "All"
+     tagline     = quiet line next to the title in the menu
+     title       = the game / magazine name
+     issue       = issue label / year shown under the card title
+     genre, publisher, rating, multiplayer (true/false) = extra card bullets; blank ones are hidden
+     description = card blurb, and the text shown under the viewer
      note        = your webmaster's note (optional)
-     isNew       = true to show a "new" tag in the menu (optional)
+
+     TOP 10 (all optional, true to enable; they rank in JSON order):
+     "currently-playing": true   ranks 1-5 (big cards)
+     favorite: true              ranks 6-10 (compact rows)
+     isNew: true                 "new" tag; also fills empty slots (see BACKFILL)
+
+     Thumbnails: run  python3 scripts/make-thumbs.py  after adding an entry.
+     It writes assets/thumbs/<id>.webp; the cards load only those.
      ------------------------------------------------------------ */
   const MAGAZINES = [
 {
@@ -647,46 +353,88 @@
 },
 
  {
+    id: "Famitsu0555Aug061999",
+    // type: "pdf",
+    // pdfUrl: "https://archive.org/details/Famitsu0555Aug061999/page/n21/mode/2up",
+    console: "Media",
+    favorite: true,
+    tagline: "Layouts",
+    title: "Famitsu",
+    issue: "1999年8月6日",
+    description: "Famitsu magazine issue from August 6, 1999.",
+    note: "Kitten's note: Layouts to die for. p.107-121 . . . !!!   Best viewed in 2-page mode."
+  },
+    // https://archive.org/details/snes_EarthBound_USA
+  {
+    id: "snes_EarthBound_USA",
+    genre: "RPG",
+    publisher: "Nintendo",
+    multiplayer: false,
+    // type: "pdf",
+    // pdfUrl: "pdfs/EarthBound (USA).pdf",
+    console: "SNES",
+    tagline: "Mother 2",
+    console: "SNES",
+    title: "EarthBound (SNES)",
+    issue: "1994年8月",
+    description: "",
+    "currently-playing": true,    
+    featured: true,
+    // isNew: true
+  },
+ {
     id: "super-puyo-puyo-2-manual",
+    genre: "PUZZLE",
+    publisher: "BANPRESTO",
+    multiplayer: true,
     type: "pdf",
     pdfUrl: "pdfs/Super Puyo Puyo 2.pdf",
     console: "SNES",
     tagline: "Jelly",
     title: "Super Puyo Puyo 2 (SNES)",
-    issue: "SNES",
+    issue: "1995年12月",
     description: "Match Puyos against a rival. I've been addicted to this game. The way the jellies combine is heavenly but the CPU AI is scary. Once I figure out this tech I will be a new evolved entity.",
     // analysisNote: "pc-page-guru-1994-04.html",
     featured: true,
-    isNew: true
+    "currently-playing": true,
+    // isNew: true
   },
 
 {
     // https://archive.org/details/baroquemanualscanjpsegasaturn/mode/2up
     id: "baroquemanualscanjpsegasaturn",
-    console: "Sega Saturn",
+    genre: "ROGUELIKE RPG",
+    publisher: "Entertainment Software Publishing",
+    multiplayer: false,
+    console: "Saturn",
     tagline: "Roguelite Dungeon Crawler",
     title: "Baroque",
-    issue: "1998",
+    issue: "1998年5月",
     description: "",
     analysisNote: "baroque.html",
+    "currently-playing": true,
     featured: true,
-    isNew: true
+    // isNew: true
   },
 {
     // https://archive.org/details/kuru-kuru-kururin-complete-manual-guide-book/
     id: "kuru-kuru-kururin-complete-manual-guide-book",
+    genre: "PUZZLE",
+    publisher: "Nintendo",
+    multiplayer: true,
     console: "GBA",
     tagline: "Rotating stick game",
     title: "Kuru Kuru Kururin",
-    issue: "2001",
+    issue: "2001年3月",
     description: "this rotating stick game is addicting and perfect",
-    // analysisNote: "baroque.html",
+    "currently-playing": true,
     featured: true,
-    isNew: true
+    rating: "5/5",
+    // isNew: true
   },
   // {
   //   // https://archive.org/details/CastlevaniaLamentOfInnocenceManual/page/n7/mode/2up
-  //   id: "CastlevaniaLamentOfInnocenceManual", 
+  //   id: "CastlevaniaLamentOfInnocenceManual",
   //   // type: "pdf",
   //   category: "Video Games",
   //   tagline: "vampires ooo scary!!",
@@ -699,30 +447,36 @@
   // },
   {
     // https://archive.org/details/CastlevaniaLamentOfInnocenceManual/page/n7/mode/2up
-    id: "Adventures_of_Cookie_and_Cream", 
+    id: "Adventures_of_Cookie_and_Cream",
+    genre: "PUZZLE PLATFORMER",
+    publisher: "Agetec",
+    multiplayer: true,
     type: "pdf",
     pdfUrl: "pdfs/Adventures of Cookie & Cream, The (USA).pdf",
     console: "PS2",
     tagline: "Cookie & Cream",
+    "currently-playing": true,
+    
     title: "Adventures of Cookie & Cream",
-    issue: "PS2 (2004)",
+    console: "PS2",
+    issue: "2001年4月",
     description: "A unique cooperative puzzle-platformer for the PS2 and Nintendo DS.",
     // analysisNote: "castlevania-lament-of-innocence-manual.html",
-    // featured: true,
-    // isNew: true
+    favorite: true
   },
 
   {
     id: "PC-Page-Guru-1994-04",
     type: "pdf",
     pdfUrl: "pdfs/PC_Page_Guru_1994_04_300DPI_Adobe_Acrobat_OCR.pdf",
-    console: "Publications",
+    console: "Media",
     tagline: "",
     title: "PC-Page Guru",
-    issue: "April 1994",
-    description: "underground internet culture criticism, lewd content, fun stories.",
+    issue: "1994年4月",
+    description: "snippets of 90s Japanese underground internet media",
     analysisNote: "pc-page-guru-1994-04.html",
-    featured: true
+    featured: true,
+    isNew: true,
   },
   {
     id: "Saru-Getchu-Perfect-Guide-Book",
@@ -731,23 +485,13 @@
     console: "PS1",
     tagline: "",
     title: "Ape Escape",
-    issue: "",
+    issue: "1999年5月",
     description: "The truly perfect guide book.",
     note: "Kitten's note: What more could you possibly want from a strategy guide?"
   },
 
 
-  {
-    id: "Famitsu0555Aug061999",
-    // type: "pdf",
-    // pdfUrl: "https://archive.org/details/Famitsu0555Aug061999/page/n21/mode/2up",
-    console: "Publications",
-    tagline: "Layouts",
-    title: "Famitsu",
-    issue: "Aug 06 1999",
-    description: "Famitsu magazine issue from August 6, 1999.",
-    note: "Kitten's note: Layouts to die for. p.107-121 . . . !!!   Best viewed in 2-page mode."
-  },
+ 
 
   {
     id: "manimani_booklet",
@@ -778,10 +522,10 @@
   console: "SNES",
   tagline: "",
   title: "Mario Paint",
-  issue: "SNES",
+  issue: "1992年6月",
   description: "Mario Paint on the Super Nintendo Entertainment System.",
   note: "Kitten's note: Meow. The perfect game for painting.",
-  featured: false
+  favorite: true
 },
 
 {
@@ -791,10 +535,10 @@
   console: "Gamecube",
   tagline: "",
   title: "Super Monkey Ball 2",
-  issue: "GameCube",
+  issue: "2002年8月",
   description: "Complete guide and strategies for Super Monkey Ball 2.",
   note: "Kitten's note: I like being a monkey in a ball.",
-  featured: false
+  favorite: true
 },
   // {
   //   id: "james-p-carse-finite-and-infinite-games",
@@ -836,165 +580,153 @@
   //   },
   ];
 
-  const sidebarEl = document.getElementById('sidebar');
   const listEl = document.getElementById('list');
   const viewerWrap = document.getElementById('viewer-wrap');
   const filtersEl = document.getElementById('filters');
   const countEl = document.getElementById('count');
   const searchEl = document.getElementById('search');
-
-  /* Page mode: two-page spread by default. */
-  const mobileQuery = window.matchMedia('(max-width: 768px)');
-  let pageMode = '2up';
+  const ranksEl = document.getElementById('ranks');
+  const mainEl = document.getElementById('main');
 
   const consoles = [...new Set(MAGAZINES.map(m => m.console).filter(Boolean))];
   let activeConsole = 'All';
   let currentId = null;
   let query = '';
 
-  /* Catalog design (ledger): every entry shows a cover. PDFs get their first page drawn once; archive.org items get their cover image.
-     Covers are lazy: they only load when their (display:none in other designs) element scrolls into view. */
-  const CATALOG_DESIGNS = ['ledger'];
-  const coverCache = new Map();
-  const coverQueue = [];
-  let coverBusy = 0;
+  /* ---------- Top 10: 1-5 currently playing, 6-10 favorites ---------- */
+  // If a group has fewer than 5 titles, fill the empty slots from "new", then from everything else.
+  // Set to false to leave them empty.
+  const BACKFILL = true;
+  const RANK_GROUPS = [
+    { start: 1, size: 5, pick: m => m['currently-playing'] },
+    { start: 6, size: 5, pick: m => m.favorite }
+  ];
 
-  const coverObserver = new IntersectionObserver(entries => {
-    entries.forEach(e => {
-      if (!e.isIntersecting) return;
-      coverObserver.unobserve(e.target);
-      coverQueue.push(e.target);
+  const thumbUrl = m => 'assets/thumbs/' + encodeURIComponent(m.id) + '.webp';
+
+  function cardMeta(m) {
+    const issue = m.issue || '';
+    const parts = issue && m.console && issue.toLowerCase().includes(m.console.toLowerCase())
+      ? [issue] : [m.console, issue];
+    return parts.filter(Boolean).join(' · ');
+  }
+
+  function el(tag, cls, text) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  function buildRanking() {
+    const used = new Set();
+    const ranked = [];
+    RANK_GROUPS.forEach(g => {
+      const lists = [MAGAZINES.filter(g.pick)];
+      if (BACKFILL) lists.push(MAGAZINES.filter(m => m.isNew && m.type !== 'html'), MAGAZINES.filter(m => m.type !== 'html'));
+      let n = 0;
+      lists.forEach(list => list.forEach(m => {
+        if (n >= g.size || used.has(m.id)) return;
+        used.add(m.id);
+        ranked.push({ m, rank: g.start + n++ });
+      }));
     });
-    pumpCovers();
-  }, { rootMargin: '400px' });
-
-  function pumpCovers() {
-    while (coverBusy < 2 && coverQueue.length) {
-      const el = coverQueue.shift();
-      coverBusy++;
-      drawCover(el)
-        .catch(() => el.classList.add('failed'))
-        .finally(() => { coverBusy--; pumpCovers(); });
-    }
+    return ranked;
   }
 
-  async function drawCover(el) {
-    const cached = coverCache.get(el.dataset.id);
-    if (cached) { el.appendChild(cached); el.classList.add('done'); return; }
-    const m = MAGAZINES.find(x => x.id === el.dataset.id);
-    let node;
-    if (m.type === 'pdf') {
-      // Prefer the pre-rendered cover so the (large) PDF isn't touched until it's opened
-      node = await new Promise(resolve => {
-        const img = new Image();
-        img.onload = () => resolve(img);
-        img.onerror = () => resolve(null);
-        img.alt = '';
-        img.src = `assets/covers/${encodeURIComponent(m.id)}.jpg`;
-      });
-      if (!node) {
-        const doc = await pdfjsLib.getDocument({ url: m.pdfUrl, disableAutoFetch: true }).promise;
-        try {
-          const page = await doc.getPage(1);
-          const base = page.getViewport({ scale: 1 });
-          const viewport = page.getViewport({ scale: 720 / base.width });
-          node = document.createElement('canvas');
-          node.width = viewport.width;
-          node.height = viewport.height;
-          await page.render({ canvasContext: node.getContext('2d'), viewport }).promise;
-        } finally { doc.destroy(); }
-      }
-    } else if (m.type === 'html') {
-      node = await new Promise((resolve, reject) => {
-        const img = new Image();
-        img.onload = () => resolve(img);
-        img.onerror = reject;
-        img.src = 'assets/READMEOW.png';
-      });
-    } else {
-      node = await new Promise((resolve, reject) => {
-        const img = new Image();
-        const id = encodeURIComponent(m.id);
-        let fallback = false;
-        img.onload = () => resolve(img);
-        img.onerror = () => {
-          if (fallback) return reject(new Error('no cover'));
-          fallback = true;
-          img.src = `https://archive.org/services/img/${id}`;
-        };
-        img.alt = '';
-        img.src = `https://archive.org/download/${id}/page/cover_w600_h600.jpg`;
-      });
-    }
-    coverCache.set(m.id, node);
-    el.appendChild(node);
-    el.classList.add('done');
+  function buildInfo(m) {
+    const info = el('span', 'r-info');
+    const bullets = [
+      m.genre,
+      m.issue,
+      m['currently-playing'] ? 'PLAYING' : 'PLAYED',
+      m.publisher,
+      m.rating && 'Rating: ' + m.rating,
+      m.multiplayer === undefined ? '' : m.multiplayer ? 'MULTIPLAYER' : 'SINGLEPLAYER'
+    ];
+    bullets.filter(Boolean).forEach(t => info.appendChild(el('span', 'bul', t)));
+    return info;
   }
 
+  function buildRank(m, rank, big) {
+    const btn = el('button', big ? 'rank-card' : 'rank-row');
+    btn.type = 'button';
+    btn.dataset.id = m.id;
+    btn.setAttribute('aria-current', String(m.id === currentId));
+    btn.addEventListener('click', () => open(m.id));
+
+    const no = el('span', 'rank-no');
+    no.appendChild(el('span', null, String(rank)));
+    const head = el('span', 'r-head', null);
+    head.append(el('span', 'r-title', m.title));
+
+    if (!big) {
+      btn.append(no, head, el('span', 'r-meta', cardMeta(m)));
+      return btn;
+    }
+
+    const shot = el('span', 'shot');
+    const img = new Image();
+    img.alt = '';
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    img.addEventListener('error', () => shot.classList.add('missing'));
+    img.src = thumbUrl(m);
+    shot.appendChild(img);
+
+    head.append(buildInfo(m));
+    const body = el('span', 'rank-body');
+    body.append(shot, head, el('span', 'r-desc', m.description || m.tagline || ''));
+    btn.append(no, body);
+    return btn;
+  }
+
+  function renderRanking() {
+    ranksEl.innerHTML = '';
+    const rows = el('div', 'rank-rows');
+    buildRanking().forEach(({ m, rank }) => (rank <= 5 ? ranksEl : rows).appendChild(buildRank(m, rank, rank <= 5)));
+    if (rows.children.length) ranksEl.appendChild(rows);
+  }
+
+  /* ---------- Viewer ---------- */
   // A fresh iframe each time guarantees the viewer reloads at the right mode
   function loadViewer(m) {
-    const viewerWrap = document.getElementById('viewer-wrap');
     const pdfViewer = document.getElementById('pdf-viewer');
 
     viewerWrap.classList.toggle('is-pdf', m.type === 'pdf');
     viewerWrap.classList.toggle('is-ia', m.type !== 'pdf' && m.type !== 'html');
 
+    Array.from(viewerWrap.children).forEach(child => {
+      if (child.tagName === 'IFRAME' || child.classList.contains('viewer-loading')) child.remove();
+    });
+
     if (m.type === 'pdf') {
-      // Show PDF viewer, remove any iframes
       if (pdfViewer) pdfViewer.style.display = 'flex';
-      Array.from(viewerWrap.children).forEach(child => {
-        if (child.tagName === 'IFRAME' || child.classList.contains('viewer-loading')) child.remove();
-      });
-
-      const pdfUrl = m.pdfUrl;
-      const title = m.title + (m.issue ? ' – ' + m.issue : '');
-      loadPdf(pdfUrl, title);
-    } else {
-      // Hide PDF viewer for magazines/HTML
-      if (pdfViewer) pdfViewer.style.display = 'none';
-      resetAppRows();
-      Array.from(viewerWrap.children).forEach(child => {
-        if (child.tagName === 'IFRAME' || child.classList.contains('viewer-loading')) child.remove();
-      });
-
-      const frame = document.createElement('iframe');
-      frame.title = m.title + (m.issue ? ' – ' + m.issue : '') + ' (Internet Archive)';
-      frame.setAttribute('allowfullscreen', '');
-
-      if (m.type === 'html') {
-        // The page's mobile body zoom doesn't carry into every browser's iframe, so match it here
-        frame.addEventListener('load', () => {
-          try {
-            const bodyZoom = parseFloat(getComputedStyle(document.body).zoom) || 1;
-            if (frame.contentWindow.innerWidth <= 768 && bodyZoom < 1) {
-              frame.contentDocument.documentElement.style.zoom = bodyZoom;
-            }
-          } catch (e) {}
-        });
-        frame.src = m.htmlPath + '?theme=' + document.documentElement.dataset.theme;
-      } else {
-        frame.src = `https://archive.org/embed/${encodeURIComponent(m.id)}?ui=embed#mode/2up`;
-      }
-
-      if (m.type !== 'html') {
-        const loader = document.createElement('div');
-        loader.className = 'viewer-loading';
-        viewerWrap.appendChild(loader);
-        frame.addEventListener('load', () => loader.remove());
-      }
-
-      viewerWrap.appendChild(frame);
+      loadPdf(m.pdfUrl, m.title + (m.issue ? ' – ' + m.issue : ''));
+      return;
     }
+
+    if (pdfViewer) pdfViewer.style.display = 'none';
+    resetAppRows();
+
+    const frame = document.createElement('iframe');
+    frame.title = m.title + (m.issue ? ' – ' + m.issue : '') + (m.type === 'html' ? '' : ' (Internet Archive)');
+    frame.setAttribute('allowfullscreen', '');
+
+    if (m.type === 'html') {
+      frame.src = m.htmlPath + '?theme=light';
+    } else {
+      frame.src = `https://archive.org/embed/${encodeURIComponent(m.id)}?ui=embed#mode/2up`;
+      const loader = document.createElement('div');
+      loader.className = 'viewer-loading';
+      viewerWrap.appendChild(loader);
+      frame.addEventListener('load', () => loader.remove());
+    }
+    viewerWrap.appendChild(frame);
   }
 
   const isPopout = document.documentElement.classList.contains('popout');
 
-  function popOutViewer(id = currentId) {
-    if (!id) return;
-    const url = location.pathname + '?popout#' + encodeURIComponent(id);
-    window.open(url, 'viewer-' + id, 'popup=yes,left=0,top=0,width=' + screen.availWidth + ',height=' + screen.availHeight + ',resizable=yes,scrollbars=yes');
-  }
-  document.getElementById('popout-btn').addEventListener('click', () => popOutViewer());
   if (isPopout) {
     // Browsers only allow true fullscreen from a user gesture: first click or F key
     const goFull = () => { if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {}); };
@@ -1007,15 +739,15 @@
   }
 
   function select(id, pushHash = true) {
-    const m = MAGAZINES.find(x => x.id === id) || MAGAZINES[0];
+    const m = MAGAZINES.find(x => x.id === id);
     if (!m) return;
 
     currentId = m.id;
+    mainEl.hidden = false;
     if (isPopout) document.title = m.title + (m.issue ? ' – ' + m.issue : '');
     loadViewer(m);
 
     const noteEl = document.getElementById('note');
-    const mainEl = document.querySelector('.main');
 
     if (m.hideNote) {
       noteEl.classList.add('hidden');
@@ -1030,7 +762,6 @@
       const wm = document.getElementById('note-webmaster');
 
       if (m.analysisNote) {
-        // Load external HTML file for the note
         fetch('notes/' + m.analysisNote)
           .then(r => r.text())
           .then(html => {
@@ -1051,22 +782,24 @@
       linkEl.href = 'https://archive.org/details/' + encodeURIComponent(m.id);
     }
 
-    listEl.querySelectorAll('button').forEach(b =>
+    document.querySelectorAll('.rank-card, .rank-row, .list button').forEach(b =>
       b.setAttribute('aria-current', String(b.dataset.id === m.id)));
 
     if (pushHash) history.replaceState(null, '', '#' + encodeURIComponent(m.id));
 
     if (m.type === 'pdf') {
       const idx = MAGAZINES.indexOf(m);
-      if (idx > 0 && MAGAZINES[idx - 1].type === 'pdf') {
-        prefetchPdf(MAGAZINES[idx - 1].pdfUrl);
-      }
-      if (idx < MAGAZINES.length - 1 && MAGAZINES[idx + 1].type === 'pdf') {
-        prefetchPdf(MAGAZINES[idx + 1].pdfUrl);
-      }
+      if (idx > 0 && MAGAZINES[idx - 1].type === 'pdf') prefetchPdf(MAGAZINES[idx - 1].pdfUrl);
+      if (idx < MAGAZINES.length - 1 && MAGAZINES[idx + 1].type === 'pdf') prefetchPdf(MAGAZINES[idx + 1].pdfUrl);
     }
   }
 
+  function open(id) {
+    select(id);
+    mainEl.scrollIntoView({ block: 'start' });
+  }
+
+  /* ---------- Menu ---------- */
   function renderFilters() {
     filtersEl.innerHTML = '';
     ['All', ...consoles].forEach(name => {
@@ -1088,8 +821,7 @@
     // Every typed word must appear in the description (case-insensitive)
     const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
     const items = MAGAZINES.filter(m => {
-      // The READMEOW page (html) always shows
-      const inConsole = m.type === 'html' || activeConsole === 'All' || m.console === activeConsole;
+      const inConsole = m.type !== 'html' && (activeConsole === 'All' || m.console === activeConsole);
       const desc = (m.description || '').toLowerCase();
       return inConsole && terms.every(t => desc.includes(t));
     });
@@ -1108,33 +840,14 @@
       const li = document.createElement('li');
       const btn = document.createElement('button');
       btn.dataset.id = m.id;
-      btn.innerHTML = '<span class="title"></span><span class="meta"></span><span class="kind"></span>' +
-        '<span class="issue"></span><span class="desc"></span><span class="cover"></span><span class="open">open full view</span>';
-      // Title first, then the tagline and tags in a quieter line
+      btn.innerHTML = '<span class="title"></span><span class="sub"><span class="kind"></span><span class="meta"></span></span>';
       btn.querySelector('.title').textContent = m.title;
       btn.title = m.tagline || '';
-      btn.querySelector('.issue').textContent = m.issue || '';
-      btn.querySelector('.desc').textContent = m.description || '';
-      const cover = btn.querySelector('.cover');
-      cover.dataset.id = m.id;
-      coverObserver.observe(cover);
       btn.querySelector('.kind').textContent = m.console || (m.type === 'pdf' ? 'PDF' : m.type === 'html' ? 'HTML' : 'Internet Archive');
       const meta = btn.querySelector('.meta');
       meta.textContent = m.tagline || '';
-      if (m.isNew) {
-        const tag = document.createElement('span');
-        tag.className = 'tag tag-new';
-        tag.textContent = 'new';
-        meta.appendChild(tag);
-      }
       btn.setAttribute('aria-current', String(m.id === currentId));
-      btn.addEventListener('click', () => {
-        if (CATALOG_DESIGNS.includes(document.documentElement.dataset.design)) { popOutViewer(m.id); return; }
-        select(m.id);
-        if (document.documentElement.dataset.design === 'gopher') {
-          document.querySelector('.main').scrollIntoView({ block: 'start' });
-        }
-      });
+      btn.addEventListener('click', () => open(m.id));
       li.appendChild(btn);
       listEl.appendChild(li);
     });
@@ -1146,6 +859,7 @@
     renderPdfPage();
   }
 
+  // Called by the notes files ("open these notes in an external window")
   function openNotesWindow() {
     const noteEl = document.getElementById('note-webmaster');
     if (!noteEl) return;
@@ -1155,13 +869,13 @@
     tmp.querySelectorAll('.no-popout').forEach(el => el.remove());
     const content = tmp.innerHTML;
     const cs = getComputedStyle(document.documentElement);
-    const vars = ['--bg', '--text', '--text-2', '--muted', '--line', '--line-2', '--bright', '--blue', '--warn', '--warn-line']
+    const vars = ['--bg', '--text', '--text-2', '--muted', '--line', '--line-2', '--bright', '--blue']
       .map(v => `${v}: ${cs.getPropertyValue(v).trim()};`).join(' ');
     const htmlContent = `<!DOCTYPE html>
-<html><head><meta charset="UTF-8"><link rel="stylesheet" href="https://fonts.cdnfonts.com/css/w95fa"><style>
-:root { ${vars} color-scheme: ${document.documentElement.dataset.theme}; }
+<html><head><meta charset="UTF-8"><style>
+:root { ${vars} --warn: #b33a3a; --warn-line: #e0b0b0; color-scheme: light; }
 * { box-sizing: border-box; }
-body { margin: 0; padding: 40px; background: var(--bg); color: var(--text); font-family: 'W95FA', monospace; font-size: 15px; line-height: 1.8; max-width: 900px; }
+body { margin: 0; padding: 40px; background: var(--bg); color: var(--text); font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px; line-height: 1.8; max-width: 900px; }
 p { margin: 0 0 14px 0; }
 ul { margin: 0 0 14px 0; padding-left: 20px; }
 li { margin-bottom: 10px; }
@@ -1182,8 +896,7 @@ function jumpToPdfPageFromNotes(pageNum) {
 }
 <\/script></body></html>`;
     const blob = new Blob([htmlContent], { type: 'text/html' });
-    const url = URL.createObjectURL(blob);
-    window.open(url, 'notes', 'popup=yes,width=900,height=700,resizable=yes,scrollbars=yes');
+    window.open(URL.createObjectURL(blob), 'notes', 'popup=yes,width=900,height=700,resizable=yes,scrollbars=yes');
   }
 
   // Helper for notes files to jump to PDF pages
@@ -1196,127 +909,18 @@ function jumpToPdfPageFromNotes(pageNum) {
     renderList();
   });
 
-  /* ------------------------------------------------------------
-     DEV: design picker. Shift+←/→ cycles designs, Shift+↑/↓ flips
-     dark/light. Delete this block, #hud and the .hud CSS once a
-     design is chosen.
-     ------------------------------------------------------------ */
-  const DESIGNS = ['gopher', 'frames', 'mono', 'ledger'];
-  const THEMES = ['light', 'dark'];
-  const root = document.documentElement;
-  const hud = document.getElementById('hud');
-  let hudTimer;
-
-  function applyLook(design, theme, announce = true, save = true) {
-    const designChanged = root.dataset.design !== design;
-    root.dataset.design = design;
-    root.dataset.theme = theme;
-    if (save) { try { localStorage.setItem('portfolio-look', JSON.stringify({ design, theme })); } catch (e) {} }
-    const frame = viewerWrap.querySelector('iframe');
-    if (frame && frame.contentWindow) frame.contentWindow.postMessage({ theme }, '*');
-    if (designChanged) {
-      // Each design gives the viewer a different size without resizing the window, so embedded viewers keep their old layout
-      window.dispatchEvent(new Event('resize'));
-      if (frame && /^https:\/\/archive\.org\//.test(frame.src)) viewerWrap.appendChild(frame);
-    }
-    const pad = n => String(n).padStart(2, '0');
-    hud.textContent = `${pad(DESIGNS.indexOf(design) + 1)}/${pad(DESIGNS.length)} · ${theme}  │  ⇧←→ design  ⇧↑↓ theme`;
-    if (announce) {
-      hud.classList.add('flash');
-      clearTimeout(hudTimer);
-      hudTimer = setTimeout(() => hud.classList.remove('flash'), 900);
-    }
-  }
-
-  function lookKey(key) {
-    const design = root.dataset.design, theme = root.dataset.theme;
-    const step = (list, cur, d) => list[(list.indexOf(cur) + d + list.length) % list.length];
-    if (key === 'ArrowRight') applyLook(step(DESIGNS, design, 1), theme);
-    else if (key === 'ArrowLeft') applyLook(step(DESIGNS, design, -1), theme);
-    else if (key === 'ArrowUp' || key === 'ArrowDown') applyLook(design, step(THEMES, theme, 1));
-    else return false;
-    return true;
-  }
-
-  document.addEventListener('keydown', e => {
-    if (!e.shiftKey || e.ctrlKey || e.altKey || e.metaKey) return;
-    // Shift+arrows select text, so leave them alone while a field has content
-    const t = e.target;
-    if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) && t.value) return;
-    if (lookKey(e.key)) e.preventDefault();
-  });
-
-  // The terminal page lives in an iframe, so it forwards the same keys to us
-  window.addEventListener('message', e => {
-    const frame = viewerWrap.querySelector('iframe');
-    if (frame && e.source === frame.contentWindow && e.data && e.data.type === 'look-key') lookKey(e.data.key);
-  });
-
-  // Phones: swipe left/right to change design (skipped over anything that scrolls sideways, and over fields)
-  (function () {
-    let sx = 0, sy = 0, st = 0, ok = false;
-    const blocked = el => {
-      for (; el && el !== document.body; el = el.parentElement) {
-        if (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return true;
-        if (el.scrollWidth > el.clientWidth + 1 && /(auto|scroll)/.test(getComputedStyle(el).overflowX)) return true;
-      }
-      return false;
-    };
-    document.addEventListener('touchstart', e => {
-      const t = e.touches[0];
-      ok = e.touches.length === 1 && window.innerWidth <= 768 && !isPopout && !blocked(e.target);
-      sx = t.clientX; sy = t.clientY; st = Date.now();
-    }, { passive: true });
-    document.addEventListener('touchend', e => {
-      if (!ok) return;
-      ok = false;
-      const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
-      if (Date.now() - st > 600 || Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 2) return;
-      lookKey(dx < 0 ? 'ArrowRight' : 'ArrowLeft');
-    }, { passive: true });
-  })();
-
-  // Keep a pop-out window in step with the main window
-  window.addEventListener('storage', e => {
-    if (e.key !== 'portfolio-look' || !e.newValue) return;
-    try {
-      const l = JSON.parse(e.newValue);
-      if (DESIGNS.includes(l.design) && THEMES.includes(l.theme)) applyLook(l.design, l.theme, false, false);
-    } catch (err) {}
-  });
-
-  applyLook(
-    DESIGNS.includes(root.dataset.design) ? root.dataset.design : 'gopher',
-    THEMES.includes(root.dataset.theme) ? root.dataset.theme : 'light',
-    false,
-    false
-  );
-
-  const collapseBtn = document.getElementById('menu-collapse');
-  collapseBtn.addEventListener('click', () => {
-    const collapsed = document.querySelector('.app').classList.toggle('menu-collapsed');
-    collapseBtn.textContent = collapsed ? ">" : "<";
-    const label = collapsed ? 'Expand list' : 'Collapse list';
-    collapseBtn.setAttribute('aria-label', label);
-    collapseBtn.title = label;
-  });
-
+  renderRanking();
   renderFilters();
   renderList();
 
-  // Open from a shared link (#IDENTIFIER), featured item, or pick a random magazine
+  document.getElementById('readmeow-link').addEventListener('click', e => {
+    e.preventDefault();
+    open('READMEOW');
+  });
+
+  // Nothing heavy loads until something is opened: only a shared link (#IDENTIFIER) opens a viewer on load
   const hash = decodeURIComponent(location.hash.slice(1));
-  if (hash) {
-    select(hash, false);
-  } else {
-    const featured = MAGAZINES.find(m => m.featured);
-    if (featured) {
-      select(featured.id, false);
-    } else {
-      const randomId = MAGAZINES[Math.floor(Math.random() * MAGAZINES.length)].id;
-      select(randomId, false);
-    }
-  }
+  if (hash) select(hash, false);
 </script>
 
 </body>

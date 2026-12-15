@@ -20,38 +20,48 @@
     a:hover { color: var(--bright); }
 
     .term { max-width: 940px; margin: 0 auto; padding: 32px 22px 100px; }
-    .cmd { margin: 30px 0 8px; color: var(--bright); }
+    .cmd { margin: 22px 0 0; padding: 6px 14px; background: #1b3f9f; color: #fff; border: 2px solid #1f3a93; border-bottom: 2px solid #fff; }
     .cmd:first-child { margin-top: 0; }
-    .p { color: var(--blue); }
-    .path { color: var(--faint); }
-    .out { margin: 0; padding-left: 6ch; }
+    .p { color: #ffe14d; }
+    .path { color: #c9d4f5; }
+    .out { margin: 0; padding: 10px 14px; background: #f7d9ee; color: #000; border: 2px solid #1f3a93; border-top: 0; }
     .out > * + * { margin-top: 6px; }
-    .out h1 { margin: 0; font-size: 32px; line-height: 1.2; color: var(--bright); }
-    .muted { color: var(--dim); }
-    .up { color: var(--blue); font-style: italic; }
+    .out h1 { margin: 0; font-size: 32px; line-height: 1.2; }
+    .out a { color: #1b3f9f; font-weight: 700; }
+    .out a:hover { color: #d81b60; }
+    .out.banner { margin-bottom: 0; padding: 14px 22px; background: #1b3f9f; color: #fff; border-top: 0; }
+    .out.banner h1 { font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", "Yu Gothic", "Meiryo", "Helvetica Neue", Arial, sans-serif; font-size: 46px; font-weight: 900; line-height: 1.1; letter-spacing: -0.01em; color: #2f9e55; transform: scale(0.95, 1.3); transform-origin: 0 50%; margin-bottom: 8px; }
+    .out.banner .muted { color: #fff; }
+    .out.banner .up { color: #ffe14d; }
+    .out.banner a { color: #ffe14d; }
+    .out.banner a:hover { color: #fff; }
+    .muted { color: #333; }
+    .up { color: #1b3f9f; font-style: italic; }
     pre { margin: 0; font: inherit; white-space: pre-wrap; }
-    .favs > div { padding-left: 2ch; text-indent: -2ch; }
-    .favs > div + div { margin-top: 2px; }
-    .favs .name { color: var(--bright); }
-    .favs .sub { color: var(--dim); font-size: 14px; }
-    .favs .plat { color: var(--faint); font-size: 14px; }
-    .shot { display: block; max-width: min(100%, 420px); height: auto; image-rendering: pixelated; border: 1px solid var(--line); padding: 8px; margin-top: 8px; }
-    .cap { color: var(--dim); font-style: italic; font-size: 14px; max-width: 70ch; }
+    .out.favs { padding: 0; background: #fbeadb; }
+    .favs > div { padding: 5px 14px 5px calc(14px + 2ch); text-indent: -2ch; }
+    .favs > div + div { margin-top: 0; }
+    .favs > div:nth-child(even) { background: #fff; }
+    .favs .name { color: #000; font-weight: 700; }
+    .favs .sub { color: #333; font-size: 14px; }
+    .favs .plat { color: #555; font-size: 14px; }
+    .shot { display: block; max-width: min(100%, 420px); height: auto; image-rendering: pixelated; border: 2px solid #000; background: #fff; padding: 8px; }
+    .cap { color: #333; font-style: italic; font-size: 14px; max-width: 70ch; }
     .cursor { display: inline-block; width: 0.6em; height: 1.1em; background: var(--fg); vertical-align: text-bottom; animation: blink 1.1s steps(1) infinite; }
     @keyframes blink { 50% { opacity: 0; } }
 
-    .live { display: flex; margin-bottom: 0; }
+    .live { display: flex; margin-bottom: 0; border-bottom: 2px solid #1f3a93; }
     .live .ps { flex: none; white-space: pre; }
     .live input {
       all: unset;
       flex: 1;
       min-width: 0;
       font: inherit;
-      color: var(--bright);
-      caret-color: var(--fg);
+      color: #fff;
+      caret-color: #ffe14d;
       caret-shape: block;
     }
-    .err { color: var(--err); overflow-wrap: anywhere; }
+    .err { color: #b3123f; overflow-wrap: anywhere; }
     #session .out { margin-bottom: 0; }
     /* scrollbar: square, flat, blue on hover. Chrome 121+ ignores ::-webkit-scrollbar
        when scrollbar-color is set, so the standard props are Firefox-only. */
@@ -64,7 +74,7 @@
       html { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
     }
 
-    @media (max-width: 600px) { .out h1 { font-size: 24px; } }
+    @media (max-width: 600px) { .out h1 { font-size: 24px; } .out.banner h1 { font-size: 30px; } }
   </style>
 </head>
 <body>
@@ -90,7 +100,7 @@
 
     return `<div class="term">
 ${cmd('cat README.md')}
-<div class="out">
+<div class="out banner">
   <h1>${esc(d.title)}</h1>
   <div class="muted">${md(d.intro)}</div>
   <div class="up">${md(d.updated)}</div>
