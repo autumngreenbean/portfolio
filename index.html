@@ -232,16 +232,19 @@
     @media (max-width: 768px) {
       :root { --pad: 14px; }
       .app { margin: 0; }
-      .top { flex-wrap: wrap; gap: 8px 12px; margin-top: 34px; padding: 10px 14px; min-height: 0; }
+      .top { flex-wrap: wrap; gap: 12px 12px; margin-top: 34px; padding: 16px 14px; min-height: 0; }
       .page-tag { flex-direction: column; align-items: flex-start; gap: 3px; font-size: 28px; min-width: 0; }
       .page-tag span + span { margin-left: 0; }
       .top-no b { margin: 0 -40px 16px 0; font-size: 26px; -webkit-text-stroke-width: 4px; }
+      .top-no { transform: translateY(-14px); }
       .top-no i { margin-top: -34px; font-size: 76px; }
-      .top-blurb { flex-basis: 100%; max-width: none; margin: 0; }
+      .top-blurb { flex-basis: 100%; max-width: none; margin: 4px 0 0; }
       .rank-card { grid-template-columns: 48px minmax(0, 1fr); }
       .rank-card .rank-no { font-size: 46px; }
       .rank-body { grid-template-columns: 96px minmax(0, 1fr); gap: 6px 10px; padding: 8px; }
       .r-title { font-size: 16px; }
+      .r-info { grid-template-rows: none; grid-auto-flow: row; grid-auto-columns: minmax(0, 1fr); }
+      .r-info .bul { white-space: normal; font-size: 12px; }
       .rank-row { grid-template-columns: 48px minmax(0, 1fr); }
       .rank-row .rank-no { font-size: 26px; }
       .rank-row .r-meta { display: none; }
@@ -259,7 +262,7 @@
     <header class="top">
       <h1 class="page-tag"><span>kitten's</span><span lang="zh-Hans">小猫的十大精选</span></h1>
       <div class="top-no" aria-hidden="true"><b>TOP</b><i>10</i></div>
-      <p class="top-blurb">Scanned game manuals &amp; magazines from my shelf. Ranks 1-5 are what I'm playing now, 6-10 are favorites. New here? Start with <a href="#READMEOW" id="readmeow-link">READMEOW</a>.</p>
+      <p class="top-blurb">My favorite scanned game manuals &amp; magazines from the 90s and early 2000s. New here? Start with <a href="#READMEOW" id="readmeow-link">READMEOW</a>.</p>
     </header>
 
     <div class="rank-page">
@@ -385,7 +388,7 @@
  {
     id: "super-puyo-puyo-2-manual",
     genre: "PUZZLE",
-    publisher: "BANPRESTO",
+    publisher: "Compile",
     multiplayer: true,
     type: "pdf",
     pdfUrl: "pdfs/Super Puyo Puyo 2.pdf",
@@ -449,7 +452,7 @@
     // https://archive.org/details/CastlevaniaLamentOfInnocenceManual/page/n7/mode/2up
     id: "Adventures_of_Cookie_and_Cream",
     genre: "PUZZLE PLATFORMER",
-    publisher: "Agetec",
+    publisher: "FromSoftware",
     multiplayer: true,
     type: "pdf",
     pdfUrl: "pdfs/Adventures of Cookie & Cream, The (USA).pdf",

@@ -1,7 +1,7 @@
 {
   "title": "# archive",
   "intro": "autumn's media collection",
-  "updated": "last updated 12-03-26: added new themes and cleaned up",
+  "updated": "last updated 12-14-26: new green gradient theme",
   "about": "this site is inspired by [archive.org](https://archive.org), and other collections: [spriter's resource](https://www.spriters-resource.com/) and [modeler's resource](https://www.modelersresource.com/).",
   "todo": {
     "look": [
@@ -36,7 +36,7 @@
       "caption": "i originally intended to build an assets collection, but printed media is my newest interest and is fun to explore and display."
     }
   },
-  "playing": "I'm currently playing `Once Upon a Katamari` (Switch 2), `Baroque` (Sega Saturn), `Kuru Kuru Kurin` (GBA), `Pokemon Mystery Dungeon Explorers of Time` (3DS), and others from the SNES and NES collections.",
+  "playing": "I'm currently playing games from the NES and SNES collections, and Baroque on the Sega Saturn.",
   "favorites": [
     "Risk of Rain [Returns][2] (PC)",
     "Final Fantasy [Revenant Wings] (DS)",
