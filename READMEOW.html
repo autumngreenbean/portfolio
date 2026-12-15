@@ -20,11 +20,11 @@
     a:hover { color: var(--bright); }
 
     .term { max-width: 940px; margin: 0 auto; padding: 32px 22px 100px; }
-    .cmd { margin: 22px 0 0; padding: 6px 14px; background: #1b3f9f; color: #fff; border: 2px solid #1f3a93; border-bottom: 2px solid #fff; }
+    .cmd { margin: 22px 0 0; padding: 6px 14px; background: #1b3f9f; color: #fff; border: 1.5px solid #1f3a93; border-bottom: 1.5px solid #fff; }
     .cmd:first-child { margin-top: 0; }
     .p { color: #ffe14d; }
     .path { color: #c9d4f5; }
-    .out { margin: 0; padding: 10px 14px; background: #f7d9ee; color: #000; border: 2px solid #1f3a93; border-top: 0; }
+    .out { margin: 0; padding: 10px 14px; background: #f7d9ee; color: #000; border: 1.5px solid #1f3a93; border-top: 0; }
     .out > * + * { margin-top: 6px; }
     .out h1 { margin: 0; font-size: 32px; line-height: 1.2; }
     .out a { color: #1b3f9f; font-weight: 700; }
@@ -45,12 +45,12 @@
     .favs .name { color: #000; font-weight: 700; }
     .favs .sub { color: #333; font-size: 14px; }
     .favs .plat { color: #555; font-size: 14px; }
-    .shot { display: block; max-width: min(100%, 420px); height: auto; image-rendering: pixelated; border: 2px solid #000; background: #fff; padding: 8px; }
+    .shot { display: block; max-width: min(100%, 420px); height: auto; image-rendering: pixelated; border: 1.5px solid #000; background: #fff; padding: 8px; }
     .cap { color: #333; font-style: italic; font-size: 14px; max-width: 70ch; }
     .cursor { display: inline-block; width: 0.6em; height: 1.1em; background: var(--fg); vertical-align: text-bottom; animation: blink 1.1s steps(1) infinite; }
     @keyframes blink { 50% { opacity: 0; } }
 
-    .live { display: flex; margin-bottom: 0; border-bottom: 2px solid #1f3a93; }
+    .live { display: flex; margin-bottom: 0; border-bottom: 1.5px solid #1f3a93; }
     .live .ps { flex: none; white-space: pre; }
     .live input {
       all: unset;
@@ -74,7 +74,7 @@
       html { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
     }
 
-    @media (max-width: 600px) { .out h1 { font-size: 24px; } .out.banner h1 { font-size: 30px; } }
+    @media (max-width: 600px) { .out h1 { font-size: 24px; } .out.banner h1 { font-size: 30px; } .term { padding: 20px 6px 80px; } }
   </style>
 </head>
 <body>
