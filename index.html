@@ -189,6 +189,16 @@
     .note .webmaster { color: var(--muted); font-size: 0.9em; margin-bottom: 8px; }
     .note a { color: var(--text); }
     .note.hidden { display: none; }
+    .note-shots { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px; }
+    .note-shots { margin-top: 16px; }
+    .note-shots::after { content: ""; flex-grow: 10; }
+    .note-shots[hidden] { display: none; }
+    .note-shots a { box-sizing: border-box; display: block; flex: 1 1 150px; min-width: 0; line-height: 0; border: 1px solid var(--line-2); }
+    .note-shots img { display: block; width: 100%; height: auto; }
+    @media (min-width: 769px) {
+      html:not(.popout) .note.has-shots .note-shots { margin-top: 0; }
+      html:not(.popout) .note.has-shots { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 46%); gap: 24px; align-items: start; }
+    }
 
 
     /* ---------- PDF viewer ---------- */
@@ -359,10 +369,13 @@
     </div>
 
     <section class="note" id="note">
-      <h2 id="note-title"></h2>
-      <p id="note-desc"></p>
-      <div class="webmaster" id="note-webmaster"></div>
-      <a id="note-link" target="_blank" rel="noopener">View on Archive.org</a>
+      <div class="note-text">
+        <h2 id="note-title"></h2>
+        <p id="note-desc"></p>
+        <div class="webmaster" id="note-webmaster"></div>
+        <a id="note-link" target="_blank" rel="noopener">View on Archive.org</a>
+      </div>
+      <div class="note-shots" id="note-shots" hidden></div>
     </section>
   </main>
 
@@ -400,9 +413,9 @@
      genre, publisher, console, multiplayer (true/false) = extra card bullets; blank ones are hidden
      description = card blurb, and the text shown under the viewer
      note        = your webmaster's note (optional)
-     screenshots = folder of screenshots (e.g. "assets/screenshots/<id>"), shown beside the description.
+     screenshots = folder of screenshots (e.g. "assets/games/<gamename>"), shown beside the description.
                    Drop .png/.jpg/.webp/.gif files in it, then run  python3 scripts/make-screenshots.py
-                   (static hosting can't list folders, so that writes assets/screenshots/manifest.json)
+                   (static hosting can't list folders, so that writes assets/games/manifest.json)
 
      TOP 10 (all optional, true to enable; they rank in JSON order):
      "currently-playing": true   ranks 1-5 (big cards)
@@ -424,7 +437,7 @@
 
  {
     id: "Famitsu0555Aug061999",
-    screenshots: "assets/screenshots/Famitsu0555Aug061999",
+    screenshots: "assets/games/famitsu",
     // type: "pdf",
     // pdfUrl: "https://archive.org/details/Famitsu0555Aug061999/page/n21/mode/2up",
     console: "Media",
@@ -439,7 +452,7 @@
    {
     // https://archive.org/details/CastlevaniaLamentOfInnocenceManual/page/n7/mode/2up
     id: "Adventures_of_Cookie_and_Cream",
-    screenshots: "assets/screenshots/Adventures_of_Cookie_and_Cream",
+    screenshots: "assets/games/cookiecream",
     genre: "PUZZLE PLATFORMER",
     publisher: "FromSoftware",
     multiplayer: true,
@@ -452,13 +465,13 @@
     title: "Adventures of Cookie & Cream",
     console: "PS2",
     issue: "2001年4月",
-    description: "Adorable co-op puzzle-platformer for the PS2 and Nintendo DS. FromSoftware once made cute games! We are almost done with this game :3 It's pretty challenging, has boss fights at the end of each themed world, and before each boss fight there are animated cutscenes that are insane 10/10!",
+    description: "Adorable co-op puzzle-platformer for the PS2 and Nintendo DS. FromSoftware once made cute games! We are almost done with this game :3 It's pretty challenging, has boss fights at the end of each themed world, and before each boss fight there are animated cutscenes that are insane 10/10",
     // analysisNote: "castlevania-lament-of-innocence-manual.html",`
     favorite: true
   },
  {
     id: "super-puyo-puyo-2-manual",
-    screenshots: "assets/screenshots/super-puyo-puyo-2-manual",
+    screenshots: "assets/games/puyopuyo2",
     genre: "PUZZLE",
     publisher: "Compile",
     multiplayer: true,
@@ -494,7 +507,7 @@
 {
     // https://archive.org/details/kuru-kuru-kururin-complete-manual-guide-book/
     id: "kuru-kuru-kururin-complete-manual-guide-book",
-    screenshots: "assets/screenshots/kuru-kuru-kururin-complete-manual-guide-book",
+    screenshots: "assets/games/kururin",
     type: "pdf",
     pdfUrl: "pdfs/Kuru Kuru Kururin.pdf",
     genre: "PUZZLE",
@@ -526,7 +539,7 @@
  
 {
     id: "snes_EarthBound_USA",
-    screenshots: "assets/screenshots/snes_EarthBound_USA",
+    screenshots: "assets/games/earthbound",
     genre: "RPG",
     publisher: "Nintendo",
     multiplayer: false,
@@ -556,7 +569,7 @@
   },
   {
     id: "Saru-Getchu-Perfect-Guide-Book",
-    screenshots: "assets/screenshots/Saru-Getchu-Perfect-Guide-Book",
+    screenshots: "assets/games/apeescape",
     // type: "pdf",
     // pdfUrl: "https://archive.org/details/Saru-Getchu-Perfect-Guide-Book/Saru%20Getchu%20Perfect%20Guide%20Book/page/n7/mode/2up",
     console: "PS1",
@@ -572,7 +585,7 @@
 
   {
     id: "manimani_booklet",
-    screenshots: "assets/screenshots/manimani_booklet",
+    screenshots: "assets/games/katamari",
     // pdfUrl: "https://archive.org/details/manimani_booklet/page/n3/mode/2up",
     console: "Switch 2",
     tagline: "OST Booklet",
@@ -595,7 +608,7 @@
   // },
 {
   id: "Mario_Paint_Japan_USA",
-  screenshots: "assets/screenshots/Mario_Paint_Japan_USA",
+  screenshots: "assets/games/mariopaint",
   type: "pdf",
   pdfUrl: "pdfs/Mario%20Paint%20-%20Player's%20Guide%20(1993).pdf",
   console: "SNES",
@@ -609,7 +622,7 @@
 
 {
   id: "super-monkey-ball-2-prima-strategy-guide",
-  screenshots: "assets/screenshots/super-monkey-ball-2-prima-strategy-guide",
+  screenshots: "assets/games/monkeyball2",
   type: "pdf",
   pdfUrl: "pdfs/SuperMonkeyBall2primasOfficialStrategyGuide-2002.pdf",
   console: "Gamecube",
@@ -820,6 +833,43 @@
     setTimeout(() => closeHint.classList.remove('show'), 5000);
   }
 
+  let shotsManifest;
+  function loadShotsManifest() {
+    return shotsManifest ||= fetch('assets/games/manifest.json')
+      .then(r => r.ok ? r.json() : {}).catch(() => ({}));
+  }
+
+  function showScreenshots(m) {
+    const noteEl = document.getElementById('note');
+    const shotsEl = document.getElementById('note-shots');
+    shotsEl.replaceChildren();
+    shotsEl.hidden = true;
+    noteEl.classList.remove('has-shots');
+    if (!m.screenshots) return;
+    loadShotsManifest().then(manifest => {
+      const files = manifest[m.screenshots];
+      if (currentId !== m.id || !files || !files.length) return;
+      const base = m.screenshots.replace(/\/$/, '') + '/';
+      files.forEach((f, i) => {
+        const url = base + encodeURIComponent(f);
+        const a = document.createElement('a');
+        a.href = url; a.target = '_blank'; a.rel = 'noopener';
+        const img = document.createElement('img');
+        img.src = url; img.loading = 'lazy'; img.decoding = 'async';
+        img.alt = m.title + ' screenshot ' + (i + 1);
+        img.addEventListener('load', () => {
+          if (!img.naturalHeight) return;
+          const ar = img.naturalWidth / img.naturalHeight;
+          a.style.flex = ar + ' 1 ' + Math.round(ar * 140) + 'px';
+        });
+        a.appendChild(img);
+        shotsEl.appendChild(a);
+      });
+      shotsEl.hidden = false;
+      noteEl.classList.add('has-shots');
+    });
+  }
+
   function select(id, pushHash = true) {
     const m = MAGAZINES.find(x => x.id === id);
     if (!m) return;
@@ -833,6 +883,7 @@
 
     if (m.hideNote) {
       noteEl.classList.add('hidden');
+      noteEl.classList.remove('has-shots');
       mainEl.classList.add('full-viewer');
     } else {
       noteEl.classList.remove('hidden');
@@ -862,6 +913,7 @@
       const linkEl = document.getElementById('note-link');
       linkEl.style.display = m.analysisNote ? 'none' : '';
       linkEl.href = 'https://archive.org/details/' + encodeURIComponent(m.id);
+      showScreenshots(m);
     }
 
     document.querySelectorAll('.rank-card, .rank-row, .list button').forEach(b =>

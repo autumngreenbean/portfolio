@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Write assets/screenshots/manifest.json: {folder: [filenames]} for every `screenshots:` folder in index.html's MAGAZINES list.
+"""Write assets/games/manifest.json: {folder: [filenames]} for every `screenshots:` folder in index.html's MAGAZINES list.
 
 Usage: python3 scripts/make-screenshots.py
 Static hosting can't list directories, so index.html reads this manifest instead.
@@ -21,6 +21,6 @@ for folder in re.findall(r'\bscreenshots:\s*"([^"]*)"', block):
         manifest[folder] = files
     print(f"{len(files):3d}  {folder}")
 
-out = ROOT / "assets" / "screenshots" / "manifest.json"
+out = ROOT / "assets" / "games" / "manifest.json"
 out.parent.mkdir(parents=True, exist_ok=True)
 out.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
