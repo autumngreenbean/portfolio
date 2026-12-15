@@ -240,6 +240,12 @@
     html.popout .viewer { flex: 1; min-width: 0; height: auto; min-height: 0; align-self: stretch; }
     html.popout .note { flex: 0 0 min(380px, 32vw); padding: 0 0 0 20px; border-left: 1px solid var(--line-2); overflow-y: auto; }
 
+    /* ---------- Stamps: a little row at the very bottom ---------- */
+    .stamps { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 12px; margin: 30px var(--pad) 0; }
+    .stamps:empty, html.popout .stamps { display: none; }
+    .stamps img { display: block; width: 104px; height: auto; image-rendering: pixelated; transition: transform .2s ease; }
+    .stamps img:hover { transform: scale(1.12); }
+
     /* ---------- Music player: a small black panel in the corner. Icons are inline SVG so no browser can swap them for emoji ---------- */
     #yp { position: fixed; left: 12px; bottom: max(12px, env(safe-area-inset-bottom)); z-index: 50; view-transition-name: yp; display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 4px 10px; align-items: center; width: min(340px, calc(100vw - 24px)); padding: 8px 10px; background: #000; color: #fff; border: 1px solid #fff; box-shadow: 4px 4px 0 rgba(0,0,0,.35); font: 11px/1.4 ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-variant-emoji: text; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
     html.popout #yp { display: none; }
@@ -273,7 +279,8 @@
     }
     @media (max-width: 768px) {
       :root { --pad: 14px; }
-      .app { margin: 0; }
+      .app { margin: 0; padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+      .stamps img { width: 84px; }
       .top { flex-wrap: wrap; gap: 12px 12px; margin-top: 34px; padding: 16px 14px; min-height: 0; }
       .page-tag { flex-direction: column; align-items: flex-start; gap: 3px; font-size: 28px; min-width: 0; }
       .page-tag span + span { margin-left: 0; }
@@ -358,6 +365,8 @@
       <a id="note-link" target="_blank" rel="noopener">View on Archive.org</a>
     </section>
   </main>
+
+  <div class="stamps" id="stamps" aria-hidden="true"></div>
 </div>
 
 <div class="close-hint" id="close-hint" aria-hidden="true">Ctrl-W to close</div>
@@ -1053,6 +1062,25 @@ function jumpToPdfPageFromNotes(pageNum) {
   });
 
   paint();
+})();
+</script>
+
+<script>
+/* Stamps: drop an image in assets/stamps/ and add its filename here. */
+(function () {
+  const STAMPS = ['1.jpg', '2.jpeg','3.jpeg','4.jpg'];
+  const box = document.getElementById('stamps');
+  if (!box) return;
+  STAMPS.forEach(f => {
+    const img = new Image();
+    img.alt = '';
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    img.draggable = false;
+    img.src = 'assets/stamps/' + encodeURIComponent(f);
+    img.addEventListener('error', () => img.remove());
+    box.appendChild(img);
+  });
 })();
 </script>
 
