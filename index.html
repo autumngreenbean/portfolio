@@ -116,7 +116,7 @@
     .r-title { display: block; font-family: var(--font-title); font-size: 22px; font-weight: 900; line-height: 1.25; zoom: 0.95; color: var(--blue); }
     .r-meta { display: block; margin-top: 2px; font-family: var(--font-bul); font-size: 12px; font-weight: 500; color: #000; }
     .r-meta:empty { display: none; }
-    .r-meta::before, .r-info .bul::before { content: ""; display: inline-block; width: 0.8em; height: 0.8em; margin-right: 0.3em; border-radius: 50%; background: currentColor; vertical-align: -0.05em; }
+    .r-meta::before, .r-info .bul::before { content: ""; display: inline-block; width: 0.8em; height: 0.8em; margin-right: 0.15em; border-radius: 50%; background: currentColor; vertical-align: -0.05em; }
     .r-info { display: grid; grid-template-rows: repeat(3, auto); grid-auto-flow: column; grid-auto-columns: max-content; justify-content: start; gap: 0 26px; margin-top: 4px; }
     .r-info:empty { display: none; }
     .r-info .bul { font-family: var(--font-bul); font-size: 13px; font-weight: 500; line-height: 1.45; color: #000; white-space: nowrap; }
@@ -397,7 +397,7 @@
      tagline     = quiet line next to the title in the menu
      title       = the game / magazine name
      issue       = issue label / year shown under the card title
-     genre, publisher, rating, multiplayer (true/false) = extra card bullets; blank ones are hidden
+     genre, publisher, console, multiplayer (true/false) = extra card bullets; blank ones are hidden
      description = card blurb, and the text shown under the viewer
      note        = your webmaster's note (optional)
 
@@ -447,7 +447,7 @@
     title: "Adventures of Cookie & Cream",
     console: "PS2",
     issue: "2001年4月",
-    description: "A unique cooperative puzzle-platformer for the PS2 and Nintendo DS.",
+    description: "Adorable co-op puzzle-platformer for the PS2 and Nintendo DS. FromSoftware once made cute games! We are almost done with this game :3 It's pretty challenging, has boss fights at the end of each themed world, and before each boss fight there are animated cutscenes that are insane in many ways. 10/10!",
     // analysisNote: "castlevania-lament-of-innocence-manual.html",
     favorite: true
   },
@@ -460,9 +460,9 @@
     pdfUrl: "pdfs/Super Puyo Puyo 2.pdf",
     console: "SNES",
     tagline: "Jelly",
-    title: "Super Puyo Puyo 2 (SNES)",
+    title: "Super Puyo Puyo 2",
     issue: "1995年12月",
-    description: "Match Puyos against a rival. I've been addicted to this game. The way the jellies combine is heavenly but the CPU AI is scary. Once I figure out this tech I will be a new evolved entity.",
+    description: "Match-4 slimey Puyos against a strange rival. I've been addicted to this game. The way the jellies combine is heavenly but the CPU AI is scary. Once I figure out this tech I will be a new evolved entity. I'm playing this on an SNES emulator you can download from the App Store.",
     // analysisNote: "pc-page-guru-1994-04.html",
     featured: true,
     "currently-playing": true,
@@ -479,7 +479,7 @@
     tagline: "Roguelite Dungeon Crawler",
     title: "Baroque",
     issue: "1998年5月",
-    description: "",
+    description: "This variation of Baroque on the Sega Saturn is esteemed as the 'best' variation of all the console editions.",
     analysisNote: "baroque.html",
     "currently-playing": true,
     featured: true,
@@ -524,8 +524,7 @@
     // pdfUrl: "pdfs/EarthBound (USA).pdf",
     console: "SNES",
     tagline: "Mother 2",
-    console: "SNES",
-    title: "EarthBound (SNES)",
+    title: "EarthBound",
     issue: "1994年8月",
     description: "",
     "currently-playing": true,    
@@ -708,7 +707,7 @@
       m.issue,
       m['currently-playing'] ? 'PLAYING' : 'PLAYED',
       m.publisher,
-      m.rating && 'Rating: ' + m.rating,
+      m.console,
       m.multiplayer === undefined ? '' : m.multiplayer ? 'MULTIPLAYER' : 'SINGLEPLAYER'
     ];
     bullets.filter(Boolean).forEach(t => info.appendChild(el('span', 'bul', t)));
