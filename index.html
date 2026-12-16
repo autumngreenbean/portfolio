@@ -176,8 +176,9 @@
     .count { color: var(--muted); }
 
     /* ---------- Viewer + notes ---------- */
-    .main { position: relative; display: flex; flex-direction: column; gap: 20px; width: min(calc(100% - 2 * var(--pad)), 1064px); margin: 22px auto 0; padding: 24px var(--pad); background: #fff; border: 2px solid var(--navy); }
-    html.popout .main { width: auto; margin: 0; padding: 0; border: 0; background: transparent; }
+    .main { position: relative; display: flex; flex-direction: column; gap: 20px; margin: 22px var(--pad) 0; padding: 24px var(--pad); background: #fff; border: 2px solid var(--navy); }
+    html.popout .main { margin: 0; padding: 0; border: 0; background: transparent; }
+    html:not(.popout) .main.is-html { width: min(calc(100% - 2 * var(--pad)), 1064px); margin-inline: auto; }
     .main[hidden] { display: none; }
     .viewer { position: relative; flex: none; height: 100vh; min-height: 0; overflow-x: auto; overflow-y: hidden; }
     .viewer iframe { position: relative; width: 100%; height: 100%; border: 0; display: block; background: transparent; }
