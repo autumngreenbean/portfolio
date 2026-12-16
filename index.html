@@ -122,6 +122,7 @@
     .r-info .bul { font-family: var(--font-bul); font-size: 13px; font-weight: 500; line-height: 1.45; color: #000; white-space: nowrap; }
     .r-desc { font-family: var(--font-desc); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; grid-column: 2; grid-row: 2; align-self: start; font-size: 12px; font-weight: 100; line-height: 1.6; letter-spacing: -0.02em; zoom: 1.05; color: #000; }
     .r-desc:empty { display: none; }
+    .r-desc .box { display: inline; margin: 0; padding: 0; border: 0; background: none; }
 
     .rank-row { grid-template-columns: 78px minmax(0, 1fr) auto; }
     .rank-row .rank-no { font-size: 40px; --nx: 1; --ny: 1; }
@@ -186,6 +187,8 @@
 
     .note h2 { margin: 0 0 4px; font-size: 1em; font-weight: 500; color: var(--bright); }
     .note p { margin: 0 0 8px; max-width: 72ch; color: var(--text-2); }
+    .muted { color: var(--muted); }
+    .box { display: block; margin: 8px 0; padding: 8px 12px; background: var(--peach-2); border: 1.5px solid var(--navy); }
     .note .webmaster { color: var(--muted); font-size: 0.9em; margin-bottom: 8px; }
     .note a { color: var(--text); }
     .note.hidden { display: none; }
@@ -399,280 +402,9 @@
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="pdf-viewer.js"></script>
+<script src="data.js"></script>
 <script>
-  /* ------------------------------------------------------------
-     EDIT THIS LIST to add titles. Separate entries with commas.
-     id          = the identifier from the archive.org URL
-                   (archive.org/details/THIS_PART)
-     console     = filter group and first column in the menu, e.g. "SNES"
-                   or "Publications". Items without one only
-                   show under "All"
-     tagline     = quiet line next to the title in the menu
-     title       = the game / magazine name
-     issue       = issue label / year shown under the card title
-     genre, publisher, console, multiplayer (true/false) = extra card bullets; blank ones are hidden
-     description = card blurb, and the text shown under the viewer
-     note        = your webmaster's note (optional)
-     screenshots = folder of screenshots (e.g. "assets/games/<gamename>"), shown beside the description.
-                   Drop .png/.jpg/.webp/.gif files in it, then run  python3 scripts/make-screenshots.py
-                   (static hosting can't list folders, so that writes assets/games/manifest.json)
-
-     TOP 10 (all optional, true to enable; they rank in JSON order):
-     "currently-playing": true   ranks 1-5 (big cards)
-     favorite: true              ranks 6-10 (compact rows)
-     isNew: true                 "new" tag; also fills empty slots (see BACKFILL)
-
-     Thumbnails: run  python3 scripts/make-thumbs.py  after adding an entry.
-     It writes assets/thumbs/<id>.webp; the cards load only those.
-     ------------------------------------------------------------ */
-  const MAGAZINES = [
-{
-  id: "READMEOW",
-  type: "html",
-  htmlPath: "READMEOW.html",
-  tagline: "READMEOW.md",
-  title: "readmeow",
-  hideNote: true
-},
-
- {
-    id: "Famitsu0555Aug061999",
-    screenshots: "assets/games/famitsu",
-    // type: "pdf",
-    // pdfUrl: "https://archive.org/details/Famitsu0555Aug061999/page/n21/mode/2up",
-    console: "Media",
-    favorite: true,
-    tagline: "Layouts",
-    title: "Famitsu",
-    issue: "1999年8月6日",
-    description: "Famitsu magazine issue from August 6, 1999.",
-    note: "Kitten's note: Layouts to die for. p.107-121 . . . !!!   Best viewed in 2-page mode."
-  },
-    // https://archive.org/details/snes_EarthBound_USA
-   {
-    // https://archive.org/details/CastlevaniaLamentOfInnocenceManual/page/n7/mode/2up
-    id: "Adventures_of_Cookie_and_Cream",
-    screenshots: "assets/games/cookiecream",
-    genre: "PUZZLE PLATFORMER",
-    publisher: "FromSoftware",
-    multiplayer: true,
-    type: "pdf",
-    pdfUrl: "pdfs/Adventures of Cookie & Cream, The (USA).pdf",
-    console: "PS2",
-    tagline: "Cookie & Cream",
-    "currently-playing": true,
-    
-    title: "Adventures of Cookie & Cream",
-    console: "PS2",
-    issue: "2001年4月",
-    description: "Adorable co-op puzzle-platformer for the PS2 and Nintendo DS. FromSoftware once made cute games! We are almost done with this game :3 It's pretty challenging, has boss fights at the end of each themed world, and before each boss fight there are animated cutscenes that are insane 10/10",
-    // analysisNote: "castlevania-lament-of-innocence-manual.html",`
-    favorite: true
-  },
- {
-    id: "super-puyo-puyo-2-manual",
-    screenshots: "assets/games/puyopuyo2",
-    genre: "PUZZLE",
-    publisher: "Compile",
-    multiplayer: true,
-    type: "pdf",
-    pdfUrl: "pdfs/Super Puyo Puyo 2.pdf",
-    console: "SNES",
-    tagline: "Jelly",
-    title: "Super Puyo Puyo 2",
-    issue: "1995年12月",
-    description: "Match-4 slimey Puyos against a strange rival. I've been addicted to this game. The way the jellies combine is heavenly but the CPU AI is scary. Once I figure out this tech I will be a new evolved entity. I'm playing this on an SNES emulator you can download from the App Store.",
-    // analysisNote: "pc-page-guru-1994-04.html",
-    featured: true,
-    "currently-playing": true,
-    // isNew: true
-  },
-
-{
-    // https://archive.org/details/baroquemanualscanjpsegasaturn/mode/2up
-    id: "baroquemanualscanjpsegasaturn",
-    genre: "ROGUELIKE RPG",
-    publisher: "Entertainment Software Publishing",
-    multiplayer: false,
-    console: "Saturn",
-    tagline: "Roguelite Dungeon Crawler",
-    title: "Baroque",
-    issue: "1998年5月",
-    description: "This variation of Baroque on the Sega Saturn is esteemed as the 'best' variation of all the console editions.",
-    analysisNote: "baroque.html",
-    "currently-playing": true,
-    featured: true,
-    // isNew: true
-  },
-{
-    // https://archive.org/details/kuru-kuru-kururin-complete-manual-guide-book/
-    id: "kuru-kuru-kururin-complete-manual-guide-book",
-    screenshots: "assets/games/kururin",
-    type: "pdf",
-    pdfUrl: "pdfs/Kuru Kuru Kururin.pdf",
-    genre: "PUZZLE",
-    publisher: "Nintendo",
-    multiplayer: true,
-    console: "GBA",
-    tagline: "Rotating stick game",
-    title: "Kuru Kuru Kururin",
-    issue: "2001年3月",
-    description: "this rotating stick game is addicting and perfect",
-    "currently-playing": true,
-    featured: true,
-    rating: "5/5",
-    // isNew: true
-  },
-  // {
-  //   // https://archive.org/details/CastlevaniaLamentOfInnocenceManual/page/n7/mode/2up
-  //   id: "CastlevaniaLamentOfInnocenceManual",
-  //   // type: "pdf",
-  //   category: "Video Games",
-  //   tagline: "vampires ooo scary!!",
-  //   title: "Castlevania: Lament of Innocence",
-  //   issue: "2003",
-  //   description: "",
-  //   analysisNote: "castlevania-lament-of-innocence-manual.html",
-  //   featured: true,
-  //   isNew: true
-  // },
- 
-{
-    id: "snes_EarthBound_USA",
-    screenshots: "assets/games/earthbound",
-    genre: "RPG",
-    publisher: "Nintendo",
-    multiplayer: false,
-    // type: "pdf",
-    // pdfUrl: "pdfs/EarthBound (USA).pdf",
-    console: "SNES",
-    tagline: "Mother 2",
-    title: "EarthBound",
-    issue: "1994年8月",
-    description: "",
-    "currently-playing": true,    
-    featured: true,
-    // isNew: true
-  },
-  {
-    id: "PC-Page-Guru-1994-04",
-    type: "pdf",
-    pdfUrl: "pdfs/PC_Page_Guru_1994_04_300DPI_Adobe_Acrobat_OCR.pdf",
-    console: "Media",
-    tagline: "",
-    title: "PC-Page Guru",
-    issue: "1994年4月",
-    description: "snippets of 90s Japanese underground internet media",
-    analysisNote: "pc-page-guru-1994-04.html",
-    featured: true,
-    isNew: true,
-  },
-  {
-    id: "Saru-Getchu-Perfect-Guide-Book",
-    screenshots: "assets/games/apeescape",
-    // type: "pdf",
-    // pdfUrl: "https://archive.org/details/Saru-Getchu-Perfect-Guide-Book/Saru%20Getchu%20Perfect%20Guide%20Book/page/n7/mode/2up",
-    console: "PS1",
-    tagline: "",
-    title: "Ape Escape",
-    issue: "1999年5月",
-    description: "The truly perfect guide book.",
-    note: "Kitten's note: What more could you possibly want from a strategy guide?"
-  },
-
-
- 
-
-  {
-    id: "manimani_booklet",
-    screenshots: "assets/games/katamari",
-    // pdfUrl: "https://archive.org/details/manimani_booklet/page/n3/mode/2up",
-    console: "Switch 2",
-    tagline: "OST Booklet",
-    title: "Once Upon a Katamari",
-    issue: "",
-    description: "Once Upon A Katamari Original Soundtrack's digital booklet.",
-    note: "Kitten's note: We are moved to tears by the size of this thing."
-  },
-
-  // {
-  //   id: "space-channel-5-gyun-gyun-book",
-  //   // type: "pdf",
-  //   // pdfUrl: "https://archive.org/details/space-channel-5-gyun-gyun-book/Space%20Channel%205%20Gyun%20Gyun%20Book/page/n31/mode/2up",
-  //   category: "Video Games",
-  //   tagline: "SPACE CHANNEL 5 Guide",
-  //   title: "Space Channel 5 - Gyun Gyun Book",
-  //   issue: "",
-  //   description: "Space Channel 5",
-  //   note: "Kitten's note: What is Gyun Gyun? I have no idea. A fabulously stimulating booklet."
-  // },
-{
-  id: "Mario_Paint_Japan_USA",
-  screenshots: "assets/games/mariopaint",
-  type: "pdf",
-  pdfUrl: "pdfs/Mario%20Paint%20-%20Player's%20Guide%20(1993).pdf",
-  console: "SNES",
-  tagline: "",
-  title: "Mario Paint",
-  issue: "1992年6月",
-  description: "Mario Paint on the Super Nintendo Entertainment System.",
-  note: "Kitten's note: Meow. The perfect game for painting.",
-  favorite: true
-},
-
-{
-  id: "super-monkey-ball-2-prima-strategy-guide",
-  screenshots: "assets/games/monkeyball2",
-  type: "pdf",
-  pdfUrl: "pdfs/SuperMonkeyBall2primasOfficialStrategyGuide-2002.pdf",
-  console: "Gamecube",
-  tagline: "",
-  title: "Super Monkey Ball 2",
-  issue: "2002年8月",
-  description: "Complete guide and strategies for Super Monkey Ball 2.",
-  note: "Kitten's note: I like being a monkey in a ball.",
-  favorite: true
-},
-  // {
-  //   id: "james-p-carse-finite-and-infinite-games",
-  //   // type: "pdf",
-  //   // pdfUrl: "https://archive.org/details/james-p-carse-finite-and-infinite-games/page/11/mode/2up",
-  //   category: "Analysis",
-  //   tagline: "Finite and Infinite Games",
-  //   title: "James P. Carse",
-  //   issue: "1986",
-  //   description: "Finite and Infinite Games by James P. Carse.",
-  //   note: "Kitten's note: The nature of games. A bit silly, but someone had to write about it. The semantics/language is broad enough to make you think about things other than games too, which is nice."
-  // },
-  //   {
-  //     id: "TokyoPop01AugSep1999",
-  //     category: "Anime",
-  //     tagline: "Exclusive Manga",
-  //     title: "TOKYOPOP",
-  //     issue: "Aug/Sep 1999",
-  //     description: "GUNDAM, Knight Rayearth, Parasyte",
-  //     note: "Kitten's note: I haven't read this yet. I'll put notes here later."
-  //   },
-  //   {
-  //     id: "TheNet01Jun1995",
-  //     category: "Computing",
-  //     tagline: "Your CyberSpace Companion",
-  //     title: "The Net",
-  //     issue: "June 1995",
-  //     description: "All about interacting with the Internet.",
-  //     note: "Kitten's note: I haven't read this yet. I'll put notes here later."
-  //   },
-  //   {
-  //     id: "TODAYV02N06",
-  //     category: "Computing",
-  //     tagline: "The Videotex/Computer Magazine",
-  //     title: "Today",
-  //     issue: "Vol. 2, No. 6",
-  //     description: "An exploration in modern computing devices to optimize your everyday life. Computers, devices, software, and games.",
-  //     note: "Kitten's note: I haven't read this yet. I'll put notes here later."
-  //   },
-  ];
-
+  /* Content (MAGAZINES, STAMPS) lives in data.js. */
   const listEl = document.getElementById('list');
   const viewerWrap = document.getElementById('viewer-wrap');
   const filtersEl = document.getElementById('filters');
@@ -703,6 +435,19 @@
       ? [issue] : [m.console, issue];
     return parts.filter(Boolean).join(' · ');
   }
+
+  /* Text in data.js may use <br> <strong> <i> <box> <muted>; everything else is shown literally. */
+  const RICH_TAG = /&lt;(\/?)(br|strong|i|box|muted)\s*\/?&gt;/gi;
+  function richText(s) {
+    const esc = String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    return esc.replace(RICH_TAG, (_, close, name) => {
+      name = name.toLowerCase();
+      if (name === 'br') return close ? '' : '<br>';
+      if (name === 'box' || name === 'muted') return close ? '</span>' : `<span class="${name}">`;
+      return `<${close}${name}>`;
+    });
+  }
+  const plainText = s => String(s ?? '').replace(/<\/?(br|strong|i|box|muted)\s*\/?>/gi, ' ');
 
   function el(tag, cls, text) {
     const e = document.createElement(tag);
@@ -769,7 +514,9 @@
 
     head.append(buildInfo(m));
     const body = el('span', 'rank-body');
-    body.append(shot, head, el('span', 'r-desc', m.description || m.tagline || ''));
+    const desc = el('span', 'r-desc');
+    desc.innerHTML = richText(m.description || m.tagline || '');
+    body.append(shot, head, desc);
     btn.append(no, body);
     return btn;
   }
@@ -891,7 +638,7 @@
 
       document.getElementById('note-title').textContent =
         m.title + (m.issue ? ' – ' + m.issue : '');
-      document.getElementById('note-desc').textContent = m.description || '';
+      document.getElementById('note-desc').innerHTML = richText(m.description);
       const wm = document.getElementById('note-webmaster');
 
       if (m.analysisNote) {
@@ -902,11 +649,11 @@
             wm.style.display = '';
           })
           .catch(() => {
-            wm.textContent = m.note || '';
+            wm.innerHTML = richText(m.note);
             wm.style.display = m.note ? '' : 'none';
           });
       } else {
-        wm.textContent = m.note || '';
+        wm.innerHTML = richText(m.note);
         wm.style.display = m.note ? '' : 'none';
       }
 
@@ -975,7 +722,7 @@
     const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
     const items = MAGAZINES.filter(m => {
       const inConsole = m.type !== 'html' && (activeConsole === 'All' || m.console === activeConsole);
-      const desc = (m.description || '').toLowerCase();
+      const desc = plainText(m.description).toLowerCase();
       return inConsole && terms.every(t => desc.includes(t));
     });
 
@@ -1131,9 +878,8 @@ function jumpToPdfPageFromNotes(pageNum) {
 </script>
 
 <script>
-/* Stamps: drop an image in assets/stamps/ and add its filename here. */
+/* Stamps: the filename list is STAMPS in data.js. */
 (function () {
-  const STAMPS = ['1.jpg', '2.jpeg','3.jpeg','4.jpg'];
   const box = document.getElementById('stamps');
   if (!box) return;
   STAMPS.forEach(f => {

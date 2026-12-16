@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Write assets/games/manifest.json: {folder: [filenames]} for every `screenshots:` folder in index.html's MAGAZINES list.
+"""Write assets/games/manifest.json: {folder: [filenames]} for every `screenshots:` folder in data.js's MAGAZINES list.
 
 Usage: python3 scripts/make-screenshots.py
-Static hosting can't list directories, so index.html reads this manifest instead.
+Static hosting can't list directories, so the page reads this manifest instead.
 """
 import json, re
 from pathlib import Path
@@ -10,8 +10,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 EXTS = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".avif"}
 
-src = (ROOT / "index.html").read_text(encoding="utf-8")
-block = src.split("const MAGAZINES = [", 1)[1].split("\n  ];", 1)[0]
+src = (ROOT / "data.js").read_text(encoding="utf-8")
+block = src.split("const MAGAZINES = [", 1)[1].split("\n];", 1)[0]
 block = "\n".join(l for l in block.splitlines() if not l.strip().startswith("//"))
 manifest = {}
 for folder in re.findall(r'\bscreenshots:\s*"([^"]*)"', block):

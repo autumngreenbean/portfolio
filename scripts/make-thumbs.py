@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build assets/thumbs/<id>.webp for every entry in index.html's MAGAZINES list.
+"""Build assets/thumbs/<id>.webp for every entry in data.js's MAGAZINES list.
 
 Usage: python3 scripts/make-thumbs.py [--force] [id ...]
 Skips thumbs that already exist unless --force. Needs Pillow and pdftoppm (poppler).
@@ -16,8 +16,8 @@ QUALITY = 78
 
 
 def entries():
-    src = (ROOT / "index.html").read_text(encoding="utf-8")
-    block = src.split("const MAGAZINES = [", 1)[1].split("\n  ];", 1)[0]
+    src = (ROOT / "data.js").read_text(encoding="utf-8")
+    block = src.split("const MAGAZINES = [", 1)[1].split("\n];", 1)[0]
     block = "\n".join(l for l in block.splitlines() if not l.strip().startswith("//"))
     for obj in re.findall(r"\{[^{}]*\}", block):
         field = lambda k: (re.search(r'\b%s:\s*"([^"]*)"' % k, obj) or [None, None])[1]

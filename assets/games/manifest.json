@@ -1,4 +1,9 @@
 {
+  "assets/games/terranigma": [
+    "bubble.jpeg",
+    "cutscene.png",
+    "menu.png"
+  ],
   "assets/games/cookiecream": [
     "364b1abc-b4af-436f-a92d-d7a4e20a5647.jpg",
     "cd.png"
