@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>READMEOW (dev)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+1p:wght@500;700;900&family=Noto+Sans+SC:wght@500;700;900&display=swap">
+  <style>
+    /* DEV VERSION. Laid out on the reference spread's 483px grid: every size is N * --u, where --u = 1/483 of the page width.
+       x/y/width numbers in the comments are the reference's pixel coordinates. Sections carry data-n numbers (toggle in the top bar).
+       Page copy lives in the CONTENT / FAVS / SITES blocks in the script. */
+    * { box-sizing: border-box; }
+    :root {
+      --sans: "M PLUS 1p", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --zh: "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "M PLUS 1p", sans-serif;
+      --pink: #ebd0da; --blue: #a9bcdf; --navy: #232d78; --brown: #3f2527; --ink: #0b1a28;
+      --green: #bccb78; --cream: #eef1ee; --grid: #5f6154; --oval: #b9b4da;
+    }
+    html, body { margin: 0; background: #1a1a1a; }
+    body { font-family: var(--sans); }
+    .bar { display: flex; gap: 14px; align-items: center; padding: 6px 14px; background: #000; color: #ffd24a; font: 12px/1.4 ui-monospace, Menlo, Consolas, monospace; }
+    .bar label { color: #fff; cursor: pointer; }
+
+    .page { width: 100%; padding: clamp(20px, 9vw, 150px); background: var(--pink); }
+    .wrap { width: 100%; max-width: 760px; margin: 0 auto; container-type: inline-size; }
+    .sheet { --u: max(calc(100cqw / 483), 1.6px); color: #111; }
+    .sec { position: relative; }
+    body.nums .sec::before { content: attr(data-n); position: absolute; left: -2px; top: -2px; z-index: 5; min-width: 16px; padding: 0 4px; background: #111; color: #ffd24a; font: 700 10px/16px ui-monospace, Menlo, monospace; text-align: center; opacity: .85; pointer-events: none; }
+    a { color: #1b2a7a; font-weight: 700; }
+    svg text { font-family: var(--sans); }
+
+    .row { display: grid; align-items: start; }
+    .r1 { grid-template-columns: 208fr 275fr; }                                   /* banner x3..208 | intro x217..481 */
+    .r2 { grid-template-columns: calc(var(--u) * 118) calc(var(--u) * 352); column-gap: calc(var(--u) * 6); padding-left: calc(var(--u) * 5); margin-top: calc(var(--u) * 7); }   /* y108 */
+    .r3 { grid-template-columns: calc(var(--u) * 355) calc(var(--u) * 111); column-gap: calc(var(--u) * 6); padding-left: calc(var(--u) * 11); margin-top: calc(var(--u) * 10); }  /* y255 */
+
+    /* 1: title banner (x3 y4 205x97): scalloped brown plate, tan rules, blocky white type */
+    .banner { margin-left: calc(var(--u) * 3); margin-top: calc(var(--u) * 4); width: calc(var(--u) * 205); aspect-ratio: 205 / 97; }
+    .banner svg { display: block; width: 100%; height: 100%; }
+    .banner text { font-weight: 900; fill: #f2ede6; stroke: #f2ede6; stroke-width: .7; paint-order: stroke; }
+
+    /* 2 / 11: two-column bilingual text */
+    .two { display: grid; grid-template-columns: calc(var(--u) * 124) calc(var(--u) * 124); column-gap: calc(var(--u) * 16); font-size: calc(var(--u) * 7.4); line-height: calc(var(--u) * 12); color: #6e6068; }
+    .r1 .two { margin: calc(var(--u) * 10) 0 0 calc(var(--u) * 9); }              /* x217 y14 */
+    .two p, .blurb p { margin: 0; }
+    .two .zh { font-family: var(--zh); font-weight: 500; }
+
+    /* 3 / 7: oval heading: long lavender oval, heavy navy type fitted to its width */
+    .pill { background: var(--oval); border-radius: 50%; box-shadow: 0 0 calc(var(--u) * 4) calc(var(--u) * 1.5) var(--oval); }
+    .pill svg { display: block; width: 100%; height: auto; overflow: visible; }
+    .pill text { font-weight: 900; fill: var(--navy); stroke: var(--navy); stroke-width: .5; }
+    .blurb { font-size: calc(var(--u) * 7); line-height: calc(var(--u) * 13.3); color: #86747f; font-family: var(--zh); font-weight: 500; }
+    .blurb.l { margin: calc(var(--u) * 4) calc(var(--u) * 5) 0 calc(var(--u) * 7); }
+    .blurb.r { margin: calc(var(--u) * 4) calc(var(--u) * 3) 0 calc(var(--u) * 5); }
+    .blurb p + p { margin-top: calc(var(--u) * 6); }
+    .blurb a { color: #5a4f9a; }
+
+    /* 5 / 6: black rounded header bar, black column row, then white / yellow-green rows */
+    .tbl-bar { margin: 0; height: calc(var(--u) * 15); display: flex; align-items: center; justify-content: center; background: var(--ink); color: #d6dbd4; border-radius: calc(var(--u) * 5);
+      font: 700 calc(var(--u) * 8.4) / 1 var(--zh); letter-spacing: .18em; white-space: nowrap; }
+    .tbl-bar small { font-weight: 500; letter-spacing: .08em; opacity: .75; margin-left: .8em; }
+    .tbl-scroll { overflow-x: auto; margin-top: calc(var(--u) * 5); }
+    table { width: 100%; border-collapse: collapse; font-size: calc(var(--u) * 7.2); line-height: 1.2; border: calc(var(--u) * .8) solid var(--grid); }
+    th, td { border: calc(var(--u) * .6) solid var(--grid); padding: 0 calc(var(--u) * 3); height: calc(var(--u) * 13.2); text-align: center; }
+    th { background: #1f1c1a; color: #bdb8ae; font-weight: 500; font-family: var(--zh); cursor: pointer; user-select: none; white-space: nowrap; }
+    th:hover { color: #fff; }
+    th[aria-sort="ascending"]::after { content: " ▲"; font-size: .7em; }
+    th[aria-sort="descending"]::after { content: " ▼"; font-size: .7em; }
+    td { font-weight: 700; color: #1d1d16; background: var(--cream); }
+    tbody tr:nth-child(even) td { background: var(--green); }
+    td.l { text-align: left; }
+    td a { color: #1b2a7a; }
+    .dim { color: #8a8a7a; font-weight: 500; }
+
+    /* 9: blue panel (x9..482 y362), inset in the pink page with rounded corners */
+    .panel { width: calc(var(--u) * 473); margin: calc(var(--u) * 10) 0 calc(var(--u) * 22) calc(var(--u) * 9); padding: calc(var(--u) * 6) calc(var(--u) * 9) calc(var(--u) * 7) calc(var(--u) * 4);
+      background: var(--blue); border-radius: calc(var(--u) * 9); }
+    .headline { display: block; margin: 0 0 calc(var(--u) * 5) calc(var(--u) * 9); width: calc(100% - var(--u) * 14); }
+    .headline svg { display: block; width: 100%; height: auto; overflow: visible; }
+    .headline text { font-weight: 900; fill: #1f2870; stroke: #fff; stroke-width: 2.2; paint-order: stroke; stroke-linejoin: round; }
+    .pbody { display: grid; grid-template-columns: calc(var(--u) * 115) calc(var(--u) * 17) calc(var(--u) * 121) calc(var(--u) * 3) calc(var(--u) * 204); align-items: start; }
+    .pbody .two { grid-column: 1 / 4; grid-template-columns: calc(var(--u) * 115) calc(var(--u) * 121); column-gap: calc(var(--u) * 17); line-height: calc(var(--u) * 13.3); color: #66739a; }
+    .lower { grid-column: 1 / 4; grid-template-columns: calc(var(--u) * 58) calc(var(--u) * 165) calc(var(--u) * 35); display: grid; margin: calc(var(--u) * 9) 0 calc(var(--u) * -15) calc(var(--u) * -5); height: calc(var(--u) * 118); }
+
+    /* 12: slate-teal list box (x269 y397 204w), black title bar, orange bullets, thin rules */
+    .prio { grid-column: 5; grid-row: 1 / span 2; background: #384f5a; border-radius: calc(var(--u) * 8); padding: calc(var(--u) * 7) calc(var(--u) * 7) calc(var(--u) * 4); }
+    .prio h3 { margin: 0 0 calc(var(--u) * 4); height: calc(var(--u) * 28); display: flex; align-items: center; justify-content: center; background: #0c1318; color: #f1efe6; border-radius: calc(var(--u) * 6);
+      font: 900 calc(var(--u) * 15) / 1 var(--zh); letter-spacing: .02em; white-space: nowrap; }
+    .prio ol { list-style: none; margin: 0; padding: 0; }
+    .prio li { position: relative; height: calc(var(--u) * 21.8); display: flex; align-items: center; padding: 0 0 0 calc(var(--u) * 7); color: #fff; font: 500 calc(var(--u) * 10.4) / 1.2 var(--zh);
+      border-bottom: calc(var(--u) * .8) solid #1b2b33; box-shadow: 0 calc(var(--u) * .8) 0 #4e6772; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .prio li::before { content: ""; position: absolute; left: 0; top: 50%; width: calc(var(--u) * 5); height: calc(var(--u) * 5); margin-top: calc(var(--u) * -2.5); border-radius: 50%; background: #ee7a2a; }
+    .prio li:last-child { border-bottom: 0; box-shadow: none; }
+
+    /* 13 / 15: photos */
+    .photo { background: repeating-linear-gradient(45deg, #231a2b 0 8px, #2e2338 8px 16px) center / cover; }
+    .photo.thin { width: calc(var(--u) * 28); height: calc(var(--u) * 86); justify-self: end; }
+
+    /* 14: yellow spiky blob + red-orange tilted vertical shout with yellow outline */
+    .call { position: relative; }
+    .call .burst { position: absolute; inset: 0; background: #e9ee55; opacity: .85; }
+    .call .words { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+    .call .words span { display: block; writing-mode: vertical-rl; transform: rotate(-14deg); font: 900 calc(var(--u) * 22) / 1.05 var(--zh); letter-spacing: 0; color: #e2491b;
+      -webkit-text-stroke: calc(var(--u) * 3.6) #f4e94a; paint-order: stroke fill; white-space: nowrap; }
+
+    /* narrow screens: stack everything */
+    @container (max-width: 640px) {
+      .r1, .r2, .r3, .pbody, .pbody .two, .two, .lower { grid-template-columns: 1fr; padding-left: 0; }
+      .r1 .two { margin: calc(var(--u) * 6) 0 0; }
+      .banner, .panel { width: auto; margin-left: 0; }
+      .r2 > *, .r3 > * { margin-bottom: calc(var(--u) * 6); }
+      .prio, .pbody .two, .lower { grid-column: 1; grid-row: auto; }
+      .lower { height: auto; margin: calc(var(--u) * 9) 0 0; }
+      .lower > * { min-height: calc(var(--u) * 80); }
+      .photo.thin { width: auto; height: calc(var(--u) * 60); }
+    }
+  </style>
+</head>
+<body class="nums">
+<div class="bar"><span>READMEOW dev</span><label><input type="checkbox" id="nums" checked> show section numbers</label></div>
+<div class="page"><div class="wrap"><div class="sheet" id="sheet">loading...</div></div></div>
+
+<script>
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const md = s => esc(s).replace(/\[([^\]]+)\]\(([^()\s]+(?:\([^)]*\)[^()\s]*)*)\)/g, (m, text, url) =>
+    /^(https?:\/\/|\.?\/|[\w-]+\/)/.test(url) ? `<a href="${url}" target="_blank">${text}</a>` : m);
+
+  /* ---------------- page copy (edit here) ---------------- */
+  // Sections 2 and 11: English left, Chinese right
+  const CONTENT = {
+    banner: ['READMEOW', '请读我!!'],
+    intro: {
+      en: "welcome to my little archive. it's a collection of scanned game manuals, strategy guides and magazines from the 90s and early 2000s, with notes and screenshots from the games i love.",
+      zh: '欢迎来到我的小小档案馆。这里收藏了九十年代到千禧年初的游戏手册、攻略本与杂志扫描，还有我喜爱的游戏笔记与截图。',
+    },
+    collectionHead: '馆藏简介 the collection',
+    playingHead: '正在游玩 now playing',
+    headline: 'current favorite things ever',
+    bottom: {
+      en: 'these are the things i keep coming back to, and the pages i enjoy flipping through the most. games, music, and printed media from a time when everything had its own weird little layout.',
+      zh: '这些是我一直反复回味的东西，也是我最爱翻阅的页面。游戏、音乐，还有那个每一页都有独特排版的年代的纸质刊物。',
+    },
+    priorityTitle: '当前最爱 TOP 7',
+    callout: ['快来看', '我的收藏!!'],
+    favBar: ['我的最爱游戏一览表', 'favorite games'],
+    siteBar: ['同好网站推荐一览表', 'similar websites'],
+  };
+
+  // Section 5: sortable favorites (verify the facts, these are drafts)
+  const FAVS = [
+    ['Risk of Rain Returns', 'roguelike platformer', 'PC', 'Gearbox Publishing', 2023],
+    ['Risk of Rain 2', 'roguelike shooter', 'PC', 'Gearbox Publishing', 2020],
+    ['Final Fantasy: Revenant Wings', 'action RPG', 'DS', 'Square Enix', 2007],
+    ['Pokemon Mystery Dungeon: Red Rescue Team', 'roguelike RPG', 'GBA / DS', 'Nintendo', 2005],
+    ['Hades', 'roguelike action', 'PC', 'Supergiant Games', 2020],
+    ['Katamari Damacy', 'action puzzle', 'PS2', 'Namco', 2004],
+    ['Factorio', 'factory sim', 'PC', 'Wube Software', 2020],
+    ['Terraria', 'sandbox adventure', 'PC', 'Re-Logic', 2011],
+    ['PlateUp!', 'restaurant roguelite', 'PC', 'Yogscast Games', 2022],
+    ['Skyrim', 'action RPG', 'PC', 'Bethesda Softworks', 2011],
+    ['Vampire Survivors', 'roguelite', 'PC', 'poncle', 2022],
+    ["The Sims: Bustin' Out", 'life sim', 'GBA', 'Electronic Arts', 2003],
+    ['MySims', 'life sim', 'DS', 'Electronic Arts', 2007],
+    ['Kairosoft games', 'management sim', 'Mobile', 'Kairosoft', ''],
+    ['Kirby: Nightmare in Dreamland', 'platformer', 'GBA', 'Nintendo', 2002],
+    ['Keflings', 'city builder', 'Xbox 360', '', ''],
+    ["Bowser's Inside Story", 'RPG', 'DS', 'Nintendo', 2009],
+    ['Web games (Club Penguin, Neopets...)', 'browser', 'Web', '', ''],
+  ];
+  const FAV_COLS = [['标题', 'title'], ['类型', 'genre'], ['平台', 'console'], ['发行商', 'publisher'], ['发行年', 'released']];
+
+  // Section 6: sortable list of similar sites
+  const SITES = [
+    ['https://archive.org', 'Internet Archive', 'library', 'a huge digital library of books, scans and software', 'archive'],
+    ['https://vimm.net/?p=manual', "Vimm's Manual Collection", 'game manuals', 'scanned manuals for classic consoles', 'archive'],
+    ['https://nervetower.neocities.org/main', 'Nerve Tower', 'walkthroughs', 'a Baroque PS1 walkthrough site', 'fan site'],
+    ['https://www.rfgeneration.com', 'RF Generation', 'hardware', 'a searchable console database', 'database'],
+    ['https://www.spriters-resource.com', "The Spriters Resource", 'sprites', 'ripped sprites from thousands of games', 'resource'],
+    ['https://www.modelersresource.com', "Modeler's Resource", '3D models', 'ripped 3D models from games', 'resource'],
+  ];
+  const SITE_COLS = [['链接', 'link'], ['名称', 'title'], ['类别', 'category'], ['简介', 'description'], ['类型', 'type']];
+  /* ---------------------------------------------------------- */
+
+  // 1: scalloped plate (a rect plus a ring of small circles), tan rules, text fitted to the reference's line widths
+  function bannerSVG(l1, l2) {
+    const W = 205, H = 97, r = 2.4, step = 4.6, ins = 3.4;
+    let c = '';
+    for (let x = ins + 3; x <= W - ins - 2; x += step) c += `<circle cx="${x.toFixed(1)}" cy="${ins}" r="${r}"/><circle cx="${x.toFixed(1)}" cy="${H - ins}" r="${r}"/>`;
+    for (let y = ins + 3; y <= H - ins - 2; y += step) c += `<circle cx="${ins}" cy="${y.toFixed(1)}" r="${r}"/><circle cx="${W - ins}" cy="${y.toFixed(1)}" r="${r}"/>`;
+    return `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><g fill="#3f2527">${c}<rect x="${ins}" y="${ins}" width="${W - 2 * ins}" height="${H - 2 * ins}" rx="3"/></g>` +
+      `<g stroke="#d6c4bf" stroke-width="1.5" stroke-linecap="round"><line x1="13" y1="11" x2="199" y2="11"/><line x1="13" y1="89" x2="199" y2="89"/></g>` +
+      `<text x="20" y="36" font-size="34" textLength="170" lengthAdjust="spacingAndGlyphs" dominant-baseline="central">${esc(l1)}</text>` +
+      `<text x="12" y="67" font-size="29" textLength="187" lengthAdjust="spacing" dominant-baseline="central">${esc(l2)}</text></svg>`;
+  }
+
+  // 3 / 7: heading type stretched to fill its oval
+  const headSVG = (t, w, h, size) => `<svg viewBox="0 0 ${w} ${h}" aria-label="${esc(t)}"><text x="9" y="${h / 2}" font-size="${size}" textLength="${w - 18}" lengthAdjust="spacingAndGlyphs" dominant-baseline="central">${esc(t)}</text></svg>`;
+  const headlineSVG = t => `<svg viewBox="0 0 446 26" aria-label="${esc(t)}"><text x="0" y="13" font-size="26" textLength="446" lengthAdjust="spacingAndGlyphs" dominant-baseline="central">${esc(t)}</text></svg>`;
+
+  function burstPolygon() {
+    const pts = [], n = 11;
+    for (let i = 0; i < n * 2; i++) {
+      const a = i * Math.PI / n, r = i % 2 ? 33 + 4 * Math.sin(i * 1.7) : 52;
+      pts.push(`${(50 + r * Math.cos(a)).toFixed(1)}% ${(50 + r * 1.05 * Math.sin(a)).toFixed(1)}%`);
+    }
+    return `polygon(${pts.join(',')})`;
+  }
+
+  function tableHTML(id, cols, rows, linkCol) {
+    const head = cols.map((c, i) => `<th data-i="${i}" aria-sort="none">${esc(c[0])} ${esc(c[1])}</th>`).join('');
+    return `<div class="tbl-scroll"><table id="${id}"><thead><tr>${head}</tr></thead><tbody>${rowsHTML(id, rows, linkCol)}</tbody></table></div>`;
+  }
+  function rowsHTML(id, rows, linkCol) {
+    return rows.map(r => '<tr>' + r.map((v, i) => {
+      const s = v === '' || v == null ? '<span class="dim">&mdash;</span>' : (i === linkCol ? `<a href="${esc(v)}" target="_blank">${esc(String(v).replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''))}</a>` : esc(v));
+      return `<td class="${i === 0 || (i === 3 && id === 'sites') ? 'l' : ''}">${s}</td>`;
+    }).join('') + '</tr>').join('');
+  }
+
+  function makeSortable(table, rows, linkCol) {
+    const cols = table.tHead.rows[0].cells, tb = table.tBodies[0];
+    [...cols].forEach((th, i) => th.addEventListener('click', () => {
+      const dir = th.getAttribute('aria-sort') === 'ascending' ? -1 : 1;
+      [...cols].forEach(c => c.setAttribute('aria-sort', 'none'));
+      th.setAttribute('aria-sort', dir === 1 ? 'ascending' : 'descending');
+      const key = r => r[i] === '' || r[i] == null ? null : r[i];
+      const sorted = rows.slice().sort((a, b) => {
+        const x = key(a), y = key(b);
+        if (x === null || y === null) return x === y ? 0 : x === null ? 1 : -1;
+        return dir * (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), undefined, { sensitivity: 'base' }));
+      });
+      tb.innerHTML = rowsHTML(table.id, sorted, linkCol);
+    }));
+  }
+
+  function render(d, files) {
+    const coll = (d.collection && d.collection.items) || [];
+    const imgs = files.map(f => `assets/readmeow/${encodeURIComponent(f)}`);
+    const bg = i => imgs.length ? `style="background-image:url('${imgs[i % imgs.length]}')"` : '';
+    const top7 = (d.favorites || []).slice(0, 7).map(s => String(s).replace(/\s*[\[(].*$/, '').trim());
+    const c = CONTENT;
+
+    return `
+<div class="row r1">
+  <div class="sec banner" data-n="1">${bannerSVG(c.banner[0], c.banner[1])}</div>
+  <div class="sec two" data-n="2"><p>${esc(c.intro.en)}</p><p class="zh">${esc(c.intro.zh)}</p></div>
+</div>
+
+<div class="row r2">
+  <div>
+    <div class="sec pill" data-n="3">${headSVG(c.collectionHead, 118, 28, 15)}</div>
+    <div class="sec blurb l" data-n="4"><p>${esc(d.collection && d.collection.heading || 'this collection currently has')}: ${esc(coll.join(', '))}.</p><p>${md(d.about)}</p></div>
+  </div>
+  <div class="sec" data-n="5"><h2 class="tbl-bar">${esc(c.favBar[0])}<small>${esc(c.favBar[1])}</small></h2>${tableHTML('favs', FAV_COLS, FAVS, -1)}</div>
+</div>
+
+<div class="row r3">
+  <div class="sec" data-n="6"><h2 class="tbl-bar">${esc(c.siteBar[0])}<small>${esc(c.siteBar[1])}</small></h2>${tableHTML('sites', SITE_COLS, SITES, 0)}</div>
+  <div>
+    <div class="sec pill" data-n="7">${headSVG(c.playingHead, 111, 27, 14)}</div>
+    <div class="sec blurb r" data-n="8"><p>${esc(d.playing)}</p></div>
+  </div>
+</div>
+
+<div class="sec panel" data-n="9">
+  <h2 class="headline sec" data-n="10" style="margin-top:0">${headlineSVG(c.headline)}</h2>
+  <div class="pbody">
+    <div class="sec two" data-n="11"><p>${esc(c.bottom.en)}</p><p class="zh">${esc(c.bottom.zh)}</p></div>
+    <div class="sec prio" data-n="12"><h3>${esc(c.priorityTitle)}</h3><ol>${top7.map(t => `<li>${esc(t)}</li>`).join('')}</ol></div>
+    <div class="lower">
+      <div class="sec call" data-n="14"><div class="burst"></div><div class="words"><span>${c.callout.map(esc).join('<br>')}</span></div></div>
+      <div class="sec photo" data-n="13" ${bg(0)}></div>
+      <div class="sec photo thin" data-n="15" ${bg(1)}></div>
+    </div>
+  </div>
+</div>`;
+  }
+
+  document.getElementById('nums').addEventListener('change', e => document.body.classList.toggle('nums', e.target.checked));
+
+  const getJSON = (url, fb) => fetch(url, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).catch(() => fb);
+  Promise.all([getJSON('READMEOW.json', {}), getJSON('assets/readmeow/manifest.json', [])]).then(([d, files]) => {
+    const sheet = document.getElementById('sheet');
+    sheet.innerHTML = render(d, files);
+    makeSortable(document.getElementById('favs'), FAVS, -1);
+    makeSortable(document.getElementById('sites'), SITES, 0);
+    sheet.querySelector('.burst').style.clipPath = burstPolygon();
+  });
+</script>
+</body>
+</html>

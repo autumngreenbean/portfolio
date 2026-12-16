@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>READMEOW - Kitten's Catalog Archive</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+1p:wght@400;700;900&family=Noto+Sans+SC:wght@500;700;900&display=swap">
+  <style>
+    /* Poster laid out on a 612x820 grid (the reference ad). Every size is N * --u, where --u = 1/612 of the poster width,
+       so the whole page scales as one piece. */
+    * { box-sizing: border-box; }
+    :root {
+      --sans: "Noto Sans SC", "M PLUS 1p", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+      --serif: "Bodoni MT", Didot, "Bodoni 72", "Playfair Display", Georgia, "Times New Roman", serif;
+      --red: #d4161c; --blue: #3d7be0; --orange: #ee9a2b;
+    }
+    html, body { margin: 0; background: #000; color: #fff; }
+    body { font-family: var(--sans); -webkit-text-size-adjust: 100%; }
+    a { color: #ffd24a; }
+
+    .page { width: 100%; container-type: inline-size; --u: calc(100cqw / 612); }
+    .poster { position: relative; width: 100%; aspect-ratio: 612 / 820; overflow: hidden; background: #000; }
+    .poster > * { position: absolute; }
+    .fine { font-size: max(calc(var(--u) * 7), 8px); line-height: 1.35; color: #d8d8d8; }
+
+    /* corner headers */
+    .tag { left: calc(var(--u) * 28); top: calc(var(--u) * 20); font: italic 700 calc(var(--u) * 21) var(--serif); letter-spacing: -0.02em; white-space: nowrap;
+      color: transparent; background: linear-gradient(#ffe27a, #f0a21c 60%, #c96a0a); -webkit-background-clip: text; background-clip: text; }
+    .tag-sub { left: calc(var(--u) * 28); top: calc(var(--u) * 50); font-size: calc(var(--u) * 10); font-weight: 700; line-height: 1.4; color: #f5922d; }
+    .right-top { left: calc(var(--u) * 452); top: calc(var(--u) * 28); font-size: calc(var(--u) * 10.5); font-weight: 500; line-height: 1.4; color: #fff; white-space: nowrap; }
+    .brk { display: inline-block; margin-left: calc(var(--u) * 3); padding: 0 calc(var(--u) * 2); border-left: 1px solid #fff; border-right: 1px solid #fff; font-size: calc(var(--u) * 8.5); line-height: 1.15; }
+
+    /* gallery tiles: blue top cluster, red + orange bottom cluster */
+    .tile { background: #070707 center / cover no-repeat; border: calc(var(--u) * 2) solid var(--c); outline: 1px solid #000; outline-offset: -1px; overflow: hidden; }
+    .tile img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .tile.blue { --c: var(--blue); }
+    .tile.red { --c: var(--red); }
+    .tile.orange { --c: var(--orange); border-width: max(1px, calc(var(--u) * 1.2)); }
+
+    /* lens flare + ring */
+    .flare { left: calc(var(--u) * 40); top: calc(var(--u) * 205); width: calc(var(--u) * 190); height: calc(var(--u) * 190);
+      background: radial-gradient(circle, #fff 0 3%, #ffd0c8 6%, #ff3030 14%, rgba(255,0,0,.55) 30%, rgba(160,0,0,.18) 52%, transparent 70%); mix-blend-mode: screen; pointer-events: none; }
+    .ring { left: calc(var(--u) * 462); top: calc(var(--u) * 205); width: calc(var(--u) * 150); height: calc(var(--u) * 150); border-radius: 50%; border: 1px solid rgba(255,214,90,.55); pointer-events: none; }
+
+    .tagline { left: calc(var(--u) * 168); top: calc(var(--u) * 292); font-size: calc(var(--u) * 15.5); font-weight: 900; font-style: italic; letter-spacing: .02em; color: #c1121f; white-space: nowrap; transform: skewX(-8deg); }
+    .logo { left: 0; top: calc(var(--u) * 296); width: 100%; height: auto; overflow: visible; }
+    .sub { left: calc(var(--u) * 62); top: calc(var(--u) * 392); font-size: calc(var(--u) * 38); font-weight: 900; font-style: italic; letter-spacing: .01em; line-height: 1.15; white-space: nowrap;
+      color: transparent; background: linear-gradient(#ff7b6b 0%, #e5232d 45%, #a60018 100%); -webkit-background-clip: text; background-clip: text;
+      filter: drop-shadow(0 0 calc(var(--u) * 3) rgba(255,0,40,.55)); transform: skewX(-8deg); }
+
+    /* bottom: boxed badge, maker logo, fine print */
+    .box { left: calc(var(--u) * 78); top: calc(var(--u) * 705); width: calc(var(--u) * 122); padding: calc(var(--u) * 2) 0 calc(var(--u) * 3); text-align: center; border: calc(var(--u) * 2) solid var(--red); border-radius: calc(var(--u) * 2); }
+    .box b { display: block; font: 900 calc(var(--u) * 17) / 1.05 "M PLUS 1p", var(--sans); color: #fff; letter-spacing: .01em; }
+    .box i { display: block; font-style: normal; font-size: calc(var(--u) * 7.5); line-height: 1.2; color: #ff9d9d; }
+    .playing { left: calc(var(--u) * 78); top: calc(var(--u) * 746); width: calc(var(--u) * 128); }
+    .maker { left: calc(var(--u) * 214); top: calc(var(--u) * 692); width: calc(var(--u) * 92); }
+    .maker small { display: block; font-size: max(calc(var(--u) * 7), 8px); color: #ccc; }
+    .maker b { display: block; margin: calc(var(--u) * 1) 0; font: 900 calc(var(--u) * 16) / 1.1 var(--sans); color: #fff; }
+    .maker em { display: block; width: fit-content; padding: 0 calc(var(--u) * 5); font: italic 900 calc(var(--u) * 15) / 1.15 var(--serif); letter-spacing: .02em; color: #fff; border-top: 2px solid #4a7ee6; border-bottom: 2px solid #e5232d; }
+    .maker u { display: block; margin-top: calc(var(--u) * 5); text-decoration: none; font-size: max(calc(var(--u) * 7), 8px); color: #ccc; }
+    .copy { left: calc(var(--u) * 316); top: calc(var(--u) * 692); width: calc(var(--u) * 194); }
+    .copy p { margin: 0 0 calc(var(--u) * 4); }
+
+    .badge { left: calc(var(--u) * 437); top: calc(var(--u) * 636); width: calc(var(--u) * 156); height: calc(var(--u) * 156); border-radius: 50%; background: radial-gradient(circle at 40% 35%, #f01f2d, #d4001c 70%, #a80016);
+      display: grid; place-content: center; text-align: center; transform: rotate(-17deg); color: #fff; line-height: 1.12; text-shadow: 0 0 0 #000, 1px 1px 0 #7a0010; }
+    .badge b { display: block; font-size: calc(var(--u) * 37); font-weight: 900; letter-spacing: -0.02em; }
+    .badge span { display: block; font-size: calc(var(--u) * 29); font-weight: 900; }
+    .badge small { display: block; margin-top: calc(var(--u) * 4); font-size: calc(var(--u) * 16); font-weight: 900; color: #ffe14d; }
+
+    /* below the poster: favorites, same ad-copy type */
+    .more { padding: calc(var(--u) * 26) calc(var(--u) * 36) calc(var(--u) * 60); }
+    .more h2 { margin: 0 0 calc(var(--u) * 8); font: italic 700 calc(var(--u) * 22) var(--serif); color: transparent; background: linear-gradient(#ffe27a, #f0a21c 60%, #c96a0a); -webkit-background-clip: text; background-clip: text; width: fit-content; }
+    .favs { columns: 3 calc(var(--u) * 170); column-gap: calc(var(--u) * 22); }
+    .fav { break-inside: avoid; padding: calc(var(--u) * 2.5) 0; border-bottom: 1px solid #333; font-size: max(calc(var(--u) * 9), 11px); line-height: 1.35; color: #d8d8d8; }
+    .fav .name { color: #fff; font-weight: 700; }
+    .fav .sub2 { color: #f5922d; }
+    .fav .plat { color: #8ab4ff; }
+    .upd { margin-top: calc(var(--u) * 18); color: #ffd24a; font-size: max(calc(var(--u) * 9), 11px); font-style: italic; }
+
+    ::-webkit-scrollbar { width: 10px; height: 10px; }
+    ::-webkit-scrollbar-track { background: #000; }
+    ::-webkit-scrollbar-thumb { background: #333; border: 3px solid #000; }
+    ::-webkit-scrollbar-thumb:hover { background: #666; }
+    @supports not selector(::-webkit-scrollbar) { html { scrollbar-width: thin; scrollbar-color: #333 #000; } }
+  </style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+  // The Chinese copy for the poster. Edit freely: each value drops into the matching slot of the reference layout.
+  const ZH = {
+    tag: 'READMEOW.md',
+    tagSub: ['个人收藏的游戏手册与杂志', '九十年代至千禧年初的扫描存档'],
+    rightTop: ['游戏手册·杂志扫描', '持续更新中'],
+    updLabel: '更新',
+    tagline: '那些纸上的回忆，永不褪色。',
+    sub: '喵喵档案馆',
+    boxTitle: '游玩中',
+    boxSub: ['现在正在玩', 'NOW PLAYING'],
+    maker: ['(制作)', '信号小猫'],
+    makerLogo: 'SIGNALKITTEN',
+    badgeSub: '更新',
+    badgePrice: '定价 0 元',
+    favs: '我的最爱',
+  };
+
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const md = s => esc(s).replace(/\[([^\]]+)\]\(([^()\s]+(?:\([^)]*\)[^()\s]*)*)\)/g, (m, text, url) =>
+    /^(https?:\/\/|\.?\/|[\w-]+\/)/.test(url) ? `<a href="${url}" target="_blank">${text}</a>` : m);
+  const each = (arr, f) => (arr || []).map(f).join('');
+
+  // [x, y, w, h, colour] on the 612x820 poster grid, traced from the reference
+  const TILES = [
+    [80, 143, 160, 114, 'blue'], [140, 119, 110, 30, 'blue'], [250, 119, 65, 60, 'blue'], [315, 119, 65, 60, 'blue'], [395, 119, 85, 30, 'blue'],
+    [378, 143, 135, 115, 'blue'], [258, 218, 50, 68, 'blue'], [310, 218, 66, 68, 'blue'], [378, 260, 135, 26, 'blue'],
+    [78, 508, 194, 132, 'red'], [372, 510, 70, 40, 'orange'], [442, 510, 70, 40, 'orange'],
+    [307, 570, 84, 52, 'orange'], [393, 570, 84, 52, 'orange'], [152, 640, 86, 48, 'orange'], [240, 640, 86, 48, 'orange'], [328, 640, 86, 48, 'orange'],
+  ];
+
+  function render(d, files) {
+    const pct = (v, t) => (v / t * 100).toFixed(3) + '%';
+    const tiles = TILES.map(([x, y, w, h, c], i) => {
+      const f = files.length ? files[i % files.length] : null;
+      const img = f ? `<img src="assets/readmeow/${encodeURIComponent(f)}" alt="" loading="lazy">` : '';
+      return `<div class="tile ${c}" style="left:${pct(x, 612)};top:${pct(y, 820)};width:${pct(w, 612)};height:${pct(h, 820)}">${img}</div>`;
+    }).join('');
+
+    const date = (String(d.updated || '').match(/\d{1,2}-\d{1,2}-\d{2}/) || [''])[0];
+    const md2 = (date.match(/^(\d{1,2})-(\d{1,2})/) || []);
+    const badgeDate = md2[1] ? `${md2[1]}/${md2[2]}` : '';
+
+    const fav = x => {
+      const s = String(x ?? ''), i = s.search(/[\[(]/), name = i < 0 ? s : s.slice(0, i), rest = i < 0 ? '' : s.slice(i);
+      const tags = esc(rest).replace(/\[[^\]]*\]/g, m => `<span class="sub2">${m}</span>`).replace(/\([^)]*\)/g, m => `<span class="plat">${m}</span>`);
+      return `<div class="fav"><span class="name">${esc(name.trim())}</span> ${tags}</div>`;
+    };
+
+    const logo = `
+<svg class="logo" viewBox="0 0 612 130" aria-label="readmeow archive" role="img">
+  <defs>
+    <linearGradient id="chrome" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/><stop offset=".3" stop-color="#bfe3ff"/><stop offset=".55" stop-color="#7ea6e8"/>
+      <stop offset=".78" stop-color="#f06a8a"/><stop offset="1" stop-color="#c8102e"/>
+    </linearGradient>
+    <filter id="glow" x="-10%" y="-30%" width="120%" height="160%"><feGaussianBlur stdDeviation="5"/></filter>
+    <g id="word" font-family="'M PLUS 1p','Noto Sans SC',sans-serif" font-weight="400" font-style="italic" stroke-linejoin="round">
+      <text id="w1" x="48" y="62" font-size="84" textLength="470" lengthAdjust="spacingAndGlyphs">readmeow</text>
+      <text id="w2" x="238" y="112" font-size="62" textLength="300" lengthAdjust="spacingAndGlyphs">archive</text>
+    </g>
+  </defs>
+  <g transform="translate(20 0) skewX(-12)">
+    <use href="#word" fill="none" stroke="#ff2a3a" stroke-width="12" filter="url(#glow)" opacity=".8"/>
+    <use href="#word" fill="none" stroke="#e11d2e" stroke-width="9"/>
+    <use href="#word" fill="none" stroke="url(#chrome)" stroke-width="5.5"/>
+    <use href="#word" fill="#16000a" stroke="#ff9db5" stroke-width="1"/>
+  </g>
+</svg>`;
+
+    return `<div class="page">
+<div class="poster">
+  <div class="tag">${esc(ZH.tag)}</div>
+  <div class="tag-sub">${ZH.tagSub.map(esc).join('<br>')}</div>
+  <div class="right-top">${ZH.rightTop.map(esc).join('<br>')}<br><span style="font-size:calc(var(--u) * 8.5)">●${esc(ZH.updLabel)}</span><span class="brk">${esc(date || 'new')}</span></div>
+
+  ${tiles}
+  <div class="flare"></div><div class="ring"></div>
+  <div class="tagline">${esc(ZH.tagline)}</div>
+  ${logo}
+  <div class="sub">${esc(ZH.sub)}</div>
+
+  <div class="box"><b>${esc(ZH.boxTitle)}</b><i>${ZH.boxSub.map(esc).join('<br>')}</i></div>
+  <div class="playing fine">${esc(d.playing)}</div>
+
+  <div class="maker"><small>${esc(ZH.maker[0])}</small><b>${esc(ZH.maker[1])}</b><em>${esc(ZH.makerLogo)}</em><u>signalkitten.net</u></div>
+  <div class="copy fine">
+    <p>${md(d.about)}</p>
+    <p>${esc('page layout intensely studied from the August 1996 issue of 月刊ファミ通ブロス [Monthly Famitsu Bros.]')}
+      ${md('[view page on archive.org](https://archive.org/details/famitsu-bros-august-1996/Famitsu%20Bros%201996%2008/page/n13/mode/2up)')}</p>
+  </div>
+
+  <div class="badge"><b>${esc(badgeDate || '!')}</b><span>${esc(ZH.badgeSub)}</span><small>${esc(ZH.badgePrice)}</small></div>
+</div>
+
+<div class="more">
+  <h2>${esc(ZH.favs)} / favorites</h2>
+  <div class="favs">${each(d.favorites, fav)}</div>
+  <div class="upd">${md(d.updated)}</div>
+</div>
+</div>`;
+  }
+
+  // Embedded in the archive: hand its design keys (Shift+arrows) up to it
+  addEventListener('keydown', e => {
+    if (parent === window || !e.shiftKey || e.ctrlKey || e.altKey || e.metaKey || !e.key.startsWith('Arrow')) return;
+    e.preventDefault();
+    parent.postMessage({ type: 'look-key', key: e.key }, '*');
+  });
+
+  const getJSON = (url, fallback) => fetch(url, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).catch(() => fallback);
+
+  Promise.all([
+    fetch('READMEOW.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }),
+    getJSON('assets/readmeow/manifest.json', []),
+  ])
+    .then(([d, files]) => { document.getElementById('app').innerHTML = render(d, files); })
+    .catch(e => { document.getElementById('app').textContent = 'could not load READMEOW.json (' + e.message + ')'; });
+</script>
+</body>
+</html>

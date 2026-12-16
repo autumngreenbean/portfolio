@@ -24,3 +24,10 @@ for folder in re.findall(r'\bscreenshots:\s*"([^"]*)"', block):
 out = ROOT / "assets" / "games" / "manifest.json"
 out.parent.mkdir(parents=True, exist_ok=True)
 out.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+# READMEOW poster gallery: assets/readmeow/manifest.json is a flat list of filenames
+gal = ROOT / "assets" / "readmeow"
+gal_files = sorted((f.name for f in gal.iterdir() if f.suffix.lower() in EXTS), key=str.lower) if gal.is_dir() else []
+if gal.is_dir():
+    (gal / "manifest.json").write_text(json.dumps(gal_files, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+print(f"{len(gal_files):3d}  assets/readmeow")
