@@ -1,5 +1,17 @@
+/* What the music player plays.
+     type: 'song'      source = filename of an mp3 in assets/music/
+     type: 'playlist'  source = Spotify playlist link; then run  python3 assets/music/make-playlist.py
+                       (downloads it with spotdl into assets/music/playlists/<id>/ and writes its playlist.json) */
+const PLAYER = {
+  // type: 'song',
+  // source: 'Yahoo_オークション_-_SARUBON_さる坊_ヌイ_499_JPY_Out_of_stock.mp3',\
+
+  type: 'playlist',
+  source: 'https://open.spotify.com/playlist/0pCc6Y0exIkb05Drn8ybTD?si=b3113fa2bfab4275'
+};
+
 /* ------------------------------------------------------------
-     After adding a title: 
+     After adding a title:
 
 Run:  python3 scripts/make-screenshots.py   (re-run whenever screenshots are added/removed)
               python3 scripts/make-thumbs.py        (card thumbnail for the new entry)
@@ -40,6 +52,24 @@ const MAGAZINES = [
   title: "readmeow",
   hideNote: true
 },
+
+{
+    id: "snes_EarthBound_USA",
+    screenshots: "assets/games/earthbound",
+    genre: "RPG",
+    publisher: "Nintendo",
+    multiplayer: false,
+    // type: "pdf",
+    // pdfUrl: "pdfs/EarthBound (USA).pdf",
+    console: "SNES",
+    tagline: "Mother 2",
+    title: "EarthBound",
+    issue: "1994年8月",
+    description: "",
+    "currently-playing": true,
+    featured: true,
+    // isNew: true
+  },
 
 {
     id: "terranigma-eu",
@@ -159,23 +189,7 @@ const MAGAZINES = [
   //   isNew: true
   // },
 
-{
-    id: "snes_EarthBound_USA",
-    screenshots: "assets/games/earthbound",
-    genre: "RPG",
-    publisher: "Nintendo",
-    multiplayer: false,
-    // type: "pdf",
-    // pdfUrl: "pdfs/EarthBound (USA).pdf",
-    console: "SNES",
-    tagline: "Mother 2",
-    title: "EarthBound",
-    issue: "1994年8月",
-    description: "",
-    "currently-playing": true,
-    featured: true,
-    // isNew: true
-  },
+
   {
     id: "PC-Page-Guru-1994-04",
     type: "pdf",

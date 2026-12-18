@@ -263,14 +263,33 @@
     /* ---------- Music player: a small black panel in the corner. Icons are inline SVG so no browser can swap them for emoji ---------- */
     #yp { position: fixed; left: 12px; bottom: max(12px, env(safe-area-inset-bottom)); z-index: 50; view-transition-name: yp; display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 4px 10px; align-items: center; width: min(340px, calc(100vw - 24px)); padding: 8px 10px; background: #000; color: #fff; border: 1px solid #fff; box-shadow: 4px 4px 0 rgba(0,0,0,.35); font: 11px/1.4 ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-variant-emoji: text; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
     html.popout #yp { display: none; }
-    #yp .yp-btn { all: unset; box-sizing: border-box; grid-row: 1 / span 2; align-self: stretch; display: grid; place-items: center; cursor: pointer; background: #222; border: 1px solid #666; touch-action: manipulation; }
-    #yp .yp-btn:hover { background: #444; }
+    #yp .yp-btn { all: unset; box-sizing: border-box; grid-row: 1 / span 2; align-self: stretch; display: grid; place-items: center; cursor: pointer; color: #ccc; border: 1px solid #444; touch-action: manipulation; }
+    #yp .yp-btn:hover { color: #ffe14d; border-color: #888; }
     #yp .yp-btn:focus-visible { outline: 2px solid #ffe14d; outline-offset: 2px; }
     #yp .yp-btn:disabled { opacity: .4; cursor: default; }
     #yp svg { display: block; width: 12px; height: 12px; fill: currentColor; pointer-events: none; }
     #yp .yp-pause, #yp[data-playing] .yp-play { display: none; }
     #yp[data-playing] .yp-pause { display: block; }
-    #yp .yp-name { overflow: hidden; white-space: nowrap; color: #ffe14d; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 16px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 16px), transparent); }
+    #yp .yp-top { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    #yp .yp-name { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; color: #ffe14d; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 16px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 16px), transparent); }
+    #yp .yp-mini { all: unset; box-sizing: border-box; flex: none; width: 16px; height: 14px; display: grid; place-items: center; cursor: pointer; color: #888; font-size: 11px; font-weight: 700; line-height: 1; touch-action: manipulation; }
+    #yp .yp-mini[hidden] { display: none; }
+    #yp .yp-mini:hover { color: #ffe14d; }
+    #yp .yp-mini:focus-visible { outline: 2px solid #ffe14d; outline-offset: 2px; }
+
+    /* Tracklist: slides the page right on desktop; covers the whole screen on mobile (the player stays on top of it) */
+    :root { --yp-w: min(300px, calc(100vw - 24px)); }
+    #yp-list { position: fixed; left: 12px; top: 12px; bottom: var(--yp-clear, 80px); z-index: 49; width: var(--yp-w); box-sizing: border-box; overflow-y: auto; background: #000; color: #fff; border: 1px solid #fff; box-shadow: 4px 4px 0 rgba(0,0,0,.35); font: 11px/1.4 ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-variant-emoji: text; transform: translateX(-120%); visibility: hidden; transition: transform .3s ease, visibility 0s .3s; }
+    body.yp-open #yp-list { transform: none; visibility: visible; transition: transform .3s ease; }
+    html.popout #yp-list { display: none; }
+    #yp-list button { all: unset; box-sizing: border-box; display: block; width: 100%; padding: 5px 10px; cursor: pointer; border-bottom: 1px solid #333; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; -webkit-tap-highlight-color: transparent; }
+    #yp-list button:hover { background: #222; }
+    #yp-list button:focus-visible { outline: 2px solid #ffe14d; outline-offset: -2px; }
+    #yp-list button[aria-current="true"] { color: #ffe14d; }
+    .app { transition: transform .3s ease; }
+    body.yp-open .app { transform: translateX(var(--yp-shift, 0px)); }
+    body.yp-open { overflow-x: hidden; }
+    @media (prefers-reduced-motion: reduce) { .app, #yp-list { transition: none !important; } }
     #yp .yp-track { display: inline-flex; }
     #yp .yp-track > span { padding-right: 3em; }
     #yp .yp-track { animation: yp-scroll 18s linear infinite; }
@@ -292,6 +311,8 @@
       .rank-page { grid-template-columns: minmax(0, 1fr); }
     }
     @media (max-width: 768px) {
+      #yp-list { left: 0; top: 0; right: 0; bottom: 0; width: auto; padding-bottom: var(--yp-clear, 80px); border: 0; box-shadow: none; transform: translateY(100%); }
+      body.yp-open .app { transform: none; }
       :root { --pad: 14px; }
       .app { margin: 0; padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
       .stamps img { width: 84px; }
@@ -388,12 +409,18 @@
 
 <div class="close-hint" id="close-hint" aria-hidden="true">Ctrl-W to close</div>
 
+<div id="yp-list" role="list" aria-label="Tracklist"></div>
+
 <div id="yp" role="group" aria-label="Music player">
   <button type="button" class="yp-btn" id="yp-btn" aria-label="Play">
     <svg class="yp-play" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M1.5 0.5 L9.5 5 L1.5 9.5 Z"/></svg>
     <svg class="yp-pause" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M1.5 0.5 H4 V9.5 H1.5 Z M6 0.5 H8.5 V9.5 H6 Z"/></svg>
   </button>
-  <div class="yp-name"><span class="yp-track"><span>Yahoo オークション - SARUBON さる坊 ヌイ 499 JPY Out of stock</span><span aria-hidden="true">Yahoo オークション - SARUBON さる坊 ヌイ 499 JPY Out of stock</span></span></div>
+  <div class="yp-top">
+    <div class="yp-name"><span class="yp-track"><span></span><span aria-hidden="true"></span></span></div>
+    <button type="button" class="yp-mini" id="yp-list-btn" aria-label="Show tracklist" aria-expanded="false" hidden>^</button>
+    <button type="button" class="yp-mini" id="yp-skip" aria-label="Next track" hidden>&gt;</button>
+  </div>
   <div class="yp-ctl">
     <input type="range" class="yp-seek" id="yp-seek" min="0" max="1000" value="0" step="1" aria-label="Seek" disabled>
     <span class="yp-time" id="yp-time">0:00</span>
@@ -825,16 +852,39 @@ function jumpToPdfPageFromNotes(pageNum) {
 </script>
 
 <script>
-/* Music player. The mp3 is large, so nothing downloads until play is pressed (preload none). */
+/* Music player. What it plays is PLAYER in data.js (empty = player disabled). Nothing downloads until play is pressed (preload none). */
 (function () {
   const root = document.getElementById('yp');
   if (!root) return;
   const btn = document.getElementById('yp-btn');
   const seek = document.getElementById('yp-seek');
   const timeEl = document.getElementById('yp-time');
+  const nameEls = root.querySelectorAll('.yp-track > span');
+  const listBtn = document.getElementById('yp-list-btn');
+  const skipBtn = document.getElementById('yp-skip');
+  const listEl = document.getElementById('yp-list');
   const audio = new Audio();
   audio.preload = 'none';
-  audio.src = encodeURI('assets/music/Yahoo_オークション_-_SARUBON_さる坊_ヌイ_499_JPY_Out_of_stock.mp3');
+
+  let dir = '', tracks = [], idx = 0;
+  const label = f => f.replace(/\.[^.]+$/, '').replace(/^\d+ - /, '').replace(/_/g, ' ');
+  function load(i) {
+    idx = i;
+    audio.src = dir + encodeURIComponent(tracks[idx]);
+    nameEls.forEach(el => { el.textContent = label(tracks[idx]); });
+    if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: label(tracks[idx]) });
+    btn.disabled = false;
+    seek.disabled = true;
+    paint();
+    listEl.querySelectorAll('button').forEach((b, n) => {
+      if (n === idx) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
+    });
+  }
+  function select(i) {
+    const wasPlaying = !audio.paused;
+    load(i);
+    if (wasPlaying) audio.play().catch(() => setPlaying(false));
+  }
 
   const fmt = t => {
     if (!isFinite(t)) return '-:--';
@@ -862,7 +912,12 @@ function jumpToPdfPageFromNotes(pageNum) {
   });
   audio.addEventListener('play', () => setPlaying(true));
   audio.addEventListener('pause', () => setPlaying(false));
-  audio.addEventListener('ended', () => { audio.currentTime = 0; setPlaying(false); paint(); });
+  audio.addEventListener('ended', () => {
+    if (tracks.length > 1) {
+      load((idx + 1) % tracks.length);
+      audio.play().catch(() => setPlaying(false));
+    } else { audio.currentTime = 0; setPlaying(false); paint(); }
+  });
   audio.addEventListener('loadedmetadata', () => { seek.disabled = false; paint(); });
   audio.addEventListener('timeupdate', paint);
   audio.addEventListener('error', () => { setPlaying(false); btn.disabled = true; seek.disabled = true; timeEl.textContent = 'error'; });
@@ -875,6 +930,68 @@ function jumpToPdfPageFromNotes(pageNum) {
   });
 
   paint();
+
+  let shift = 0;
+  function setShift() {
+    const lefts = [...document.querySelectorAll('.top, .ranks, .main')]
+      .filter(el => el.offsetParent).map(el => el.getBoundingClientRect().left - shift);
+    shift = Math.max(0, Math.round(listEl.offsetWidth + 24 - Math.min(...lefts)));
+    document.documentElement.style.setProperty('--yp-shift', shift + 'px');
+  }
+  window.addEventListener('resize', () => { if (document.body.classList.contains('yp-open')) setShift(); });
+  function setList(open) {
+    if (open) {
+      setShift();
+      const clear = window.innerHeight - root.getBoundingClientRect().top + 8;
+      document.documentElement.style.setProperty('--yp-clear', clear + 'px');
+      const cur = listEl.querySelector('[aria-current="true"]');
+      if (cur) listEl.scrollTop = cur.offsetTop - (listEl.clientHeight - cur.offsetHeight) / 2;
+    }
+    if (!open) shift = 0;
+    document.body.classList.toggle('yp-open', open);
+    listBtn.textContent = open ? 'V' : '^';
+    listBtn.setAttribute('aria-expanded', String(open));
+    listBtn.setAttribute('aria-label', open ? 'Hide tracklist' : 'Show tracklist');
+  }
+  function buildList() {
+    tracks.forEach((t, n) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('role', 'listitem');
+      b.textContent = String(n + 1).padStart(2, '0') + ' ' + label(t);
+      b.addEventListener('click', () => {
+        load(n);
+        audio.play().catch(() => setPlaying(false));
+      });
+      listEl.appendChild(b);
+    });
+    listBtn.hidden = skipBtn.hidden = false;
+    listBtn.addEventListener('click', () => setList(!document.body.classList.contains('yp-open')));
+    skipBtn.addEventListener('click', () => select((idx + 1) % tracks.length));
+    if ('mediaSession' in navigator) {
+      navigator.mediaSession.setActionHandler('nexttrack', () => select((idx + 1) % tracks.length));
+      navigator.mediaSession.setActionHandler('previoustrack', () => {
+        if (audio.currentTime > 3) audio.currentTime = 0; else select((idx - 1 + tracks.length) % tracks.length);
+      });
+    }
+  }
+
+  const fail = () => { setPlaying(false); btn.disabled = true; seek.disabled = true; timeEl.textContent = 'error'; };
+  if (PLAYER.type === 'playlist') {
+    const id = (PLAYER.source.match(/playlist[/:]([A-Za-z0-9]+)/) || [])[1];
+    dir = 'assets/music/playlists/' + id + '/';
+    btn.disabled = true;
+    fetch(dir + 'playlist.json')
+      .then(r => r.ok ? r.json() : Promise.reject())
+      .then(j => { tracks = j.tracks; buildList(); load(0); })
+      .catch(fail);
+  } else if (PLAYER.type === 'song') {
+    dir = 'assets/music/';
+    tracks = [PLAYER.source];
+    load(0);
+  } else {
+    root.style.display = 'none';
+  }
 })();
 </script>
 
