@@ -16,7 +16,7 @@ block = "\n".join(l for l in block.splitlines() if not l.strip().startswith("//"
 manifest = {}
 for folder in re.findall(r'\bscreenshots:\s*"([^"]*)"', block):
     d = ROOT / folder
-    files = sorted((f.name for f in d.iterdir() if f.suffix.lower() in EXTS), key=str.lower) if d.is_dir() else []
+    files = sorted((f.name for f in d.iterdir() if f.suffix.lower() in EXTS or f.name == "box.glb"), key=str.lower) if d.is_dir() else []
     if files:
         manifest[folder] = files
     print(f"{len(files):3d}  {folder}")

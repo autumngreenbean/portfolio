@@ -1,517 +1,631 @@
-// PDF Viewer Module
-// Handles all PDF loading and rendering functionality
+// PDF viewer: an inline one-page preview (page back/forward, full view, download) and a full-screen
+// two-page "book" view with a 3D page flip. index.html owns the preview markup; the full view is built here.
+(() => {
+  'use strict';
 
-pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
-let currentPdfDoc = null;
-let currentPage = 1;
-let currentZoom = 1;
-let mobileTwoUp = false;
-let pdfTitle = '';
+  const $ = id => document.getElementById(id);
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const MAX_DOCS = 3;
+  const MAX_PIXELS = 48e6;
+  const DEBUG = /[?&]debug\b/.test(location.search);
 
-// PDF cache for fast navigation (keep last 3 PDFs)
-const pdfCache = new Map();
-const MAX_CACHE_SIZE = 3;
+  let pdfDoc = null;
+  let numPages = 0;
+  let curPage = 1;
+  let aspect = 0.72;
+  let pdfUrl = '';
+  let pdfTitle = '';
+  let loadToken = 0;
+  let infoProvider = null;
+  let spreadWanted = false;
 
-// Mobile rendering state
-let renderGen = 0;
-let mobileObserver = null;
-const activeTasks = new Set();
+  /* ---------- Documents ---------- */
+  const docCache = new Map();
 
-const isMobileView = () => window.innerWidth <= 768;
+  // Range requests + no background auto-fetch: only the pages actually viewed are downloaded, not the whole (up to 68MB) file
+  const openPdf = url => pdfjsLib.getDocument({ url, disableAutoFetch: true, rangeChunkSize: 1 << 20 }).promise;
 
-function teardownMobile(container) {
-  renderGen++;
-  if (mobileObserver) { mobileObserver.disconnect(); mobileObserver = null; }
-  activeTasks.forEach(t => { try { t.cancel(); } catch (e) {} });
-  activeTasks.clear();
-  if (container) {
-    container.querySelectorAll('canvas').forEach(c => { c.width = 0; c.height = 0; });
-    Array.from(container.children).forEach(child => {
-      if (child.id !== 'pdf-loading') child.remove();
-    });
+  function cacheDoc(url, doc) {
+    if (docCache.has(url)) return;
+    if (docCache.size >= MAX_DOCS) docCache.delete(docCache.keys().next().value);
+    docCache.set(url, doc);
   }
-}
 
-function releaseSlot(slot) {
-  if (slot.canvas) {
-    slot.canvas.width = 0;
-    slot.canvas.height = 0;
-    slot.canvas.remove();
-    slot.canvas = null;
+  function prefetchPdf(url) {
+    if (!url || docCache.has(url)) return;
+    openPdf(url).then(doc => cacheDoc(url, doc)).catch(() => {});
   }
-  slot.state = 'empty';
-}
 
-const bodyZoom = () => parseFloat(getComputedStyle(document.body).zoom) || 1;
+  /* ---------- Page bitmaps: rendered once into offscreen canvases, then blitted wherever a page is shown ---------- */
+  const bitmaps = new Map();
+  const pending = new Map();
+  const bucket = px => Math.max(64, Math.ceil(px / 64) * 64);
 
-// Page-flow layout (gopher, non-popout): the viewer is sized to the content, not the screen, so exactly one page/spread shows
-function usesFlowViewer() {
-  return document.documentElement.dataset.design === 'gopher' && !document.documentElement.classList.contains('popout');
-}
+  function releaseCanvas(c) { c.width = c.height = 0; }
 
-function fitViewerToContent(contentHeight) {
-  const viewerWrap = document.getElementById('viewer-wrap');
-  const container = document.getElementById('pdf-container');
-  if (!viewerWrap || !container || !usesFlowViewer()) return;
-  const chrome = viewerWrap.offsetHeight - container.offsetHeight;
-  const maxHeight = window.innerHeight / bodyZoom();
-  viewerWrap.style.height = Math.min(Math.ceil(contentHeight + chrome), maxHeight) + 'px';
-}
-
-// Fit a page to the viewer width, but never taller than the screen
-function mobileFitScale(container, base) {
-  const viewerWrap = document.getElementById('viewer-wrap');
-  const chrome = viewerWrap.offsetHeight - container.offsetHeight;
-  const w = (container.clientWidth - 40) / base.width;
-  const h = (window.innerHeight / bodyZoom() - chrome - 20) / base.height;
-  return Math.min(w, h) * currentZoom;
-}
-
-async function renderMobilePage(slot, doc, gen) {
-  if (slot.state !== 'empty') return;
-  slot.state = 'rendering';
-  try {
-    const page = await doc.getPage(slot.num);
-    if (gen !== renderGen) return;
-
-    const base = page.getViewport({ scale: 1 });
-    const correctCssScale = mobileFitScale(document.getElementById('pdf-container'), base);
-
-    if (slot.cssScale !== correctCssScale) {
-      slot.el.style.width = base.width * correctCssScale + 'px';
-      slot.el.style.height = base.height * correctCssScale + 'px';
-      slot.cssScale = correctCssScale;
-    }
-
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const viewport = page.getViewport({ scale: slot.cssScale * dpr });
-
-    const canvas = document.createElement('canvas');
-    canvas.width = viewport.width;
-    canvas.height = viewport.height;
-    canvas.style.width = '100%';
-    canvas.style.height = '100%';
-    canvas.style.display = 'block';
-
-    const task = page.render({ canvasContext: canvas.getContext('2d'), viewport });
-    activeTasks.add(task);
-    try { await task.promise; } finally { activeTasks.delete(task); }
-
-    if (gen !== renderGen) { canvas.width = canvas.height = 0; return; }
-    slot.el.appendChild(canvas);
-    slot.canvas = canvas;
-    slot.state = 'done';
-  } catch (err) {
-    if (err?.name !== 'RenderingCancelledException') console.error('Page render error:', err);
-    slot.state = 'empty';
+  function clearBitmaps() {
+    bitmaps.forEach(releaseCanvas);
+    bitmaps.clear();
+    pending.clear();
   }
-}
 
-const pageSizeCache = new WeakMap();
+  function getBitmap(n, px) {
+    const doc = pdfDoc;
+    const h = bucket(px);
+    const key = n + '@' + h;
+    const hit = bitmaps.get(key);
+    if (hit) { bitmaps.delete(key); bitmaps.set(key, hit); return Promise.resolve(hit); }
+    if (pending.has(key)) return pending.get(key);
 
-async function getPageSizes(doc, gen) {
-  if (pageSizeCache.has(doc)) return pageSizeCache.get(doc);
-  const sizes = new Array(doc.numPages);
-  const CHUNK = 40;
-  for (let start = 1; start <= doc.numPages; start += CHUNK) {
-    const end = Math.min(start + CHUNK - 1, doc.numPages);
-    const nums = [];
-    for (let p = start; p <= end; p++) nums.push(p);
-    const pages = await Promise.all(nums.map(p => doc.getPage(p)));
-    pages.forEach((pg, i) => {
-      const v = pg.getViewport({ scale: 1 });
-      sizes[nums[i] - 1] = { width: v.width, height: v.height };
-    });
-    if (gen !== renderGen) return sizes.map(s => s || sizes[0]);
-  }
-  pageSizeCache.set(doc, sizes);
-  return sizes;
-}
-
-// Moves container's scroll so el's top meets the container's top, using measured rects only (robust to CSS zoom).
-function alignToElement(container, el) {
-  let k = 1;
-  for (let i = 0; i < 8; i++) {
-    const delta = el.getBoundingClientRect().top - container.getBoundingClientRect().top;
-    if (Math.abs(delta) < 1) break;
-    const rectBefore = el.getBoundingClientRect().top;
-    const stBefore = container.scrollTop;
-    container.scrollTop = stBefore + delta / k;
-    const applied = container.scrollTop - stBefore;
-    if (!applied) break;
-    const moved = rectBefore - el.getBoundingClientRect().top;
-    if (moved) k = moved / applied;
-  }
-}
-
-async function renderMobileVerticalScroll() {
-  if (!currentPdfDoc) return;
-  const container = document.getElementById('pdf-container');
-  if (!container) return;
-
-  teardownMobile(container);
-  const gen = renderGen;
-  const doc = currentPdfDoc;
-
-  try {
-    container.style.overflow = 'auto';
-    container.style.overflowAnchor = 'none';
-    container.style.scrollSnapType = currentZoom <= 1 ? 'y mandatory' : 'none';
-    container.style.justifyContent = 'flex-start';
-    container.scrollTop = 0;
-
-    const slots = [];
-
-    const pagePromises = [];
-    for (let p = 1; p <= Math.min(doc.numPages, 1); p++) {
-      pagePromises.push(doc.getPage(p));
-    }
-    const firstPages = await Promise.all(pagePromises);
-    if (gen !== renderGen) return;
-
-    const refBase = firstPages[0].getViewport({ scale: 1 });
-
-    // When jumping, size every slot to its true page size up front so nothing resizes (and shifts layout) after we scroll.
-    const sizes = currentPage > 1 ? await getPageSizes(doc, gen) : null;
-    if (gen !== renderGen) return;
-
-    for (let p = 1; p <= doc.numPages; p++) {
-      const base = sizes ? sizes[p - 1] : refBase;
-      const cssScale = mobileFitScale(container, base);
-
-      const el = document.createElement('div');
-      el.style.width = base.width * cssScale + 'px';
-      el.style.height = base.height * cssScale + 'px';
-      el.style.margin = '0 auto 20px';
-      el.style.flexShrink = '0';
-      el.style.scrollSnapAlign = 'start';
-      el.style.border = '1px solid var(--line)';
-      el.style.background = 'var(--line)';
-      container.appendChild(el);
-
-      const slot = { num: p, el, cssScale, state: 'empty', canvas: null };
-      el._slot = slot;
-      slots.push(slot);
-    }
-
-    mobileObserver = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        const slot = entry.target._slot;
-        if (entry.isIntersecting) renderMobilePage(slot, doc, gen);
-        else if (slot.state === 'done') releaseSlot(slot);
+    const p = (async () => {
+      const t0 = performance.now();
+      const page = await doc.getPage(n);
+      const t1 = performance.now();
+      const base = page.getViewport({ scale: 1 });
+      const viewport = page.getViewport({ scale: h / base.height });
+      const c = document.createElement('canvas');
+      c.width = Math.ceil(viewport.width);
+      c.height = Math.ceil(viewport.height);
+      await page.render({ canvasContext: c.getContext('2d'), viewport }).promise;
+      if (DEBUG) console.log(`[pdf] page ${n} @${h}px: getPage ${Math.round(t1 - t0)}ms (download+parse), render ${Math.round(performance.now() - t1)}ms (image decode+paint)`);
+      if (doc !== pdfDoc) return c;
+      bitmaps.set(key, c);
+      let px = 0;
+      bitmaps.forEach(b => { px += b.width * b.height; });
+      while (px > MAX_PIXELS && bitmaps.size > 1) {
+        const oldest = bitmaps.keys().next().value;
+        const old = bitmaps.get(oldest);
+        px -= old.width * old.height;
+        releaseCanvas(old);
+        bitmaps.delete(oldest);
       }
-    }, { root: container, rootMargin: '150% 0px' });
-
-    slots.forEach(s => mobileObserver.observe(s.el));
-
-    const firstSlot = slots[Math.max(0, Math.min(currentPage, slots.length) - 1)];
-    fitViewerToContent(parseFloat(firstSlot.el.style.height) + 2);
-
-    if (currentPage > 1 && currentPage <= slots.length) {
-      alignToElement(container, slots[currentPage - 1].el);
-    }
-
-    // Only pre-render page 1 if we're actually jumping to page 1
-    if (currentPage === 1) {
-      renderMobilePage(slots[0], doc, gen);
-    }
-
-    const pageInfo = document.getElementById('pdf-page-info');
-    if (pageInfo) pageInfo.textContent = `${doc.numPages} pages`;
-    const zoomLevel = document.getElementById('pdf-zoom-level');
-    if (zoomLevel) zoomLevel.textContent = Math.round(currentZoom * 100) + '%';
-  } catch (err) {
-    console.error('Mobile render error:', err);
+      return c;
+    })().finally(() => pending.delete(key));
+    pending.set(key, p);
+    return p;
   }
-}
 
-async function renderDesktopSpread() {
-  if (!currentPdfDoc) return;
+  const peekExact = (n, px) => bitmaps.get(n + '@' + bucket(px));
 
-  const container = document.getElementById('pdf-container');
-  if (!container) return;
-  container.style.overflow = 'auto';
-  container.style.scrollSnapType = '';
-  container.style.alignItems = 'flex-start';
+  // Best already-rendered version of a page at any size, to show instantly while the sharp one renders
+  function anyBitmap(n) {
+    let best = null;
+    bitmaps.forEach((c, k) => { if (c.width && k.startsWith(n + '@') && (!best || c.height > best.height)) best = c; });
+    return best;
+  }
 
-  // Spreads are (1), (2,3), (4,5)...: snap to the left page of the pair containing currentPage
-  if (currentPage > 1 && currentPage % 2 === 1) currentPage -= 1;
+  function drawContain(ctx, bmp, cw, ch) {
+    const s = Math.min(cw / bmp.width, ch / bmp.height);
+    const w = bmp.width * s, h = bmp.height * s;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(bmp, (cw - w) / 2, (ch - h) / 2, w, h);
+  }
 
-  // Update slider
-  const slider = document.getElementById('pdf-slider');
-  slider.max = currentPdfDoc.numPages;
-  slider.value = currentPage;
+  /* ---------- Inline preview ---------- */
+  let previewGen = 0;
 
-  // Clear container
-  Array.from(container.children).forEach(child => {
-    if (child.id !== 'pdf-loading') child.remove();
+  // Media entries show a two-page spread inline (when there's room); everything else shows one page
+  const previewSpread = () => spreadWanted && $('pdf-preview-wrap').parentElement.parentElement.clientWidth >= 560;
+  const spreadUnit = p => (p <= 1 ? 0 : Math.floor(p / 2));
+  const spreadPages = u => (u === 0 ? [null, 1] : [2 * u, 2 * u + 1 <= numPages ? 2 * u + 1 : null]);
+
+  function applyFrame() {
+    const frame = $('pdf-preview-wrap').parentElement;
+    const s = previewSpread();
+    frame.classList.toggle('spread', s);
+    frame.style.setProperty('--ar', s ? String(2 * aspect) : '');
+  }
+
+  function updateControls() {
+    const ready = !!pdfDoc;
+    const s = ready && previewSpread();
+    const shown = s ? spreadPages(spreadUnit(curPage)).filter(Boolean) : [curPage];
+    $('pdf-prev').disabled = !ready || shown[0] <= 1;
+    $('pdf-next').disabled = !ready || shown[shown.length - 1] >= numPages;
+    $('pdf-zoom').disabled = !ready;
+    $('pdf-page-info').textContent = !ready ? ''
+      : shown.length === 2 ? `Pages ${shown[0]}–${shown[1]} of ${numPages}` : `Page ${shown[0]} of ${numPages}`;
+  }
+
+  function showError() {
+    $('pdf-loading').hidden = true;
+    $('pdf-preview').hidden = true;
+    $('pdf-error-link').href = pdfUrl;
+    $('pdf-error').hidden = false;
+  }
+
+  async function paintPreview() {
+    if (!pdfDoc) return;
+    applyFrame();
+    const wrap = $('pdf-preview-wrap');
+    const fw = wrap.clientWidth, fh = wrap.clientHeight;
+    if (!fw || !fh) return;
+    const gen = ++previewGen;
+    const spread = previewSpread();
+    const n = curPage;
+    const d = Math.min(window.devicePixelRatio || 1, 2);
+    const ph = spread ? Math.min(fh, fw / (2 * aspect)) : Math.min(fh, fw / aspect);
+    const pages = spread ? spreadPages(spreadUnit(n)) : [n];
+
+    let bmps;
+    try {
+      bmps = await Promise.all(pages.map(p => (p ? getBitmap(p, ph * d) : null)));
+    } catch (err) {
+      if (gen === previewGen) { console.error('PDF render error:', err); showError(); }
+      return;
+    }
+    if (gen !== previewGen) return;
+
+    const canvas = $('pdf-preview');
+    let w, h;
+    if (spread) {
+      h = Math.floor(ph);
+      w = Math.floor(h * aspect) * 2;
+    } else {
+      const ba = bmps[0].width / bmps[0].height;
+      w = Math.min(fw, fh * ba);
+      h = w / ba;
+    }
+    canvas.width = Math.round(w * d);
+    canvas.height = Math.round(h * d);
+    canvas.style.width = w + 'px';
+    canvas.style.height = h + 'px';
+    canvas.setAttribute('aria-label', `${pdfTitle} – ${pages.filter(Boolean).length === 2 ? `pages ${pages[0]}–${pages[1]}` : `page ${pages.find(Boolean)}`}`);
+    const ctx = canvas.getContext('2d');
+    if (spread) {
+      const half = canvas.width / 2;
+      bmps.forEach((bmp, i) => {
+        if (!bmp) return;
+        ctx.save();
+        ctx.translate(i * half, 0);
+        drawContain(ctx, bmp, half, canvas.height);
+        ctx.restore();
+      });
+    } else {
+      drawContain(ctx, bmps[0], canvas.width, canvas.height);
+    }
+    canvas.hidden = false;
+    $('pdf-loading').hidden = true;
+    updateControls();
+
+    const around = spread
+      ? [spreadUnit(n) + 1, spreadUnit(n) - 1].filter(u => u >= 0).flatMap(spreadPages)
+      : [n + 1, n - 1];
+    around.filter(p => p >= 1 && p <= numPages).forEach(p => getBitmap(p, ph * d).catch(() => {}));
+    clearTimeout(paintPreview.idle);
+    paintPreview.idle = setTimeout(() => { if (gen === previewGen) prefetchLightbox(); }, 700);
+  }
+
+  function step(delta) {
+    if (!pdfDoc) return;
+    let n;
+    if (previewSpread()) {
+      const u = Math.max(0, Math.min(Math.floor(numPages / 2), spreadUnit(curPage) + delta));
+      n = spreadPages(u).find(Boolean);
+    } else {
+      n = Math.max(1, Math.min(numPages, curPage + delta));
+    }
+    if (n === curPage) return;
+    curPage = n;
+    updateControls();
+    paintPreview();
+  }
+
+  function fileName(url) {
+    const last = url.split(/[?#]/)[0].split('/').pop() || 'document.pdf';
+    try { return decodeURIComponent(last); } catch (e) { return last; }
+  }
+
+  async function loadPdf(url, title, opts) {
+    const token = ++loadToken;
+    closeLightbox(true);
+    pdfDoc = null;
+    numPages = 0;
+    pdfUrl = url;
+    pdfTitle = title;
+    spreadWanted = !!(opts && opts.spread);
+    previewGen++;
+    clearBitmaps();
+
+    $('pdf-title').textContent = title;
+    $('pdf-error').hidden = true;
+    $('pdf-loading').hidden = false;
+    $('pdf-preview').hidden = true;
+    const dl = $('pdf-download');
+    dl.href = url;
+    dl.setAttribute('download', fileName(url));
+    updateControls();
+
+    try {
+      const doc = docCache.get(url) || await openPdf(url);
+      if (token !== loadToken) return;
+      cacheDoc(url, doc);
+      // Interior pages set the book's page shape (the cover is sometimes sized differently)
+      const ref = await doc.getPage(Math.min(2, doc.numPages));
+      if (token !== loadToken) return;
+      const v = ref.getViewport({ scale: 1 });
+      aspect = v.width / v.height;
+      pdfDoc = doc;
+      applyFrame();
+      numPages = doc.numPages;
+      curPage = 1;
+      updateControls();
+      await paintPreview();
+    } catch (err) {
+      if (token !== loadToken) return;
+      console.error('PDF loading error:', err);
+      showError();
+    }
+  }
+
+  /* ---------- Full-screen book view ---------- */
+  const ICON = {
+    exit: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4H7a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h7"/><path d="M10 12h10M17 8.5l3.5 3.5-3.5 3.5"/></svg>',
+    info: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><path d="M12 7.6v.01" stroke-width="2.6"/></svg>',
+    prev: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
+    next: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>'
+  };
+
+  let lb = null;
+  let lastFocus = null;
+  let hideTimer = 0;
+
+  const bm = p => p ? getBitmap(p, lb.ph * lb.dpr) : Promise.resolve(null);
+  const pagesOf = u => lb.one ? [null, u + 1] : u === 0 ? [null, 1] : [2 * u, 2 * u + 1 <= numPages ? 2 * u + 1 : null];
+  const unitOf = p => lb.one ? p - 1 : p <= 1 ? 0 : Math.floor(p / 2);
+  const unitCount = () => lb.one ? numPages : Math.floor(numPages / 2) + 1;
+
+  function lbMetrics() {
+    const aw = innerWidth * 0.94;
+    const ah = Math.max(160, innerHeight - 134);
+    const hTwo = Math.min(ah, aw / (2 * aspect));
+    const one = hTwo < ah * 0.5;
+    const ph = Math.floor(one ? Math.min(ah, aw / aspect) : hTwo);
+    return { one, ph, pw: Math.floor(ph * aspect), dpr: Math.min(window.devicePixelRatio || 1, 1.5) };
+  }
+
+  // Render the current spread at full-view size ahead of the click (hover/touch, or idle after the preview paints)
+  function prefetchLightbox() {
+    if (!pdfDoc || (lb && lb.open)) return;
+    const m = lbMetrics();
+    const pages = m.one ? [curPage] : spreadPages(spreadUnit(curPage));
+    pages.filter(Boolean).forEach(p => getBitmap(p, m.ph * m.dpr).catch(() => {}));
+  }
+
+  function buildLightbox() {
+    const root = document.createElement('div');
+    root.className = 'lb';
+    root.hidden = true;
+    root.tabIndex = -1;
+    root.setAttribute('role', 'dialog');
+    root.setAttribute('aria-modal', 'true');
+    root.innerHTML = `
+      <div class="lb-stage"><i class="lb-spin" aria-hidden="true"></i><div class="lb-book">
+        <div class="lb-pg lb-pg-l"><canvas></canvas><i class="shade"></i></div>
+        <div class="lb-pg lb-pg-r"><canvas></canvas><i class="shade"></i></div>
+      </div></div>
+      <div class="lb-info" id="lb-info" hidden role="region" aria-label="About this title"></div>
+      <div class="lb-bar" role="toolbar" aria-label="Viewer controls">
+        <button type="button" class="lb-btn" data-act="exit" aria-label="Exit full view" title="Exit (Esc)">${ICON.exit}</button>
+        <button type="button" class="lb-btn" data-act="info" aria-label="About this title" aria-expanded="false" aria-controls="lb-info" title="Info" hidden>${ICON.info}</button>
+        <span class="lb-pages" aria-hidden="true"></span>
+        <input type="range" class="lb-seek" min="0" max="0" value="0" step="1" aria-label="Page">
+        <button type="button" class="lb-btn" data-act="prev" aria-label="Previous page" title="Previous (←)">${ICON.prev}</button>
+        <button type="button" class="lb-btn" data-act="next" aria-label="Next page" title="Next (→)">${ICON.next}</button>
+      </div>`;
+    document.body.appendChild(root);
+
+    const q = s => root.querySelector(s);
+    lb = {
+      root, book: q('.lb-book'), left: q('.lb-pg-l'), right: q('.lb-pg-r'), info: q('.lb-info'),
+      seek: q('.lb-seek'), label: q('.lb-pages'),
+      prevBtn: q('[data-act=prev]'), nextBtn: q('[data-act=next]'), infoBtn: q('[data-act=info]'),
+      infoNode: null, open: false, busy: false, instant: false, one: false,
+      unit: 0, target: 0, pw: 0, ph: 0, dpr: 1
+    };
+
+    root.addEventListener('click', e => {
+      const act = e.target.closest('[data-act]')?.dataset.act;
+      if (act === 'exit') closeLightbox();
+      else if (act === 'info') toggleInfo();
+      else if (act === 'prev') go(-1);
+      else if (act === 'next') go(1);
+      else if (e.target.closest('.lb-pg-l:not(.empty)')) go(-1);
+      else if (e.target.closest('.lb-pg-r:not(.empty)')) go(1);
+      else if (e.target === root || e.target.classList.contains('lb-stage')) {
+        if (!lb.info.hidden) toggleInfo(false); else closeLightbox();
+      }
+    });
+    lb.seek.addEventListener('input', () => setTarget(+lb.seek.value, true));
+  }
+
+  function sizeSlot(slot, left) {
+    slot.style.width = lb.pw + 'px';
+    slot.style.height = lb.ph + 'px';
+    slot.style.left = left + 'px';
+    const c = slot.firstElementChild;
+    c.width = Math.round(lb.pw * lb.dpr);
+    c.height = Math.round(lb.ph * lb.dpr);
+  }
+
+  function layout() {
+    Object.assign(lb, lbMetrics());
+    lb.book.style.width = (lb.one ? lb.pw : 2 * lb.pw) + 'px';
+    lb.book.style.height = lb.ph + 'px';
+    lb.book.style.perspectiveOrigin = lb.one ? '0% 50%' : '50% 50%';
+    sizeSlot(lb.left, lb.one ? -lb.pw : 0);
+    sizeSlot(lb.right, lb.one ? 0 : lb.pw);
+    lb.book.querySelectorAll('.flipper').forEach(f => f.remove());
+  }
+
+  function paintSlot(slot, bmp) {
+    const c = slot.firstElementChild;
+    const ctx = c.getContext('2d');
+    ctx.clearRect(0, 0, c.width, c.height);
+    slot.classList.toggle('empty', !bmp);
+    if (bmp) drawContain(ctx, bmp, c.width, c.height);
+  }
+
+  // Warm the cache two turns deep, nearest-in-the-direction-of-travel first, so a flip rarely waits on a render
+  function prefetchAround(u) {
+    const d = lb.dir || 1;
+    [u + d, u - d, u + 2 * d].filter(x => x >= 0 && x < unitCount())
+      .forEach(x => pagesOf(x).forEach(p => bm(p).catch(() => {})));
+  }
+
+  async function showUnit(u) {
+    const [l, r] = pagesOf(u);
+    const quick = [l, r].map(p => (p ? anyBitmap(p) : null));
+    if (quick.some(Boolean)) { paintSlot(lb.left, quick[0]); paintSlot(lb.right, quick[1]); }
+    const [bl, br] = await Promise.all([bm(l), bm(r)]);
+    if (!lb.open) return;
+    paintSlot(lb.left, bl);
+    paintSlot(lb.right, br);
+    prefetchAround(u);
+  }
+
+  function makeFace(bmp, side, back) {
+    const f = document.createElement('div');
+    f.className = `lb-pg face lb-pg-${side}${back ? ' back' : ''}${bmp ? '' : ' blank'}`;
+    const c = document.createElement('canvas');
+    c.width = Math.round(lb.pw * lb.dpr);
+    c.height = Math.round(lb.ph * lb.dpr);
+    const shade = document.createElement('i');
+    shade.className = 'shade';
+    f.append(c, shade);
+    if (bmp) drawContain(c.getContext('2d'), bmp, c.width, c.height);
+    return f;
+  }
+
+  // dir > 0: the right page turns over onto the left. dir < 0: the left page turns onto the right.
+  async function flip(dir, duration) {
+    const cur = pagesOf(lb.unit), nxt = pagesOf(lb.unit + dir);
+    const [front, back, under] = dir > 0 ? [cur[1], nxt[0], nxt[1]] : [cur[0], nxt[1], nxt[0]];
+    const want = [front, back, under];
+    const have = want.map(p => (p ? peekExact(p, lb.ph * lb.dpr) || anyBitmap(p) : null));
+    const rough = want.some((p, i) => p && !peekExact(p, lb.ph * lb.dpr));
+    let fb, bb, ub;
+    if (want.every((p, i) => !p || have[i])) {
+      [fb, bb, ub] = have;
+    } else {
+      lb.root.classList.add('wait');
+      try { [fb, bb, ub] = await Promise.all(want.map(bm)); } finally { lb.root.classList.remove('wait'); }
+    }
+    if (!lb.open) return;
+    prefetchAround(lb.unit + dir);
+
+    const underSlot = dir > 0 ? lb.right : lb.left;
+    const landSlot = dir > 0 ? lb.left : lb.right;
+    const frontFace = makeFace(fb, dir > 0 ? 'r' : 'l', false);
+    const backFace = makeFace(bb, dir > 0 ? 'l' : 'r', true);
+
+    const fl = document.createElement('div');
+    fl.className = 'flipper';
+    fl.style.left = (dir > 0 ? lb.right : lb.left).offsetLeft + 'px';
+    fl.style.width = lb.pw + 'px';
+    fl.style.height = lb.ph + 'px';
+    fl.style.transformOrigin = dir > 0 ? 'left center' : 'right center';
+    fl.append(frontFace, backFace);
+
+    paintSlot(underSlot, ub);
+    lb.book.appendChild(fl);
+
+    const opts = { duration, easing: 'cubic-bezier(.5,.05,.3,1)', fill: 'forwards' };
+    const turn = fl.animate([{ transform: 'rotateY(0deg)' }, { transform: `rotateY(${dir > 0 ? -180 : 180}deg)` }], opts);
+    frontFace.lastChild.animate([{ opacity: 0 }, { opacity: 0.55 }], opts);
+    backFace.lastChild.animate([{ opacity: 0.55 }, { opacity: 0 }], opts);
+    underSlot.lastChild.animate([{ opacity: 0.45 }, { opacity: 0 }], { duration, easing: 'ease-out' });
+
+    await turn.finished.catch(() => {});
+    paintSlot(landSlot, bb);
+    fl.remove();
+    lb.unit += dir;
+    if (rough) upgrade();
+  }
+
+  // After a turn that used lower-res stand-ins: swap in the sharp pages once they're ready (unless the user has moved on)
+  async function upgrade() {
+    const u = lb.unit;
+    const [l, r] = pagesOf(u);
+    const [bl, br] = await Promise.all([bm(l), bm(r)]);
+    if (lb.open && lb.unit === u && lb.target === u) { paintSlot(lb.left, bl); paintSlot(lb.right, br); }
+  }
+
+  async function pump() {
+    if (lb.busy) return;
+    lb.busy = true;
+    try {
+      while (lb.open && lb.unit !== lb.target) {
+        const diff = lb.target - lb.unit;
+        if (lb.instant || reduceMotion.matches) {
+          lb.instant = false;
+          lb.unit = lb.target;
+          await showUnit(lb.unit);
+        } else {
+          await flip(Math.sign(diff), Math.abs(diff) > 1 ? 340 : 640);
+        }
+      }
+    } catch (err) {
+      console.error('Page turn failed:', err);
+      lb.target = lb.unit;
+      updateBar();
+    } finally {
+      lb.instant = false;
+      lb.busy = false;
+    }
+  }
+
+  function updateBar() {
+    const u = lb.target;
+    const shown = pagesOf(u).filter(Boolean);
+    const text = (shown.length === 2 ? `${shown[0]}–${shown[1]}` : `${shown[0]}`) + ` / ${numPages}`;
+    lb.label.textContent = text;
+    lb.seek.max = unitCount() - 1;
+    lb.seek.value = u;
+    lb.seek.style.setProperty('--p', (unitCount() > 1 ? (u / (unitCount() - 1)) * 100 : 0) + '%');
+    lb.seek.setAttribute('aria-valuetext', 'Page ' + text);
+    lb.prevBtn.disabled = u <= 0;
+    lb.nextBtn.disabled = u >= unitCount() - 1;
+  }
+
+  function setTarget(u, instant) {
+    u = Math.max(0, Math.min(unitCount() - 1, u));
+    if (u === lb.target) return;
+    if (instant && Math.abs(u - lb.unit) > 1) lb.instant = true;
+    lb.dir = Math.sign(u - lb.target);
+    lb.target = u;
+    updateBar();
+    pump();
+  }
+
+  const go = delta => setTarget(lb.target + delta);
+
+  function toggleInfo(force) {
+    const open = force ?? lb.info.hidden;
+    if (open && !lb.infoNode) return;
+    if (open) lb.info.replaceChildren(lb.infoNode);
+    lb.info.hidden = !open;
+    lb.infoBtn.setAttribute('aria-expanded', String(open));
+  }
+
+  function openLightbox() {
+    if (!pdfDoc) return;
+    if (!lb) buildLightbox();
+    clearTimeout(hideTimer);
+    lastFocus = document.activeElement;
+
+    lb.root.setAttribute('aria-label', pdfTitle);
+    lb.root.hidden = false;
+    document.documentElement.classList.add('lb-open');
+    lb.open = true;
+    lb.infoNode = infoProvider ? infoProvider() : null;
+    lb.infoBtn.hidden = !lb.infoNode;
+    lb.info.hidden = true;
+    lb.infoBtn.setAttribute('aria-expanded', 'false');
+
+    layout();
+    lb.unit = lb.target = unitOf(curPage);
+    updateBar();
+    lb.busy = true;
+    showUnit(lb.unit).catch(err => console.error('PDF render error:', err)).finally(() => { lb.busy = false; pump(); });
+
+    void lb.root.offsetWidth;
+    lb.root.classList.add('show');
+    lb.root.focus({ preventScroll: true });
+  }
+
+  function closeLightbox(immediate) {
+    if (!lb || !lb.open) return;
+    lb.open = false;
+    lb.root.classList.remove('show');
+    document.documentElement.classList.remove('lb-open');
+    const shown = pagesOf(lb.target).filter(Boolean);
+    if (shown.length) curPage = shown[0];
+    hideTimer = setTimeout(() => { lb.root.hidden = true; }, immediate || reduceMotion.matches ? 0 : 260);
+    updateControls();
+    paintPreview();
+    if (!immediate && lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+  }
+
+  let resizeTimer;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function redo() {
+      if (lb && lb.open) {
+        if (lb.busy) { resizeTimer = setTimeout(redo, 200); return; }
+        const p = pagesOf(lb.unit).find(Boolean);
+        clearBitmaps();
+        layout();
+        lb.unit = lb.target = unitOf(p);
+        updateBar();
+        lb.busy = true;
+        showUnit(lb.unit).catch(() => {}).finally(() => { lb.busy = false; pump(); });
+      }
+    }, 150);
   });
 
-  const spreadDiv = document.createElement('div');
-  spreadDiv.style.display = 'flex';
-  spreadDiv.style.gap = '0px';
-  spreadDiv.style.justifyContent = 'center';
-  spreadDiv.style.alignItems = 'flex-start';
-  spreadDiv.style.margin = '0 auto';
-  spreadDiv.style.flexShrink = '0';
-
-  // Create canvases for two-page spread
-  const canvas1 = document.createElement('canvas');
-  const canvas2 = document.createElement('canvas');
-
-  canvas2.style.display = 'none';
-
-  spreadDiv.appendChild(canvas1);
-  spreadDiv.appendChild(canvas2);
-  container.appendChild(spreadDiv);
-
-  // Cover page (page 1) displayed alone
-  if (currentPage === 1) {
-    await renderPdfCanvasDesktop(canvas1, 1);
-    document.getElementById('pdf-page-info').textContent = `Page 1 of ${currentPdfDoc.numPages}`;
-  } else {
-    // Spreads: pages 2-3, 4-5, 6-7, etc.
-    await renderPdfCanvasDesktop(canvas1, currentPage);
-    canvas2.style.display = 'block';
-    await renderPdfCanvasDesktop(canvas2, currentPage + 1);
-    const endPage = Math.min(currentPage + 1, currentPdfDoc.numPages);
-    document.getElementById('pdf-page-info').textContent = `Pages ${currentPage}-${endPage} of ${currentPdfDoc.numPages}`;
-  }
-
-  document.getElementById('pdf-zoom-level').textContent = Math.round(currentZoom * 100) + '%';
-
-  if (isMobileView()) fitAppToSpread(spreadDiv);
-}
-
-// Mobile two-page view: size the .app viewer row to the spread instead of filling all leftover height.
-function fitAppToSpread(spreadDiv) {
-  const app = document.querySelector('.app');
-  const container = document.getElementById('pdf-container');
-  const viewerWrap = document.getElementById('viewer-wrap');
-  if (!app || !container || !viewerWrap) return;
-  fitViewerToContent(spreadDiv.offsetHeight);
-  const chrome = viewerWrap.offsetHeight - container.offsetHeight;
-  const rowHeight = Math.ceil(spreadDiv.offsetHeight + chrome);
-  app.style.gridTemplateRows = `auto minmax(0, ${rowHeight}px) minmax(0, 1fr)`;
-}
-
-function resetAppRows() {
-  const app = document.querySelector('.app');
-  if (app) app.style.gridTemplateRows = '';
-  const viewerWrap = document.getElementById('viewer-wrap');
-  if (viewerWrap) viewerWrap.style.height = '';
-}
-
-async function renderPdfCanvasDesktop(canvas, pageNum) {
-  if (!currentPdfDoc || pageNum > currentPdfDoc.numPages || pageNum < 1) return;
-
-  const page = await currentPdfDoc.getPage(pageNum);
-  const viewport = page.getViewport({ scale: 1 });
-
-  // Display scale to fit in viewport - use container height, not window height
-  const container = document.getElementById('pdf-container');
-  const maxHeight = container ? container.clientHeight * 0.95 : window.innerHeight * 0.8;
-  let scaleToFit = maxHeight / viewport.height;
-  if (isMobileView() && container) {
-    // Mobile: fit both pages to the width; the viewer row then grows/shrinks to the result
-    scaleToFit = (container.clientWidth * 0.98) / (viewport.width * 2);
-  }
-  const displayScale = scaleToFit * currentZoom;
-
-  // Render at 2x resolution for quality
-  const renderScale = displayScale * 2;
-
-  const displayViewport = page.getViewport({ scale: displayScale });
-  const renderViewport = page.getViewport({ scale: renderScale });
-
-  const ctx = canvas.getContext('2d');
-  // High-resolution internal buffer
-  canvas.width = renderViewport.width;
-  canvas.height = renderViewport.height;
-
-  // Display at fitted size
-  canvas.style.width = displayViewport.width + 'px';
-  canvas.style.height = displayViewport.height + 'px';
-
-  const renderContext = { canvasContext: ctx, viewport: renderViewport };
-  await page.render(renderContext).promise;
-}
-
-async function renderPdfPage() {
-  if (!currentPdfDoc) return;
-
-  const isMobile = isMobileView();
-  const controls = document.getElementById('pdf-controls');
-  const toggle = document.getElementById('pdf-view-toggle');
-  if (toggle) {
-    toggle.style.display = isMobile ? 'inline-block' : 'none';
-    toggle.textContent = mobileTwoUp ? '1-page' : '2-page';
-  }
-
-  if (isMobile && !mobileTwoUp) {
-    resetAppRows();
-    if (controls) controls.style.display = 'none';
-    await renderMobileVerticalScroll();
-  } else {
-    teardownMobile(document.getElementById('pdf-container'));
-    if (!isMobile) resetAppRows();
-    if (controls) controls.style.display = 'flex';
-    await renderDesktopSpread();
-  }
-}
-
-document.getElementById('pdf-view-toggle')?.addEventListener('click', () => {
-  mobileTwoUp = !mobileTwoUp;
-  renderPdfPage();
-});
-
-// Event Listeners
-document.getElementById('pdf-prev')?.addEventListener('click', () => {
-  if (currentPage > 1) {
-    if (currentPage === 2) {
-      currentPage = 1; // From page 2 (first spread), go to cover
+  // Called by the notes files ("jump to page N") and anything else that wants a specific page
+  function jumpToPdfPage(n) {
+    if (!pdfDoc || !(n >= 1 && n <= numPages)) return;
+    if (lb && lb.open) {
+      toggleInfo(false);
+      setTarget(unitOf(n), true);
     } else {
-      currentPage = Math.max(2, currentPage - 2); // From spreads, go back 2 pages
-    }
-    renderPdfPage();
-  }
-});
-
-document.getElementById('pdf-next')?.addEventListener('click', () => {
-  if (currentPage < currentPdfDoc.numPages) {
-    if (currentPage === 1) {
-      currentPage = 2; // From cover, go to first spread
-    } else {
-      currentPage = Math.min(currentPdfDoc.numPages - 1, currentPage + 2); // From spreads, go forward 2 pages
-    }
-    renderPdfPage();
-  }
-});
-
-document.addEventListener('keydown', (e) => {
-  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-  if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
-  if (!currentPdfDoc) return;
-
-  const viewer = document.getElementById('pdf-viewer');
-  if (!viewer || viewer.style.display === 'none' || viewer.offsetParent === null) return;
-
-  // Mobile single-page scroll has no spread to step through
-  if (isMobileView() && !mobileTwoUp) return;
-
-  // Don't hijack arrows while typing or using form controls (search box, slider)
-  const t = e.target;
-  if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
-
-  e.preventDefault();
-  document.getElementById(e.key === 'ArrowLeft' ? 'pdf-prev' : 'pdf-next')?.click();
-});
-
-let resizeTimer;
-window.addEventListener('resize', () => {
-  clearTimeout(resizeTimer);
-  resizeTimer = setTimeout(() => {
-    const viewer = document.getElementById('pdf-viewer');
-    if (currentPdfDoc && !isMobileView() && viewer && viewer.style.display !== 'none') renderPdfPage();
-  }, 150);
-});
-
-document.getElementById('pdf-slider')?.addEventListener('input', (e) => {
-  currentPage = Math.max(1, parseInt(e.target.value));
-  renderPdfPage();
-});
-
-document.getElementById('pdf-zoom-in')?.addEventListener('click', () => {
-  currentZoom = Math.min(currentZoom + 0.2, 3);
-  renderPdfPage();
-});
-
-document.getElementById('pdf-zoom-out')?.addEventListener('click', () => {
-  currentZoom = Math.max(currentZoom - 0.2, 0.5);
-  renderPdfPage();
-});
-
-function getCachedPdf(url) {
-  return pdfCache.get(url);
-}
-
-function setCachedPdf(url, doc) {
-  if (pdfCache.size >= MAX_CACHE_SIZE) {
-    const firstKey = pdfCache.keys().next().value;
-    pdfCache.delete(firstKey);
-  }
-  pdfCache.set(url, doc);
-}
-
-// Range requests + no background auto-fetch: pdf.js only downloads the pages actually viewed, not the whole (up to 68MB) file
-function openPdf(url) {
-  return pdfjsLib.getDocument({ url, disableAutoFetch: true, rangeChunkSize: 1 << 20 }).promise;
-}
-
-function prefetchPdf(url) {
-  if (!url || pdfCache.has(url)) return;
-  openPdf(url).then(doc => {
-    setCachedPdf(url, doc);
-  }).catch(() => {});
-}
-
-async function loadPdf(url, title) {
-  try {
-    // Show loading indicator
-    const loading = document.getElementById('pdf-loading');
-    if (loading) loading.style.display = 'block';
-
-    // Clean up previous PDF's DOM only, don't destroy (keep in cache)
-    const container = document.getElementById('pdf-container');
-    teardownMobile(container);
-
-    // Small delay to ensure cleanup completes
-    await new Promise(resolve => setTimeout(resolve, 10));
-
-    if (container) {
-      // Clear only the canvases, keep the loading indicator
-      Array.from(container.children).forEach(child => {
-        if (child.id !== 'pdf-loading') child.remove();
-      });
-    }
-
-    const cached = getCachedPdf(url);
-    if (cached) {
-      currentPdfDoc = cached;
-    } else {
-      currentPdfDoc = await openPdf(url);
-      setCachedPdf(url, currentPdfDoc);
-    }
-    currentPage = 1;
-    currentZoom = 1;
-    pdfTitle = title;
-
-    const titleEl = document.getElementById('pdf-title');
-    if (titleEl) titleEl.textContent = title;
-
-    const pdfViewer = document.getElementById('pdf-viewer');
-    if (pdfViewer) pdfViewer.style.display = 'flex';
-
-    await renderPdfPage();
-
-    // Hide loading indicator when done
-    if (loading) loading.style.display = 'none';
-  } catch (err) {
-    console.error('PDF loading error:', err);
-
-    const pdfViewer = document.getElementById('pdf-viewer');
-    if (pdfViewer) pdfViewer.style.display = 'none';
-
-    const viewerWrap = document.getElementById('viewer-wrap');
-    if (viewerWrap) {
-      viewerWrap.innerHTML = `
-        <div style="padding:20px; color:var(--text-2); height:100%; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center;">
-          <div style="font-size:14px; margin-bottom:20px;">PDF viewer requires HTTPS or Brave browser</div>
-          <a href="${url}" target="_blank" style="padding:10px 20px; color:var(--bright); text-decoration:underline; display:inline-block;">Open PDF in New Tab</a>
-          <div style="font-size:12px; color:var(--muted); margin-top:10px;">For best viewing experience</div>
-        </div>
-      `;
+      curPage = n;
+      updateControls();
+      paintPreview();
+      $('entry').scrollIntoView({ block: 'nearest', behavior: reduceMotion.matches ? 'auto' : 'smooth' });
     }
   }
-}
+
+  // Returns a DOM node with the title's description/notes, or null if there's nothing to show
+  function setPdfInfoProvider(fn) { infoProvider = fn; }
+
+  /* ---------- Wiring ---------- */
+  $('pdf-prev').addEventListener('click', () => step(-1));
+  $('pdf-next').addEventListener('click', () => step(1));
+  ['pdf-zoom', 'pdf-preview'].forEach(id => ['pointerenter', 'focus', 'touchstart'].forEach(ev => $(id).addEventListener(ev, prefetchLightbox, { passive: true })));
+  $('pdf-zoom').addEventListener('click', openLightbox);
+  $('pdf-preview').addEventListener('click', openLightbox);
+
+  new ResizeObserver(() => {
+    clearTimeout(paintPreview.t);
+    paintPreview.t = setTimeout(paintPreview, 100);
+  }).observe($('pdf-preview-wrap'));
+
+  document.addEventListener('keydown', e => {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+
+    if (lb && lb.open) {
+      if (e.key === 'Tab') {
+        const items = [...lb.root.querySelectorAll('button:not(:disabled):not([hidden]), input')].filter(x => x.offsetParent);
+        if (!items.length) return;
+        const first = items[0], last = items[items.length - 1];
+        if (e.shiftKey && (document.activeElement === first || document.activeElement === lb.root)) { last.focus(); e.preventDefault(); }
+        else if (!e.shiftKey && document.activeElement === last) { first.focus(); e.preventDefault(); }
+        return;
+      }
+      if (e.key === 'ArrowLeft') go(-1);
+      else if (e.key === 'ArrowRight') go(1);
+      else if (e.key === 'Home') setTarget(0, true);
+      else if (e.key === 'End') setTarget(unitCount() - 1, true);
+      else if (e.key === 'Escape') { if (!lb.info.hidden) toggleInfo(false); else closeLightbox(); }
+      else return;
+      e.preventDefault();
+      e.stopPropagation();
+      return;
+    }
+
+    if (e.shiftKey || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+    if (!pdfDoc || $('entry').offsetParent === null) return;
+    // Don't hijack arrows while typing or using form controls (search box)
+    const t = e.target;
+    if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+    e.preventDefault();
+    step(e.key === 'ArrowLeft' ? -1 : 1);
+  }, true);
+
+  Object.assign(window, { loadPdf, prefetchPdf, jumpToPdfPage, setPdfInfoProvider, openPdfLightbox: openLightbox, closePdfLightbox: closeLightbox });
+})();

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SNES cartridge viewer</title>
+<script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+<style>
+  body { margin: 0; padding: 16px; font-family: system-ui, sans-serif; background: #15151a; color: #eee; }
+  model-viewer { width: 100%; height: 70vh; }
+  a { color: #9cf; }
+</style>
+
+<select id="game" aria-label="Game"></select>
+<model-viewer id="cart" src="cart.glb" camera-controls camera-orbit="180deg 90deg auto" alt="SNES cartridge"></model-viewer>
+<p>Model: <a href="https://sketchfab.com/3d-models/super-nintendo-cartridge-b2076d8a65d648ff99bf51ca9d5fca2a">Super Nintendo Cartridge</a>
+by <a href="https://sketchfab.com/SomeKevin">SomeKevin</a>,
+<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Textures resized and label replaced.</p>
+
+<script type="module">
+// Add your games here.
+const games = [
+  { name: 'Test label', label: 'labels/test.png' },
+];
+
+// Label rectangle in base.jpg (2048 x 2048).
+const BOX = { x: 9, y: 156, w: 990, h: 330, r: 32 };
+
+const mv = document.querySelector('#cart');
+const select = document.querySelector('#game');
+games.forEach((game, i) => select.add(new Option(game.name, i)));
+
+const load = src => new Promise((ok, fail) => {
+  const img = new Image();
+  img.onload = () => ok(img);
+  img.onerror = () => fail(new Error('Could not load ' + src));
+  img.src = src;
+});
+const base = load('base.jpg');
+
+let latest = 0;
+async function show(game) {
+  const request = ++latest;
+  const [atlas, label] = await Promise.all([base, load(game.label)]);
+  const c = document.createElement('canvas');
+  c.width = atlas.width; c.height = atlas.height;
+  const g = c.getContext('2d');
+  g.drawImage(atlas, 0, 0);
+
+  g.beginPath();
+  g.roundRect(BOX.x, BOX.y, BOX.w, BOX.h, BOX.r);
+  g.clip();
+  g.translate(BOX.x + BOX.w, BOX.y);
+  g.scale(-1, 1); // the model's label area is mirrored
+  const s = Math.max(BOX.w / label.width, BOX.h / label.height); // fill, crop overflow
+  const w = label.width * s, h = label.height * s;
+  g.drawImage(label, (BOX.w - w) / 2, (BOX.h - h) / 2, w, h);
+
+  const tex = await mv.createTexture(c.toDataURL('image/jpeg', 0.92), 'image/jpeg');
+  if (request !== latest) return;
+  mv.model.materials[0].pbrMetallicRoughness.baseColorTexture.setTexture(tex);
+}
+
+const current = () => games[select.value];
+mv.addEventListener('load', () => show(current()));
+select.addEventListener('change', () => { if (mv.loaded) show(current()); });
+</script>
+</html>

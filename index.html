@@ -7,8 +7,7 @@
     (the previous multi-design version lives in archive/v1-designs/)
 
 -->
-<!-- data-design="gopher" is required: pdf-viewer.js sizes the page-flow viewer off it -->
-<html lang="en" data-design="gopher" data-theme="light">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -178,13 +177,12 @@
     /* ---------- Viewer + notes ---------- */
     .main { position: relative; display: flex; flex-direction: column; gap: 20px; margin: 22px var(--pad) 0; padding: 24px var(--pad); background: #fff; border: 2px solid var(--navy); }
     html.popout .main { margin: 0; padding: 0; border: 0; background: transparent; }
-    html:not(.popout) .main.is-html { width: min(calc(100% - 2 * var(--pad)), 1064px); margin-inline: auto; }
+    html:not(.popout) .main.is-html, html:not(.popout) .main.is-pdf { width: min(calc(100% - 2 * var(--pad)), 1064px); margin-inline: auto; }
     .main[hidden] { display: none; }
     .viewer { position: relative; flex: none; height: 100vh; min-height: 0; overflow-x: auto; overflow-y: hidden; }
     .viewer iframe { position: relative; width: 100%; height: 100%; border: 0; display: block; background: transparent; }
+    .viewer[hidden] { display: none; }
     .main.full-viewer { gap: 0; }
-    /* PDF viewer sits on black; the inline pdf-viewer.js styles read these tokens, so re-theming them here recolors its chrome and page placeholders */
-    .viewer.is-pdf { padding: 14px 16px; background: #000; --bg: #000; --text-2: #e6e6e6; --muted: #9a9a9a; --bright: #fff; --line: #262626; --blue: #8b96ff; }
 
     .note h2 { margin: 0 0 4px; font-size: 1em; font-weight: 500; color: var(--bright); }
     .note p { margin: 0 0 8px; max-width: 72ch; color: var(--text-2); }
@@ -205,21 +203,76 @@
     }
 
 
-    /* ---------- PDF viewer ---------- */
-    .pdf { flex-direction: column; height: 100%; width: 100%; }
-    .pdf-title { padding: 0 0 12px; color: var(--muted); font-size: 0.9em; text-align: center; }
-    .pdf-stage { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
-    #pdf-container { flex: 1; min-height: 0; overflow-x: auto; overflow-y: hidden; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; }
-    .pdf-controls { align-items: center; gap: 12px; padding: 12px 0 0; font-size: 0.85em; color: var(--muted); }
-    .pdf-controls button, .pdf-toggle { all: unset; cursor: pointer; padding: 4px 8px; color: var(--muted); font-size: 1em; }
-    .pdf-controls button:hover, .pdf-toggle:hover { color: var(--bright); }
-    .pdf-controls button:focus-visible, .pdf-toggle:focus-visible { outline: 3px solid var(--blue); }
-    .pdf-toggle { position: absolute; right: 0; bottom: 8px; z-index: 2; background: var(--bg); font-size: 0.85em; }
-    #pdf-page-info { min-width: 80px; color: var(--text-2); }
-    #pdf-slider { flex: 1; height: 2px; accent-color: var(--muted); cursor: pointer; }
-    #pdf-zoom-level { min-width: 40px; text-align: center; }
+    /* ---------- Entry page (PDFs): preview column + 3D asset column ---------- */
+    /* PDF entries: column 1 = assets (preview + 3D placeholders), column 2 = info (the .note section) */
+    html:not(.popout) .main.is-pdf:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+    html:not(.popout) .main.is-pdf.full-viewer { grid-template-columns: minmax(0, 1fr); }
+    html:not(.popout) .main.is-pdf .note.has-shots { display: block; }
+    html:not(.popout) .main.is-pdf .note.has-shots .note-shots { margin-top: 16px; }
+    /* Media (magazines etc.) aren't consoles: no cartridge/box, one wide column with the big two-page view */
+    .main.is-media .assets-col { display: none; }
+    html:not(.popout) .main.is-pdf.is-media:not([hidden]) { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+    @media (min-width: 769px) {
+      html:not(.popout) .main.is-media .note.has-shots { display: grid; }
+    }
+    .pdf-entry { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+    .pdf-entry[hidden] { display: none; }
+    .pdf-col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+    .pdf-title { display: none; }
+    .pdf-frame { position: relative; width: 100%; aspect-ratio: var(--ar, 5 / 6); max-height: 80vh; background: #000; border: 1.5px solid #000; }
+    .pdf-frame.spread { max-height: 86vh; }
+    .pdf-frame.spread #pdf-preview { background: transparent; box-shadow: none; filter: drop-shadow(0 6px 20px rgba(0, 0, 0, .6)); }
+    .pdf-wrap { position: absolute; inset: 14px; display: grid; place-items: center; }
+    #pdf-preview { display: block; background: #fff; box-shadow: 0 6px 24px rgba(0, 0, 0, .6); cursor: zoom-in; }
+    #pdf-preview[hidden], #pdf-loading[hidden], #pdf-error[hidden] { display: none; }
+    #pdf-error { position: absolute; inset: 14px; display: grid; place-content: center; gap: 10px; text-align: center; color: #e6e6e6; }
+    #pdf-error a { color: #ffe14d; }
 
-    #pdf-loading { display: none; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: var(--muted); font-size: 14px; font-family: inherit; }
+    .pdf-controls { display: flex; align-items: center; gap: 4px; padding: 6px 8px; background: var(--peach-2); border: 1.5px solid var(--navy); }
+    .pdf-btn { all: unset; box-sizing: border-box; display: grid; place-items: center; flex: none; width: 34px; height: 34px; cursor: pointer; color: var(--blue); -webkit-tap-highlight-color: transparent; }
+    .pdf-btn svg { display: block; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+    .pdf-btn:hover:not(:disabled) { background: var(--yellow); color: #000; }
+    .pdf-btn:disabled { opacity: .35; cursor: default; }
+    .pdf-btn:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+    #pdf-page-info { min-width: 9.5em; padding: 0 6px; font-family: var(--font-bul); font-size: 13px; font-weight: 500; text-align: center; color: #000; }
+    #pdf-zoom { margin-left: auto; }
+
+    .assets-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; min-width: 0; }
+    .asset { display: flex; flex-direction: column; min-width: 0; margin: 0; background: #fff; border: 1.5px solid var(--navy); }
+    .asset-stage { position: relative; flex: 1; aspect-ratio: 1 / 1; display: grid; place-content: center; justify-items: center; gap: 10px; background: #111; color: #8a8a8a; font-size: 12px; text-align: center; }
+    .asset-stage svg { width: 72px; height: 72px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; opacity: .55; }
+    .asset figcaption { padding: 6px 10px; font: 900 15px var(--font-jp); color: var(--blue); background: var(--peach-2); border-top: 1.5px solid var(--navy); }
+
+    .asset { overflow: hidden; }
+    .asset-stage { overflow: hidden; min-width: 0; }
+    .asset-stage.live > :not(.asset-live), .asset-stage.has-art > :not(a) { display: none; }
+    .asset-stage .asset-live { position: absolute; inset: 0; }
+    .asset-stage.has-art a { position: absolute; inset: 0; display: block; }
+    .asset-stage.has-art img { position: absolute; inset: 12px; width: calc(100% - 24px); height: calc(100% - 24px); object-fit: contain; filter: drop-shadow(0 6px 12px rgba(0,0,0,.55)); }
+    .asset-stage[data-view] { cursor: zoom-in; }
+    .asset-stage[data-view]:focus-visible { outline: 3px solid var(--blue); outline-offset: -3px; }
+    .asset-stage[data-view]::after { content: ""; position: absolute; right: 8px; bottom: 8px; width: 30px; height: 30px; border-radius: 50%; background: rgba(255,255,255,.16) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7'/></svg>") center / 16px no-repeat; pointer-events: none; opacity: .8; }
+
+    .asset-lb { position: fixed; inset: 0; z-index: 1200; display: grid; background: rgba(8, 8, 10, .82); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+    .asset-lb[hidden] { display: none; }
+    .asset-lb-stage { position: absolute; inset: 0; display: grid; place-items: center; }
+    .asset-lb-stage::before { content: "Loading…"; position: absolute; color: #9a9a9a; font-size: 14px; }
+    .asset-lb.ready .asset-lb-stage::before { display: none; }
+    .asset-lb-stage { cursor: zoom-out; }
+    .asset-lb-stage > img { cursor: default; max-width: 92vw; max-height: 88vh; box-shadow: 0 12px 40px rgba(0, 0, 0, .5); }
+    .asset-lb-bar { position: absolute; top: 14px; left: 18px; right: 18px; display: flex; align-items: center; gap: 14px; pointer-events: none; color: #fff; }
+    .asset-lb-title { font: 700 14px var(--font-jp); color: rgba(255, 255, 255, .85); text-shadow: 0 1px 4px rgba(0, 0, 0, .6); }
+
+    .entry-shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; min-width: 0; }
+    .entry-shots[hidden] { display: none; }
+    .entry-shots figure { display: flex; flex-direction: column; min-width: 0; margin: 0; background: #fff; border: 1.5px solid var(--navy); }
+    .checker { background: #2a2a2e repeating-conic-gradient(#38383d 0% 25%, transparent 0% 50%) 50% / 16px 16px; }
+    img.pixel { image-rendering: pixelated; }
+    .entry-shots a { display: block; aspect-ratio: 4 / 3; background: #111; line-height: 0; }
+    .entry-shots img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .entry-shots figcaption { padding: 5px 8px; font: 500 12px var(--font-bul); color: var(--navy); background: var(--peach-2); border-top: 1.5px solid var(--navy); overflow-wrap: anywhere; }
+
+    #pdf-loading { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: #9a9a9a; font-size: 14px; font-family: inherit; }
     @keyframes dots {
       0% { content: 'Loading.'; }
       33% { content: 'Loading..'; }
@@ -228,6 +281,55 @@
     #pdf-loading::after { content: 'Loading.'; animation: dots 1s steps(3, end) infinite; }
     .viewer-loading { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: var(--muted); font-size: 14px; pointer-events: none; }
     .viewer-loading::after { content: 'Loading.'; animation: dots 1s steps(3, end) infinite; }
+
+    /* ---------- Full view: blurred backdrop, centered book with a 3D page flip, glass controls (built by pdf-viewer.js) ---------- */
+    html.lb-open { overflow: hidden; }
+    .lb { position: fixed; inset: 0; z-index: 100; opacity: 0; transition: opacity .25s ease; background: rgba(8, 8, 10, .82); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); color: #fff; outline: none; }
+    .lb[hidden] { display: none; }
+    .lb.show { opacity: 1; }
+    .lb-stage { position: absolute; inset: 0 0 110px; display: grid; place-items: center; }
+    .lb-book { position: relative; perspective: 2600px; }
+    .lb-spin { position: absolute; top: 50%; left: 50%; width: 34px; height: 34px; margin: -17px 0 0 -17px; border: 3px solid rgba(255, 255, 255, .25); border-top-color: #fff; border-radius: 50%; opacity: 0; pointer-events: none; z-index: 5; }
+    .lb.wait .lb-spin { opacity: 1; transition: opacity .15s .2s; animation: lb-spin .8s linear infinite; }
+    @keyframes lb-spin { to { transform: rotate(360deg); } }
+    .lb-pg { position: absolute; top: 0; overflow: hidden; background: #fff; box-shadow: 0 12px 40px rgba(0, 0, 0, .5); }
+    .lb-pg canvas { display: block; width: 100%; height: 100%; }
+    .lb-pg::after { content: ""; position: absolute; inset: 0; pointer-events: none; }
+    .lb-pg-r::after { background: linear-gradient(90deg, rgba(0, 0, 0, .28), rgba(0, 0, 0, 0) 9%); }
+    .lb-pg-l::after { background: linear-gradient(270deg, rgba(0, 0, 0, .28), rgba(0, 0, 0, 0) 9%); }
+    .lb-pg .shade { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; z-index: 1; }
+    .lb-book > .lb-pg { z-index: 1; cursor: pointer; }
+    .lb-book > .lb-pg.empty { visibility: hidden; }
+    .flipper { position: absolute; top: 0; z-index: 3; transform-style: preserve-3d; pointer-events: none; will-change: transform; }
+    .face { top: 0; left: 0; width: 100%; height: 100%; box-shadow: none; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+    .face.back { transform: rotateY(180deg); }
+    .face.blank { background: #e8e2d4; }
+
+    .lb-bar, .lb-info { position: absolute; left: 50%; transform: translateX(-50%); border: 1px solid rgba(255, 255, 255, .12); border-radius: 0; background: rgba(14, 14, 16, .6); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+    .lb-bar { bottom: max(20px, env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 6px; width: min(760px, calc(100vw - 24px)); padding: 4px 6px; }
+    .lb-btn { all: unset; box-sizing: border-box; display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 0; cursor: pointer; color: #fff; -webkit-tap-highlight-color: transparent; }
+    .lb-btn[hidden] { display: none; }
+    .lb-btn svg { display: block; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+    .lb-btn:hover:not(:disabled), .lb-btn[aria-expanded="true"] { background: rgba(255, 255, 255, .1); }
+    .lb-btn:disabled { opacity: .3; cursor: default; }
+    .lb-btn:focus-visible { outline: 1px solid rgba(255, 255, 255, .6); outline-offset: 1px; }
+    .lb-pages { flex: none; min-width: 7.5em; padding: 0 6px; font: 12px var(--font); font-variant-numeric: tabular-nums; text-align: center; color: rgba(255, 255, 255, .7); }
+    .lb-seek { -webkit-appearance: none; appearance: none; flex: 1; min-width: 0; height: 28px; margin: 0 6px; background: transparent; cursor: pointer; --p: 0%; }
+    .lb-seek:focus-visible { outline: 1px solid rgba(255, 255, 255, .6); outline-offset: 2px; }
+    .lb-seek::-webkit-slider-runnable-track { height: 3px; border-radius: 0; background: linear-gradient(90deg, rgba(255, 255, 255, .75) var(--p), rgba(255, 255, 255, .2) var(--p)); }
+    .lb-seek::-moz-range-track { height: 3px; border-radius: 0; background: rgba(255, 255, 255, .2); }
+    .lb-seek::-moz-range-progress { height: 3px; border-radius: 0; background: rgba(255, 255, 255, .75); }
+    .lb-seek::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 6px; height: 14px; margin-top: -5.5px; border: 0; border-radius: 0; background: #fff; }
+    .lb-seek::-moz-range-thumb { width: 6px; height: 14px; border: 0; border-radius: 0; background: #fff; }
+
+    .lb-info { bottom: calc(max(20px, env(safe-area-inset-bottom)) + 72px); width: min(620px, calc(100vw - 24px)); max-height: min(55vh, 460px); overflow: auto; padding: 16px 18px; font-size: 13px; color: #e6e6e6;
+      --bg: #101012; --text: #fff; --text-2: #d8d8d8; --muted: #a0a0a6; --bright: #fff; --line: #333; --line-2: #777; --blue: #cfd6ff; --navy: #888; --peach-2: rgba(255, 255, 255, .08); }
+    .lb-info[hidden] { display: none; }
+    .lb-info h2 { margin: 0 0 6px; font-size: 1.1em; font-weight: 700; color: #fff; }
+    .lb-info p { margin: 0 0 8px; color: var(--text-2); }
+    .lb-info a { color: #fff; text-decoration: underline; }
+    @media (max-width: 520px) { .lb-pages { display: none; } }
+    @media (prefers-reduced-motion: reduce) { .lb { transition: none; } }
 
     /* ---------- Page transition: the catalog collapses into a circle at the tapped spot, uncovering the viewer ----------
        View Transitions API; browsers without it just jump. html.vt is set only while it runs; --fx-x/--fx-y = where you tapped. */
@@ -252,6 +354,10 @@
     html.popout .app::after { display: none; }
     html.popout .main { flex-direction: row; position: static; height: 100%; padding: 12px; border: 0; gap: 20px; }
     html.popout .viewer { flex: 1; min-width: 0; height: auto; min-height: 0; align-self: stretch; }
+    html.popout .pdf-entry { flex: 1; min-width: 0; align-self: stretch; }
+    html.popout .pdf-col { flex: 1; min-height: 0; }
+    html.popout .pdf-frame { flex: 1; --ar: auto; aspect-ratio: auto; max-height: none; }
+    html.popout .assets-col, html.popout .entry-shots { display: none; }
     html.popout .note { flex: 0 0 min(380px, 32vw); padding: 0 0 0 20px; border-left: 1px solid var(--line-2); overflow-y: auto; }
 
     /* ---------- Stamps: a little row at the very bottom ---------- */
@@ -265,7 +371,7 @@
     html.popout #yp { display: none; }
     #yp .yp-btn { all: unset; box-sizing: border-box; grid-row: 1 / span 2; align-self: stretch; display: grid; place-items: center; cursor: pointer; color: #ccc; border: 1px solid #444; touch-action: manipulation; }
     #yp .yp-btn:hover { color: #ffe14d; border-color: #888; }
-    #yp .yp-btn:focus-visible { outline: 2px solid #ffe14d; outline-offset: 2px; }
+    #yp .yp-btn:focus-visible { outline: 1px solid rgba(255, 255, 255, .6); outline-offset: 2px; }
     #yp .yp-btn:disabled { opacity: .4; cursor: default; }
     #yp svg { display: block; width: 12px; height: 12px; fill: currentColor; pointer-events: none; }
     #yp .yp-pause, #yp[data-playing] .yp-play { display: none; }
@@ -275,7 +381,7 @@
     #yp .yp-mini { all: unset; box-sizing: border-box; flex: none; width: 16px; height: 14px; display: grid; place-items: center; cursor: pointer; color: #888; font-size: 11px; font-weight: 700; line-height: 1; touch-action: manipulation; }
     #yp .yp-mini[hidden] { display: none; }
     #yp .yp-mini:hover { color: #ffe14d; }
-    #yp .yp-mini:focus-visible { outline: 2px solid #ffe14d; outline-offset: 2px; }
+    #yp .yp-mini:focus-visible { outline: 1px solid rgba(255, 255, 255, .6); outline-offset: 2px; }
 
     /* Tracklist: slides the page right on desktop; covers the whole screen on mobile (the player stays on top of it) */
     :root { --yp-w: min(300px, calc(100vw - 24px)); }
@@ -284,7 +390,7 @@
     html.popout #yp-list { display: none; }
     #yp-list button { all: unset; box-sizing: border-box; display: block; width: 100%; padding: 5px 10px; cursor: pointer; border-bottom: 1px solid #333; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; -webkit-tap-highlight-color: transparent; }
     #yp-list button:hover { background: #222; }
-    #yp-list button:focus-visible { outline: 2px solid #ffe14d; outline-offset: -2px; }
+    #yp-list button:focus-visible { outline: 1px solid rgba(255, 255, 255, .6); outline-offset: -2px; }
     #yp-list button[aria-current="true"] { color: #ffe14d; }
     .app { transition: transform .3s ease; }
     body.yp-open .app { transform: translateX(var(--yp-shift, 0px)); }
@@ -298,7 +404,7 @@
     #yp .yp-ctl { display: flex; align-items: center; gap: 8px; min-width: 0; }
     #yp .yp-seek { -webkit-appearance: none; appearance: none; flex: 1; min-width: 0; height: 18px; margin: 0; background: transparent; cursor: pointer; touch-action: pan-y; --p: 0%; }
     #yp .yp-seek:disabled { cursor: default; }
-    #yp .yp-seek:focus-visible { outline: 2px solid #ffe14d; outline-offset: 2px; }
+    #yp .yp-seek:focus-visible { outline: 1px solid rgba(255, 255, 255, .6); outline-offset: 2px; }
     #yp .yp-seek::-webkit-slider-runnable-track { height: 2px; background: linear-gradient(90deg, #ffe14d var(--p), #666 var(--p)); }
     #yp .yp-seek::-moz-range-track { height: 2px; background: #666; }
     #yp .yp-seek::-moz-range-progress { height: 2px; background: #ffe14d; }
@@ -333,7 +439,11 @@
       .rank-row .rank-no { font-size: 26px; }
       .rank-row .r-meta { display: none; }
       .viewer { height: auto; aspect-ratio: 1 / 1; }
-      html:not(.popout) .viewer.is-pdf, html:not(.popout) .viewer.is-ia, html:not(.popout) .viewer.is-html { aspect-ratio: auto; height: 100dvh; }
+      html:not(.popout) .viewer.is-ia, html:not(.popout) .viewer.is-html { aspect-ratio: auto; height: 100dvh; }
+      html:not(.popout) .main.is-pdf { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+      .assets-col { gap: 10px; }
+      .asset-stage svg { width: 52px; height: 52px; }
+      #pdf-page-info { min-width: 0; flex: 1; }
       .main.is-html { margin-inline: 6px; padding-inline: 6px; }
       html.popout .main { flex-direction: column; }
       html.popout .note { flex: none; max-height: 38%; padding: 12px 0 0; border-left: 0; border-top: 1px solid var(--line-2); }
@@ -369,29 +479,58 @@
   </div>
 
   <main class="main" id="main" hidden>
-    <div class="viewer" id="viewer-wrap">
-      <div id="pdf-viewer" class="pdf" style="display:none;">
-        <div class="pdf-title"><span id="pdf-title"></span></div>
-
-        <div class="pdf-stage">
-          <button id="pdf-view-toggle" class="pdf-toggle" title="Switch between single page and two-page view" style="display:none;">2-page</button>
-          <div id="pdf-container">
-            <div id="pdf-loading"></div>
-            <!-- Pages will be rendered here -->
+    <div class="pdf-entry" id="entry" hidden>
+      <section class="pdf-col" aria-label="PDF preview">
+        <div class="pdf-title" id="pdf-title"></div>
+        <div class="pdf-frame">
+          <div class="pdf-wrap" id="pdf-preview-wrap">
+            <canvas id="pdf-preview" role="img" title="Open full view" hidden></canvas>
+          </div>
+          <div id="pdf-loading" role="status"></div>
+          <div id="pdf-error" hidden>
+            <div>Couldn't load this PDF.</div>
+            <a id="pdf-error-link" target="_blank" rel="noopener">Open it in a new tab</a>
           </div>
         </div>
-
-        <div id="pdf-controls" class="pdf-controls" style="display:none;">
-          <span id="pdf-page-info">Page 1 of 0</span>
-          <input type="range" id="pdf-slider" min="1" max="1" value="1">
-          <button id="pdf-prev" title="Previous">&lt;</button>
-          <button id="pdf-next" title="Next">&gt;</button>
-          <button id="pdf-zoom-out" title="Zoom out">−</button>
-          <span id="pdf-zoom-level">100%</span>
-          <button id="pdf-zoom-in" title="Zoom in">+</button>
+        <div class="pdf-controls" id="pdf-controls">
+          <button type="button" class="pdf-btn" id="pdf-prev" aria-label="Previous page" title="Previous page" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+          </button>
+          <span id="pdf-page-info" aria-live="polite"></span>
+          <button type="button" class="pdf-btn" id="pdf-next" aria-label="Next page" title="Next page" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+          </button>
+          <button type="button" class="pdf-btn" id="pdf-zoom" aria-label="Open full view" title="Full view" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.3 15.3L21 21"/><path d="M8 10.5h5M10.5 8v5"/></svg>
+          </button>
+          <a class="pdf-btn" id="pdf-download" aria-label="Download PDF" title="Download PDF" download>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg>
+          </a>
         </div>
-      </div>
+      </section>
+
+      <!-- Placeholders for the 3D viewers: mount each one inside its .asset-stage -->
+      <section class="assets-col" aria-label="3D assets">
+        <figure class="asset" data-asset="cartridge">
+          <div class="asset-stage">
+            <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M14 6h36a2 2 0 0 1 2 2v40l-6 10H18l-6-10V8a2 2 0 0 1 2-2z"/><path d="M20 12h24v14H20z"/><path d="M22 52h20"/></svg>
+            <span>3D cartridge – coming soon</span>
+          </div>
+          <figcaption>Cartridge</figcaption>
+        </figure>
+        <figure class="asset" data-asset="box">
+          <div class="asset-stage">
+            <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 20l24-10 24 10v28L32 58 8 48z"/><path d="M8 20l24 10 24-10"/><path d="M32 30v28"/></svg>
+            <span>3D box – coming soon</span>
+          </div>
+          <figcaption>Box</figcaption>
+        </figure>
+      </section>
+
+      <div class="entry-shots" id="entry-shots" hidden></div>
     </div>
+
+    <div class="viewer" id="viewer-wrap" hidden></div>
 
     <section class="note" id="note">
       <div class="note-text">
@@ -403,6 +542,13 @@
       <div class="note-shots" id="note-shots" hidden></div>
     </section>
   </main>
+
+  <div class="asset-lb" id="asset-lb" hidden role="dialog" aria-modal="true" aria-label="3D view">
+    <div class="asset-lb-stage" id="asset-lb-stage"></div>
+    <div class="asset-lb-bar">
+      <span class="asset-lb-title" id="asset-lb-title"></span>
+    </div>
+  </div>
 
   <div class="stamps" id="stamps" aria-hidden="true"></div>
 </div>
@@ -430,6 +576,7 @@
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="pdf-viewer.js"></script>
+<script src="scripts/snes-viewer/snes-viewer.js"></script>
 <script src="data.js"></script>
 <script>
   /* Content (MAGAZINES, STAMPS) lives in data.js. */
@@ -440,6 +587,7 @@
   const searchEl = document.getElementById('search');
   const ranksEl = document.getElementById('ranks');
   const mainEl = document.getElementById('main');
+  const entryEl = document.getElementById('entry');
 
   const consoles = [...new Set(MAGAZINES.map(m => m.console).filter(Boolean))];
   let activeConsole = 'All';
@@ -559,25 +707,22 @@
   /* ---------- Viewer ---------- */
   // A fresh iframe each time guarantees the viewer reloads at the right mode
   function loadViewer(m) {
-    const pdfViewer = document.getElementById('pdf-viewer');
+    const isPdf = m.type === 'pdf';
 
-    viewerWrap.classList.toggle('is-pdf', m.type === 'pdf');
-    viewerWrap.classList.toggle('is-ia', m.type !== 'pdf' && m.type !== 'html');
+    entryEl.hidden = !isPdf;
+    viewerWrap.hidden = isPdf;
+    viewerWrap.classList.toggle('is-ia', !isPdf && m.type !== 'html');
     viewerWrap.classList.toggle('is-html', m.type === 'html');
     mainEl.classList.toggle('is-html', m.type === 'html');
+    mainEl.classList.toggle('is-pdf', isPdf);
+    mainEl.classList.toggle('is-media', isPdf && m.console === 'Media');
 
-    Array.from(viewerWrap.children).forEach(child => {
-      if (child.tagName === 'IFRAME' || child.classList.contains('viewer-loading')) child.remove();
-    });
+    Array.from(viewerWrap.children).forEach(child => child.remove());
 
-    if (m.type === 'pdf') {
-      if (pdfViewer) pdfViewer.style.display = 'flex';
-      loadPdf(m.pdfUrl, m.title + (m.issue ? ' – ' + m.issue : ''));
+    if (isPdf) {
+      loadPdf(m.pdfUrl, m.title + (m.issue ? ' – ' + m.issue : ''), { spread: m.console === 'Media' });
       return;
     }
-
-    if (pdfViewer) pdfViewer.style.display = 'none';
-    resetAppRows();
 
     const frame = document.createElement('iframe');
     frame.title = m.title + (m.issue ? ' – ' + m.issue : '') + (m.type === 'html' ? '' : ' (Internet Archive)');
@@ -614,13 +759,264 @@
       .then(r => r.ok ? r.json() : {}).catch(() => ({}));
   }
 
+  /* Column 1 of PDF entries: SNES cartridge (label.*) + box art (boxart.*) from the entry's assets folder,
+     every other image listed under them with its filename. */
+  const IMG_EXT_ORDER = ['png', 'jpg', 'jpeg', 'webp', 'avif', 'gif'];
+  function pickByStem(files, stem) {
+    const rank = f => {
+      const i = f.lastIndexOf('.');
+      return i > 0 && f.slice(0, i).toLowerCase() === stem ? IMG_EXT_ORDER.indexOf(f.slice(i + 1).toLowerCase()) : -1;
+    };
+    return files.filter(f => rank(f) >= 0).sort((a, b) => rank(a) - rank(b))[0] || null;
+  }
+
+  const stageHtml = new Map();
+  document.querySelectorAll('.asset-stage').forEach(el => stageHtml.set(el, el.innerHTML));
+  function resetStage(el) {
+    el.innerHTML = stageHtml.get(el);
+    el.className = 'asset-stage';
+    el.removeAttribute('data-view'); el.removeAttribute('tabindex'); el.removeAttribute('role'); el.removeAttribute('aria-label');
+    delete el._view;
+  }
+  function setStageView(el, view, order) {
+    el._view = view;
+    registerView(order, view, el);
+    el.dataset.view = '1';
+    el.tabIndex = 0;
+    el.setAttribute('role', 'button');
+    el.setAttribute('aria-label', 'View ' + view.title.toLowerCase() + ' full screen');
+  }
+
+  /* Full screen view: a fresh, draggable viewer is mounted each time it opens */
+  const assetLb = document.getElementById('asset-lb');
+  const assetLbStage = document.getElementById('asset-lb-stage');
+  // Every viewable asset of the current entry in display order: cartridge, box, then the listed images
+  let assetViews = [];
+  let assetLbCur = -1, assetLbToken = 0;
+  function registerView(order, view, opener) {
+    assetViews.push({ order, view, opener });
+    assetViews.sort((a, b) => a.order - b.order);
+  }
+  function showAssetAt(i) {
+    const n = assetViews.length;
+    assetLbCur = (i + n) % n;
+    const { view } = assetViews[assetLbCur];
+    const token = ++assetLbToken;
+    assetLbStage.replaceChildren();
+    assetLb.classList.remove('ready');
+    document.getElementById('asset-lb-title').textContent = view.title + (n > 1 ? '  (' + (assetLbCur + 1) + '/' + n + ')' : '');
+    view.mount(assetLbStage).then(() => { if (token === assetLbToken && !assetLb.hidden) assetLb.classList.add('ready'); })
+      .catch(err => console.warn(err));
+  }
+  function openAssetView(view) {
+    const i = assetViews.findIndex(a => a.view === view);
+    if (i < 0) return;
+    assetLb.hidden = false;
+    document.body.style.overflow = 'hidden';
+    assetLb.tabIndex = -1; assetLb.focus();
+    showAssetAt(i);
+  }
+  function closeAssetView() {
+    if (assetLb.hidden) return;
+    assetLb.hidden = true;
+    assetLbToken++;
+    assetLbStage.replaceChildren();
+    document.body.style.overflow = '';
+    const cur = assetViews[assetLbCur];
+    if (cur && cur.opener && cur.opener.isConnected) cur.opener.focus();
+  }
+  // Pointer: grab over the 3D object, zoom-out anywhere else (clicking there exits)
+  const setLbCursor = (mv, v) => {
+    if (mv._lbStyled === undefined) {
+      mv._lbStyled = !!mv.shadowRoot;
+      if (mv.shadowRoot) {
+        const st = document.createElement('style');
+        st.textContent = '.userInput, canvas { cursor: var(--lb-cursor, grab) !important; }';
+        mv.shadowRoot.appendChild(st);
+      }
+    }
+    mv.style.setProperty('--lb-cursor', v);
+    mv.style.cursor = v;
+  };
+  const onObject = (mv, e) => mv.loaded && !!mv.positionAndNormalFromPoint(e.clientX, e.clientY);
+  let lbMoveRaf = 0;
+  assetLb.addEventListener('pointermove', e => {
+    const t = e.target;
+    if (t.tagName !== 'MODEL-VIEWER' || e.buttons) return;
+    if (lbMoveRaf) return;
+    const { clientX, clientY } = e;
+    lbMoveRaf = requestAnimationFrame(() => {
+      lbMoveRaf = 0;
+      setLbCursor(t, onObject(t, { clientX, clientY }) ? 'grab' : 'zoom-out');
+    });
+  });
+  assetLb.addEventListener('pointerdown', e => {
+    const t = e.target;
+    if (t.tagName === 'MODEL-VIEWER' && onObject(t, e)) setLbCursor(t, 'grabbing');
+  });
+  assetLb.addEventListener('pointerup', e => {
+    const t = e.target;
+    if (t.tagName === 'MODEL-VIEWER') setLbCursor(t, onObject(t, e) ? 'grab' : 'zoom-out');
+  });
+  // Click anywhere that isn't the object itself (not a drag) closes the view
+  let lbDown = null;
+  assetLb.addEventListener('pointerdown', e => { lbDown = [e.clientX, e.clientY]; });
+  assetLb.addEventListener('click', e => {
+    if (lbDown && Math.hypot(e.clientX - lbDown[0], e.clientY - lbDown[1]) > 6) return;
+    const t = e.target;
+    if (t.tagName === 'IMG') return;
+    if (t.tagName === 'MODEL-VIEWER' && onObject(t, e)) return;
+    closeAssetView();
+  });
+  document.addEventListener('keydown', e => {
+    if (assetLb.hidden) return;
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeAssetView(); }
+    else if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && assetViews.length > 1) {
+      e.preventDefault(); e.stopPropagation();
+      showAssetAt(assetLbCur + (e.key === 'ArrowRight' ? 1 : -1));
+    }
+  }, true);
+  document.querySelectorAll('.asset-stage').forEach(el => {
+    el.addEventListener('click', () => { if (el._view) openAssetView(el._view); });
+    el.addEventListener('keydown', e => {
+      if ((e.key === 'Enter' || e.key === ' ') && el._view) { e.preventDefault(); openAssetView(el._view); }
+    });
+  });
+
+  // true if the image has see-through pixels (so it needs a backdrop that isn't the page's black)
+  function hasAlpha(img) {
+    if (!/\.(png|gif|webp|avif)$/i.test(img.currentSrc || img.src)) return false;
+    try {
+      const w = Math.min(img.naturalWidth, 128), h = Math.min(img.naturalHeight, 128);
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      const g = c.getContext('2d', { willReadFrequently: true });
+      g.drawImage(img, 0, 0, w, h);
+      const d = g.getImageData(0, 0, w, h).data;
+      for (let i = 3; i < d.length; i += 4) if (d[i] < 250) return true;
+    } catch (e) {}
+    return false;
+  }
+
+  function mountFullImage(container, src, alt) {
+    return new Promise(ok => {
+      const big = document.createElement('img');
+      big.alt = alt;
+      big.onload = () => {
+        if (hasAlpha(big)) big.classList.add('checker');
+        if (big.naturalWidth < 600) {
+          // small (pixel-art) images: whole-number upscale that still fits the screen
+          const k = Math.max(1, Math.floor(Math.min(innerWidth * .85 / big.naturalWidth, innerHeight * .8 / big.naturalHeight)));
+          big.classList.add('pixel');
+          big.style.width = big.naturalWidth * k + 'px';
+          big.style.maxWidth = 'none';
+          big.style.maxHeight = 'none';
+        }
+        ok();
+      };
+      big.onerror = () => ok();
+      big.src = src;
+      container.appendChild(big);
+    });
+  }
+  const IS_IMAGE = /\.(png|jpe?g|webp|avif|gif)$/i;
+  function showAssets(m) {
+    const shotsEl = document.getElementById('entry-shots');
+    const cartStage = document.querySelector('[data-asset="cartridge"] .asset-stage');
+    const boxStage = document.querySelector('[data-asset="box"] .asset-stage');
+    shotsEl.replaceChildren();
+    shotsEl.hidden = true;
+    closeAssetView();
+    assetViews = [];
+    resetStage(cartStage); resetStage(boxStage);
+    if (m.type !== 'pdf' || !m.screenshots || isPopout) return;
+    loadShotsManifest().then(manifest => {
+      const files = manifest[m.screenshots];
+      if (currentId !== m.id || !files || !files.length) return;
+      const base = m.screenshots.replace(/\/$/, '') + '/';
+      const url = f => base + encodeURIComponent(f);
+      const isSnes = m.console === 'SNES';
+      const label = isSnes ? pickByStem(files, 'label') : null;
+      const boxArt = isSnes ? pickByStem(files, 'boxart') : null;
+      const boxGlb = isSnes && files.includes('box.glb') ? 'box.glb' : null;
+
+      // Mounts a non-interactive (slow spin) viewer into the stage; click opens the draggable full screen one
+      const live = (stage, mountFn, view, order) => {
+        const holder = document.createElement('div');
+        holder.className = 'asset-live';
+        stage.appendChild(holder);
+        mountFn(holder, { interactive: false }).then(() => {
+          if (currentId !== m.id) return;
+          stage.classList.add('live');
+          setStageView(stage, view, order);
+        }).catch(err => { console.warn(err); holder.remove(); });
+      };
+
+      if (label && window.mountSnesCartridge) {
+        live(cartStage, (c, o) => window.mountSnesCartridge(c, url(label), o), {
+          title: 'Cartridge',
+          mount: c => window.mountSnesCartridge(c, url(label), { interactive: true }),
+        }, 0);
+      }
+      if (boxGlb && window.mountBoxModel) {
+        live(boxStage, (c, o) => window.mountBoxModel(c, url(boxGlb), o), {
+          title: 'Box',
+          mount: c => window.mountBoxModel(c, url(boxGlb), { interactive: true }),
+        }, 1);
+      } else if (boxArt) {
+        const a = document.createElement('a');
+        a.href = url(boxArt); a.addEventListener('click', e => e.preventDefault());
+        const img = document.createElement('img');
+        img.src = url(boxArt); img.alt = m.title + ' box art'; img.decoding = 'async';
+        a.appendChild(img);
+        boxStage.replaceChildren(a);
+        boxStage.classList.add('has-art');
+        setStageView(boxStage, {
+          title: 'Box',
+          mount: c => mountFullImage(c, url(boxArt), m.title + ' box art'),
+        }, 1);
+      }
+
+      // everything that isn't the cartridge label / box scans goes under the preview, filename below each
+      const reserved = f => {
+        const stem = f.replace(/\.[^.]+$/, '').toLowerCase();
+        return isSnes && (stem === 'label' || stem === 'boxart' || stem === 'box front' || stem === 'box back' || stem === 'box spine');
+      };
+      const rest = files.filter(f => IS_IMAGE.test(f) && !reserved(f));
+      rest.forEach((f, i) => {
+        const fig = document.createElement('figure');
+        const a = document.createElement('a');
+        a.href = url(f);
+        a.addEventListener('click', e => {
+          if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+          e.preventDefault();
+          openAssetView(view);
+        });
+        const view = { title: f, mount: c => mountFullImage(c, url(f), f) };
+        registerView(10 + i, view, a);
+        const img = document.createElement('img');
+        img.src = url(f); img.loading = 'lazy'; img.decoding = 'async'; img.alt = f;
+        img.addEventListener('load', () => {
+          if (img.naturalWidth < 600) img.classList.add('pixel');
+          if (hasAlpha(img)) a.classList.add('checker');
+        });
+        a.appendChild(img);
+        const cap = document.createElement('figcaption');
+        cap.textContent = f;
+        fig.append(a, cap);
+        shotsEl.appendChild(fig);
+      });
+      shotsEl.hidden = !rest.length;
+    });
+  }
+
   function showScreenshots(m) {
     const noteEl = document.getElementById('note');
     const shotsEl = document.getElementById('note-shots');
     shotsEl.replaceChildren();
     shotsEl.hidden = true;
     noteEl.classList.remove('has-shots');
-    if (!m.screenshots) return;
+    if (!m.screenshots || m.type === 'pdf') return;
     loadShotsManifest().then(manifest => {
       const files = manifest[m.screenshots];
       if (currentId !== m.id || !files || !files.length) return;
@@ -653,6 +1049,7 @@
     mainEl.hidden = false;
     if (isPopout) document.title = m.title + (m.issue ? ' – ' + m.issue : '');
     loadViewer(m);
+    showAssets(m);
 
     const noteEl = document.getElementById('note');
 
@@ -781,12 +1178,6 @@
     });
   }
 
-  function jumpToPdfPage(pageNum) {
-    if (!currentPdfDoc || pageNum < 1 || pageNum > currentPdfDoc.numPages) return;
-    currentPage = pageNum;
-    renderPdfPage();
-  }
-
   // Called by the notes files ("open these notes in an external window")
   function openNotesWindow() {
     const noteEl = document.getElementById('note-webmaster');
@@ -831,6 +1222,15 @@ function jumpToPdfPageFromNotes(pageNum) {
   window.jumpToPdfPageFromNotes = function(pageNum) {
     jumpToPdfPage(pageNum);
   }
+
+  // What the full-screen PDF view's info button shows: the same title / description / notes as under the preview
+  setPdfInfoProvider(() => {
+    const noteEl = document.getElementById('note');
+    if (noteEl.classList.contains('hidden')) return null;
+    const box = noteEl.querySelector('.note-text').cloneNode(true);
+    box.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
+    return box;
+  });
 
   searchEl.addEventListener('input', () => {
     query = searchEl.value;

@@ -1,0 +1,10 @@
+{
+  "panels": {
+    "front":  ["Box Front.jpg",   35, 1106, 2510, 5580],
+    "right":  ["Box Front.jpg", 2512, 1106, 3195, 5580],
+    "bottom": ["Box Front.jpg",   35, 5580, 2510, 6280],
+    "back":   ["Box Back.jpg",    14, 1141, 2493, 5600],
+    "left":   ["Box Back.jpg",  2495, 1141, 3162, 5600],
+    "top":    ["Box Back.jpg",    14,  441, 2493, 1141]
+  }
+}

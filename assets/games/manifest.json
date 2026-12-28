@@ -1,11 +1,33 @@
 {
+  "assets/games/earthbound": [
+    "Box Back.jpg",
+    "Box Front.jpg",
+    "box.glb",
+    "Boxart.png",
+    "Label.jpg",
+    "Label.png",
+    "Mother 2 - PCB Front.jpg"
+  ],
   "assets/games/terranigma": [
+    "Box Back.jpg",
+    "Box Front.jpg",
+    "Box Spine.jpg",
+    "box.glb",
     "bubble.jpeg",
     "cutscene.png",
+    "label.png",
+    "logo.gif",
     "menu.png"
   ],
   "assets/games/cookiecream": [
     "364b1abc-b4af-436f-a92d-d7a4e20a5647.jpg",
     "cd.png"
+  ],
+  "assets/games/puyopuyo2": [
+    "Box Back.jpg",
+    "Box Front.jpg",
+    "box.glb",
+    "label.png",
+    "Super Puyo Puyo 2 - Cart Front.jpg"
   ]
 }

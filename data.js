@@ -54,13 +54,13 @@ const MAGAZINES = [
 },
 
 {
-    id: "snes_EarthBound_USA",
+    id: "mother2sfchiresscans",
     screenshots: "assets/games/earthbound",
     genre: "RPG",
     publisher: "Nintendo",
     multiplayer: false,
-    // type: "pdf",
-    // pdfUrl: "pdfs/EarthBound (USA).pdf",
+    type: "pdf",
+    pdfUrl: "pdfs/EarthBound_USA.pdf",
     console: "SNES",
     tagline: "Mother 2",
     title: "EarthBound",
@@ -90,9 +90,9 @@ const MAGAZINES = [
 
  {
     id: "Famitsu0555Aug061999",
-    screenshots: "assets/games/famitsu",
-    // type: "pdf",
-    // pdfUrl: "https://archive.org/details/Famitsu0555Aug061999/page/n21/mode/2up",
+    // screenshots: "assets/games/famitsu",
+    type: "pdf",
+    pdfUrl: "pdfs/Famitsu_0555_Aug_06_1999.pdf",
     console: "Media",
     favorite: true,
     tagline: "Layouts",
@@ -122,7 +122,7 @@ const MAGAZINES = [
     favorite: true
   },
  {
-    id: "super-puyo-puyo-2-manual",
+    id: "super-puyo-puyo-2-sfc-hiresscan",
     screenshots: "assets/games/puyopuyo2",
     genre: "PUZZLE",
     publisher: "Compile",
@@ -143,6 +143,8 @@ const MAGAZINES = [
 {
     // https://archive.org/details/baroquemanualscanjpsegasaturn/mode/2up
     id: "baroquemanualscanjpsegasaturn",
+    pdfUrl: "pdfs/Baroque.pdf",
+    type: "pdf",
     genre: "ROGUELIKE RPG",
     publisher: "Entertainment Software Publishing",
     multiplayer: false,
