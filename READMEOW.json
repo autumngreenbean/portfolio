@@ -2,27 +2,24 @@
   "title": "# library",
   "intro": "media loved and touched by autumn",
   "updated": "last updated 12-30-26: Added Bomberman and updated READMEOW",
-  "about": "this site is inspired by [archive.org](https://archive.org), and other collections: [spriter's resource](https://www.spriters-resource.com/) and [modeler's resource](https://www.modelersresource.com/).<br> <br> Take a look at these other sites too: <br> [Snes Central Unreleased](https://snescentral.com/unreleased.php) <br> <br> I currently have an intense fixation on printed magazines and will add my own scans soon. I haven't had much luck with collecting manuals, but I have lots of japanese and american publications from the 2000s that cover game history and releases. The american editions are all war-and-violence coded (they're also very honestly visually ugly), but old publications from japan are tasteful coded. i also have some gyaru and music culture prints i would like to cover soon too.",
-  
-  "playing": "Right now I'm playing Earthbound and Terranigma on an SNES emulator. These are my first RPGs :) I am playing Bustamove on the DS too. When in co-op, I am playing The Adventures of Cookie & Cream (PS2) and Super Bomberman 3 (SNES)...",
+  "about": "this site is inspired by [archive.org](https://archive.org), and other collections: [spriter's resource](https://www.spriters-resource.com/) and [modeler's resource](https://www.modelersresource.com/).<br><br>Take a look at these other sites too:<br>[Snes Central Unreleased](https://snescentral.com/unreleased.php)<br><br>I currently have an <b>fat</b> fixation on printed media and will add my own scans soon once the <b>[Volumes Design Library](https://volumesdesignlibrary.org/)</b> opens for the new year. <br><br>I haven't had much luck with collecting manuals, but I have lots of japanese and american publications from the 90s-2000s on game history & releases. The american editions are all war-and-violence flavored and not that pretty, <br><br>The Japanese editions from the same era are inarguably so much prettier.<br><br>I have some gyaru and music culture prints coming in the mail. <b>Famitsu</b> is my current favorite publication, but I don't like their fox mascot all that much.",
+  "playing": "Right now I'm playing <b>Earthbound</b> and <b>Terranigma</b> on an SNES emulator. They are my first RPGs :) I've never been really interested in them otherwise but I hope I'm rewiring my brain a bit by playing them.<br><br>I am playing Bustamove on the DS too. <br><br>When in co-op, I am playing The Adventuress of Cookie & Cream (PS2) and Super Bomberman 3 (SNES)...",
   "favorites": [
+    "Katamari [Damacy][We Love Katamari][Once Upon A Katamari]",
     "Risk of Rain [Returns][2] (PC)",
+    "Vampire Survivors",
     "Final Fantasy [Revenant Wings] (DS)",
     "Pokemon Mystery Dungeon [Red Rescue Team] (GBA)(DS)",
     "Hades [i]",
-    "Katamari [Damacy][We Love Katamari][Once Upon A Katamari]",
     "Factorio",
+    "Sims [Bustin Out][Urbz] (GBA)",
+    "MySims [Kingdom][Agents][Self-titled](DS)",
     "Terraria",
     "Plate Up",
     "Skyrim",
-    "Vampire Survivors",
-    "Sims [Bustin Out][Urbz] (GBA)",
-    "MySims [Kingdom][Agents][Self-titled](DS)",
     "KAIROSOFT Games [Doraemon][Dream House Days] (Mobile)",
     "Kirby [Nightmare in Dreamland] (GBA)",
-    "Web Games [Penguin Diner][Fantage][Club Penguin][Neopets][Adventure Quest]",
-    "Keflings [World][Kingdom] (Xbox 360)",
-    "Bowser's Inside Story (DS)"
+    "Web Games [Penguin Diner][Fantage][Club Penguin][Neopets][Adventure Quest]"
   ],
   "attributes": [
     {
@@ -32,6 +29,10 @@
     {
       "label": "built with:",
       "value": "HTML5, CSS3, JavaScript, [PDF.js](https://mozilla.github.io/pdf.js/), [Archive.org API](https://archive.org)"
+    },
+    {
+      "label": "assets gathered from:",
+      "value": "archive.org"
     }
   ]
 }
