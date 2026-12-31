@@ -54,6 +54,24 @@ const MAGAZINES = [
 },
 
 {
+    id: "super-bomberman-3-sfc-hiresscans",
+    screenshots: "assets/games/bomberman3",
+    genre: "Action Puzzle",
+    publisher: "Hudson Soft",
+    multiplayer: true,
+    type: "pdf",
+    pdfUrl: "pdfs/Super Bomberman 3.pdf",
+    console: "SNES",
+    tagline: "Super Bomberman 3",
+    title: "Super Bomberman 3",
+    issue: "1995年10月",
+    description: "<i>One night, the villain Bagular approaches a junkyard where the bodies of the Five Dastardly Bombers are. He pulls them into his UFO, sets them on tables and begins working on reviving them. Upon hearing this, White Bomber and Black Bomber set out to stop the group of enemies, and ultimately defeat Bagular himself.</i> <br> <br> Yes, I am playing this co-op and yes it is awesome. There are 5 themed worlds to play, and bosses that come after each one of them. The perma-upgrades make you feel powerful.",
+    "currently-playing": true,
+    featured: true,
+    // isNew: true
+  },
+
+{
     id: "mother2sfchiresscans",
     screenshots: "assets/games/earthbound",
     genre: "RPG",

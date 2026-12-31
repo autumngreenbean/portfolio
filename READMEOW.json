@@ -1,42 +1,10 @@
 {
-  "title": "# archive",
-  "intro": "autumn's media collection",
-  "updated": "last updated 12-28-26: Added SNES cartridge & box viewers",
-  "about": "this site is inspired by [archive.org](https://archive.org), and other collections: [spriter's resource](https://www.spriters-resource.com/) and [modeler's resource](https://www.modelersresource.com/).<br> <br> Take a look at these other sites: <br> [Snes Central Unreleased](https://snescentral.com/unreleased.php)",
-  "todo": {
-    "look": [
-      "[Vimm's Manual Collection](https://vimm.net/?p=manual)",
-      "[Baroque PS1 Walkthrough Site](https://nervetower.neocities.org/main)",
-      "[this console database](https://www.rfgeneration.com/cgi-bin/search.pl)",
-      "[making a BC-1 clone](https://teenage.engineering/store/bc-1)",
-      "[another game manual collection](https://archive.org/details/SonyPlaystation2Manuals_201812/Castlevania%20-%20Lament%20of%20Innocence%20(USA)%20(En,Ja).pdf)",
-      "[sprites from spriter's resource](https://www.spriters-resource.com/game_boy_advance/doraemondokodemowalker/asset/637536/)"
-    ],
-    "add": [
-      "stationary collection",
-      "icon collection",
-      "sprite collection with animator"
-    ],
-    "make": [
-      "a cd player",
-      "[a matrix-based instrument](https://github.com/autumngreenbean/matrix)"
-    ],
-    "aside": ""
-  },
-  "collection": {
-    "heading": "this collection currently has",
-    "items": [
-      "strategy guides",
-      "a publication on early internet media culture",
-      "publications on gaming culure"
-    ],
-    "image": {
-      "src": "./assets/LCD Handhelds - Tamagotchi On - Characters - Teenagers.png",
-      "alt": "Tamagotchi On - Characters - Teenagers",
-      "caption": "i originally intended to build an assets collection, but printed media is my newest interest and is fun to explore and display."
-    }
-  },
-  "playing": "Right now I'm playing lots of games from the NES/SNES collections, and Baroque on the Sega Saturn.",
+  "title": "# library",
+  "intro": "media loved and touched by autumn",
+  "updated": "last updated 12-30-26: Added Bomberman and updated READMEOW",
+  "about": "this site is inspired by [archive.org](https://archive.org), and other collections: [spriter's resource](https://www.spriters-resource.com/) and [modeler's resource](https://www.modelersresource.com/).<br> <br> Take a look at these other sites too: <br> [Snes Central Unreleased](https://snescentral.com/unreleased.php) <br> <br> I currently have an intense fixation on printed magazines and will add my own scans soon. I haven't had much luck with collecting manuals, but I have lots of japanese and american publications from the 2000s that cover game history and releases. The american editions are all war-and-violence coded (they're also very honestly visually ugly), but old publications from japan are tasteful coded. i also have some gyaru and music culture prints i would like to cover soon too.",
+  
+  "playing": "Right now I'm playing Earthbound and Terranigma on an SNES emulator. These are my first RPGs :) I am playing Bustamove on the DS too. When in co-op, I am playing The Adventures of Cookie & Cream (PS2) and Super Bomberman 3 (SNES)...",
   "favorites": [
     "Risk of Rain [Returns][2] (PC)",
     "Final Fantasy [Revenant Wings] (DS)",

@@ -1,4 +1,10 @@
 {
+  "assets/games/bomberman3": [
+    "Box Back.jpg",
+    "Box Front.jpg",
+    "box.glb",
+    "label.png"
+  ],
   "assets/games/earthbound": [
     "Box Back.jpg",
     "Box Front.jpg",

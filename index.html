@@ -446,7 +446,11 @@
       .asset figcaption { padding: 4px 6px; font-size: 12px; line-height: 1.25; }
       .entry-shots { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
       .entry-shots figcaption { padding: 3px 6px; font-size: 10.5px; line-height: 1.25; }
-      #pdf-page-info { min-width: 0; flex: 1; }
+      .pdf-controls { gap: 2px; padding: 4px; }
+      .pdf-btn { width: 36px; height: 36px; }
+      .pdf-btn svg { width: 18px; height: 18px; }
+      #pdf-page-info { display: none; }
+      .note { font-size: 0.9em; }
       .main.is-html { margin-inline: 6px; padding-inline: 6px; }
       html.popout .main { flex-direction: column; }
       html.popout .note { flex: none; max-height: 38%; padding: 12px 0 0; border-left: 0; border-top: 1px solid var(--line-2); }
@@ -460,7 +464,7 @@
     <header class="top">
       <h1 class="page-tag"><span>kitten's</span><span lang="zh-Hans">小猫的十大精选</span></h1>
       <div class="top-no" aria-hidden="true"><b>TOP</b><i>10</i></div>
-      <p class="top-blurb">My favorite scanned game manuals &amp; magazines from the 90s and early 2000s. New here? Start with <a href="#READMEOW" id="readmeow-link">READMEOW</a>.</p>
+      <p class="top-blurb">Every game (and some media) that I have touched from most recent to last. New here? Start with <a href="#READMEOW" id="readmeow-link">READMEOW</a>.</p>
     </header>
 
     <div class="rank-page">
