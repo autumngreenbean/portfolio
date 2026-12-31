@@ -631,7 +631,7 @@
       return `<${close}${name}>`;
     });
   }
-  const plainText = s => String(s ?? '').replace(/<\/?(br|strong|i|box|muted|b)\s*\/?>/gi, ' ');
+  const plainText = s => String(s ?? '').replace(/<\/?(br|strong|i|box|muted|bw)\s*\/?>/gi, ' ');
 
   function el(tag, cls, text) {
     const e = document.createElement(tag);
