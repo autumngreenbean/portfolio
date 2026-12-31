@@ -620,17 +620,18 @@
   }
 
   /* Text in data.js may use <br> <strong> <i> <box> <muted>; everything else is shown literally. */
-  const RICH_TAG = /&lt;(\/?)(br|strong|i|box|muted)\s*\/?&gt;/gi;
+  const RICH_TAG = /&lt;(\/?)(br|strong|i|box|muted|b)\s*\/?&gt;/gi;
   function richText(s) {
     const esc = String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     return esc.replace(RICH_TAG, (_, close, name) => {
       name = name.toLowerCase();
       if (name === 'br') return close ? '' : '<br>';
       if (name === 'box' || name === 'muted') return close ? '</span>' : `<span class="${name}">`;
+      if (name === 'b') return close ? '</b>' : '<b>';
       return `<${close}${name}>`;
     });
   }
-  const plainText = s => String(s ?? '').replace(/<\/?(br|strong|i|box|muted)\s*\/?>/gi, ' ');
+  const plainText = s => String(s ?? '').replace(/<\/?(br|strong|i|box|muted|b)\s*\/?>/gi, ' ');
 
   function el(tag, cls, text) {
     const e = document.createElement(tag);
